@@ -3,10 +3,10 @@
 This document explains how to change Minecraft language strings from Amethyst
 for Minecraft 1.21.x profiles.
 
-The current implementation injects a generated resource pack before Minecraft
-starts. That means it can override any client-side Minecraft translation key
-that is normally supplied by `assets/minecraft/lang/*.json`, not only title
-screen buttons.
+The reference implementation copied under `docs/language-injection-code/`
+injects a generated resource pack before Minecraft starts. That means it can
+override any client-side Minecraft translation key that is normally supplied by
+`assets/minecraft/lang/*.json`, not only title screen buttons.
 
 ## What Can Be Changed
 
@@ -64,26 +64,32 @@ So there are two possible Amethyst-owned implementations:
 
 For text changes, use the resource-pack injection path.
 
-## Current Implementation
+## Reference Implementation
 
-The implementation is already wired into Amethyst.
+The implementation is not currently active in the app source. It is preserved
+as reference code under:
+
+```text
+docs/language-injection-code/
+```
 
 Edit Minecraft language overrides here:
 
 ```text
-app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/en_us.json
+docs/language-injection-code/app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/en_us.json
 ```
 
 The injector code is here:
 
 ```text
-app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleLanguageInjector.java
+docs/language-injection-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleLanguageInjector.java
+docs/language-injection-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/MinecraftResourcePackUtils.java
 ```
 
 The launch hook is here:
 
 ```text
-app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
+docs/language-injection-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
 ```
 
 `Tools.launchMinecraft(...)` calls:
@@ -95,12 +101,28 @@ TitleLanguageInjector.inject(activity, gamedir, versionId);
 before the Java VM starts. This gives Amethyst a chance to generate and enable
 the resource pack for the selected profile.
 
+To activate this workflow, copy the files from `docs/language-injection-code/`
+back into the repository root so the paths become:
+
+```text
+app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/en_us.json
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleLanguageInjector.java
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/MinecraftResourcePackUtils.java
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
+```
+
 ## Packaged Source File
 
 Keep the source translation JSON in Amethyst assets:
 
 ```text
 app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/en_us.json
+```
+
+In the reference copy, that file is located at:
+
+```text
+docs/language-injection-code/app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/en_us.json
 ```
 
 Example content:
@@ -161,7 +183,7 @@ app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/es_es.json
 app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/fr_fr.json
 ```
 
-The current Java implementation writes only `en_us.json` into the generated
+The reference Java implementation writes only `en_us.json` into the generated
 pack. If you add more language files, also update `TitleLanguageInjector` so it
 writes each asset into the resource pack under:
 
@@ -184,11 +206,23 @@ For normal text changes, update only:
 app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/en_us.json
 ```
 
+or, while keeping this as documentation-only reference code:
+
+```text
+docs/language-injection-code/app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/en_us.json
+```
+
 For additional language files, update:
 
 ```text
 app_pojavlauncher/src/main/assets/amethyst_title_overrides/lang/<language_code>.json
 app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleLanguageInjector.java
+```
+
+or the matching paths under:
+
+```text
+docs/language-injection-code/
 ```
 
 For a different asset folder or generated pack name, update these constants in
@@ -237,6 +271,12 @@ The helper lives at:
 
 ```text
 app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleLanguageInjector.java
+```
+
+In the reference copy:
+
+```text
+docs/language-injection-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleLanguageInjector.java
 ```
 
 Current API:
@@ -322,13 +362,14 @@ should not delete or reorder the user's packs.
 
 ## Testing
 
-1. Build and install Amethyst.
-2. Launch a Minecraft 1.21.x profile once.
-3. Confirm `<gameDir>/resourcepacks/amethyst-title-language.zip` exists.
-4. Confirm `options.txt` includes `file/amethyst-title-language.zip`.
-5. Start Minecraft and check the title screen.
-6. Check any other changed UI/system/command strings.
-7. Change the JSON in Amethyst assets, rebuild, and verify the text changes
+1. Copy the reference implementation into the active app source.
+2. Build and install Amethyst.
+3. Launch a Minecraft 1.21.x profile once.
+4. Confirm `<gameDir>/resourcepacks/amethyst-title-language.zip` exists.
+5. Confirm `options.txt` includes `file/amethyst-title-language.zip`.
+6. Start Minecraft and check the title screen.
+7. Check any other changed UI/system/command strings.
+8. Change the JSON in Amethyst assets, rebuild, and verify the text changes
    after the next launch.
 
 ## When To Use A Mod Instead
