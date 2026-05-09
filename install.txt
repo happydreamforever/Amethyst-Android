@@ -1,0 +1,4 @@
+.\gradlew.bat :jre_lwjgl3glfw:build
+.\gradlew.bat clean
+.\gradlew.bat :app_pojavlauncher:assembleDebug
+.\gradlew.bat :app_pojavlauncher:assembleRelease
