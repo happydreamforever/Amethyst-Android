@@ -280,7 +280,7 @@ Example:
 ```
 
 If Minecraft shows an incompatible-pack warning, check
-`TitleLanguageInjector.resolvePackFormat(...)`.
+`MinecraftResourcePackUtils.resolvePackFormat(...)`.
 
 ## Recommended Toggle
 
