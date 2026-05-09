@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "amethyst_title_screen",
+  "version": "${version}",
+  "name": "Amethyst Title Screen",
+  "description": "Client-side title screen customization controlled by Amethyst Launcher config.",
+  "authors": [
+    "Amethyst"
+  ],
+  "license": "UNLICENSED",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.amethystmc.titlescreen.AmethystTitleScreenClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "amethyst-title-screen.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  }
+}

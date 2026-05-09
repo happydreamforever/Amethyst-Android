@@ -4,6 +4,12 @@ This document explains the Amethyst workflow for adding custom Minecraft
 screen buttons, positioning them, styling them with images, and linking actions
 to them.
 
+For the recommended Minecraft-side implementation path, see:
+
+```text
+docs/title-screen-mod-customization.md
+```
+
 `Singleplayer` and `Multiplayer` on the title screen are only examples. The
 same config shape can describe buttons for any Minecraft screen, as long as the
 Minecraft-side companion mod or agent knows how to target that screen.
