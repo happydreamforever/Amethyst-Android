@@ -22,7 +22,24 @@ Language injection is the right tool for text-only changes:
 - any other Minecraft text that uses a translation key
 
 It is not enough for changing button size, position, click behavior, or custom
-layout. Those need a client-side Minecraft mod or class transformer.
+layout. Those need a client-side Minecraft mod or class transformer. The
+recommended docs-only reference for that workflow is:
+
+```text
+docs/title-screen-mod-customization.md
+```
+
+## When To Use A Mod Instead
+
+Use a Minecraft mod instead of language injection if the requested behavior is:
+
+- hide `Singleplayer`
+- add a new button
+- change button click behavior
+- change button size or position
+- show different labels dynamically per account/profile/server
+
+Those changes belong to a title-screen customization mod, not a language JSON.
 
 This does not change Amethyst Android UI strings or Android notifications. For
 those, update Android resources under:

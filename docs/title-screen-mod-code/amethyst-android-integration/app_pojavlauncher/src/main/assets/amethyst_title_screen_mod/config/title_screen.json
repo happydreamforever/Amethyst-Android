@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "enabled": true,
+  "screens": [
+    {
+      "id": "title",
+      "buttons": [
+        {
+          "id": "singleplayer",
+          "mode": "replace",
+          "matchTranslationKey": "menu.singleplayer",
+          "label": "Solo",
+          "x": {
+            "anchor": "center",
+            "offset": -102
+          },
+          "y": {
+            "anchor": "top",
+            "offset": 104
+          },
+          "width": 98,
+          "height": 20,
+          "action": {
+            "type": "minecraft",
+            "name": "singleplayer"
+          }
+        },
+        {
+          "id": "multiplayer",
+          "mode": "replace",
+          "matchTranslationKey": "menu.multiplayer",
+          "label": "Servers",
+          "x": {
+            "anchor": "center",
+            "offset": 4
+          },
+          "y": {
+            "anchor": "top",
+            "offset": 104
+          },
+          "width": 98,
+          "height": 20,
+          "action": {
+            "type": "minecraft",
+            "name": "multiplayer"
+          }
+        },
+        {
+          "id": "realms",
+          "mode": "hide",
+          "matchTranslationKey": "menu.online"
+        }
+      ]
+    }
+  ]
+}
