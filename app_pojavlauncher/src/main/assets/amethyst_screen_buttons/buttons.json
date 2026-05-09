@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "enabled": true,
+  "screens": [
+    {
+      "id": "title",
+      "targets": [
+        "net.minecraft.client.gui.screens.TitleScreen"
+      ],
+      "strategy": "append",
+      "buttons": [
+        {
+          "id": "singleplayer",
+          "label": "Solo",
+          "x": {
+            "anchor": "center",
+            "offset": -102
+          },
+          "y": {
+            "anchor": "top",
+            "offset": 104
+          },
+          "width": 98,
+          "height": 20,
+          "action": {
+            "type": "minecraft",
+            "name": "singleplayer"
+          }
+        },
+        {
+          "id": "multiplayer",
+          "label": "Servers",
+          "x": {
+            "anchor": "center",
+            "offset": 4
+          },
+          "y": {
+            "anchor": "top",
+            "offset": 104
+          },
+          "width": 98,
+          "height": 20,
+          "action": {
+            "type": "minecraft",
+            "name": "multiplayer"
+          }
+        }
+      ]
+    }
+  ]
+}

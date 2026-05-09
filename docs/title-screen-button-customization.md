@@ -1,236 +1,219 @@
-# Title Screen Button Customization
+# Minecraft Screen Button Customization
 
-This document explains how to customize Minecraft title-screen buttons from
-Amethyst for Minecraft 1.21.x profiles.
+This document explains the Amethyst workflow for adding custom Minecraft
+screen buttons, positioning them, styling them with images, and linking actions
+to them.
 
-The target screen is Minecraft's Java title screen, not an Android XML layout.
-In modern Minecraft this screen is implemented by:
+`Singleplayer` and `Multiplayer` on the title screen are only examples. The
+same config shape can describe buttons for any Minecraft screen, as long as the
+Minecraft-side companion mod or agent knows how to target that screen.
 
-```text
-net.minecraft.client.gui.screens.TitleScreen
-```
+## Current Implementation
 
-## What Requires A Mod Or Transformer
+Amethyst now prepares the customization payload before Minecraft starts.
 
-Use this path when changing any of these:
-
-- button position
-- button size
-- button visibility
-- button order
-- button click action
-- replacing a text button with an image button
-- adding a new button
-- removing `Singleplayer` or `Multiplayer`
-
-Resource packs can change text and textures, but they cannot move widgets or
-change click behavior. The Minecraft client must run customization code.
-
-## Recommended Architecture
-
-For Minecraft 1.21.x, use an Amethyst-owned client mod with Mixins.
-
-Amethyst owns:
-
-- the button configuration JSON
-- button images
-- the title-screen customization mod jar
-- pre-launch injection/copy logic
-
-Minecraft owns:
-
-- rendering the title screen
-- executing the custom widget logic inside the Java client
-
-## Packaged Amethyst Assets
-
-Store the desired title-screen configuration in APK assets:
+Edit the bundled button config here:
 
 ```text
-app_pojavlauncher/src/main/assets/amethyst_title_buttons/buttons.json
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/buttons.json
 ```
 
-Example:
-
-```json
-{
-  "version": 1,
-  "buttons": [
-    {
-      "id": "singleplayer",
-      "action": "singleplayer",
-      "text": "Solo",
-      "x": { "anchor": "center", "offset": -102 },
-      "y": { "anchor": "top", "offset": 104 },
-      "width": 98,
-      "height": 20,
-      "texture": "amethyst_title_buttons:textures/gui/title/singleplayer.png",
-      "hoverTexture": "amethyst_title_buttons:textures/gui/title/singleplayer_hover.png"
-    },
-    {
-      "id": "multiplayer",
-      "action": "multiplayer",
-      "text": "Servers",
-      "x": { "anchor": "center", "offset": 4 },
-      "y": { "anchor": "top", "offset": 104 },
-      "width": 98,
-      "height": 20,
-      "texture": "amethyst_title_buttons:textures/gui/title/multiplayer.png",
-      "hoverTexture": "amethyst_title_buttons:textures/gui/title/multiplayer_hover.png"
-    }
-  ]
-}
-```
-
-If the images are fixed, put them inside the mod jar:
+Add optional button textures under:
 
 ```text
-assets/amethyst_title_buttons/textures/gui/title/singleplayer.png
-assets/amethyst_title_buttons/textures/gui/title/singleplayer_hover.png
-assets/amethyst_title_buttons/textures/gui/title/multiplayer.png
-assets/amethyst_title_buttons/textures/gui/title/multiplayer_hover.png
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/
 ```
 
-If the images must be controlled by Amethyst without rebuilding the mod jar,
-generate an Amethyst resource pack before launch and have the mod reference
-textures from that pack.
+Add an optional Minecraft-side companion mod jar under one of these paths:
 
-## Pre-Launch Injection From Amethyst
+```text
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/mods/amethyst-screen-buttons.jar
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/mods/<versionId>/amethyst-screen-buttons.jar
+```
 
-Create a helper such as:
+The Android-side injector is:
 
 ```text
 app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleButtonInjector.java
 ```
 
-Suggested API:
-
-```java
-public final class TitleButtonInjector {
-    public static void inject(Context context, File gameDir, String versionId) throws IOException {
-        // 1. Copy the correct customization mod jar for the target Minecraft version.
-        // 2. Write or update <gameDir>/config/amethyst-title-buttons.json.
-        // 3. If textures are external, generate/update a resource pack.
-        // 4. If using a resource pack, enable only the Amethyst-owned pack entry.
-    }
-}
-```
-
-Call it from:
+It is called from:
 
 ```text
 app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
 ```
 
-inside `launchMinecraft(...)`, after:
+inside `Tools.launchMinecraft(...)`, after `gamedir` is known and before the
+Minecraft JVM starts.
 
-```java
-File gamedir = Tools.getGameDirPath(minecraftProfile);
-```
-
-and before:
-
-```java
-JREUtils.launchJavaVM(...)
-```
-
-This keeps the user experience Amethyst-owned: the user does not manually edit
-the game directory.
-
-## Mod Loader Choice
-
-### Fabric Or Quilt Profile
-
-This is the simplest implementation.
-
-Amethyst copies:
+Shared resource-pack and `options.txt` handling lives in:
 
 ```text
-amethyst-title-buttons-1.21.x-fabric.jar
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/MinecraftResourcePackUtils.java
 ```
 
-to:
+## What Amethyst Writes At Launch
+
+On every launch, Amethyst writes:
 
 ```text
-<gameDir>/mods/amethyst-title-buttons.jar
+<gameDir>/config/amethyst-screen-buttons.json
 ```
 
-The mod uses Mixin to customize `TitleScreen`.
-
-### NeoForge Profile
-
-Use a NeoForge mod jar with the same config format. Keep the Amethyst-side
-injection API identical so only the injected jar differs.
-
-### Vanilla Profile
-
-Vanilla has no mod loader, so a normal mod jar will not run.
-
-For a strict vanilla profile, use a Java agent or classpath transformer:
+If resource-pack files exist under
+`app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/`,
+Amethyst also generates:
 
 ```text
--javaagent:<amethyst-private-dir>/amethyst-title-buttons-agent.jar
+<gameDir>/resourcepacks/amethyst-screen-buttons.zip
 ```
 
-This avoids relying on `<gameDir>/mods`, but it is more fragile because it must
-transform Minecraft's obfuscated classes for each target version.
-
-For 1.21.x, the practical recommendation is to use a Fabric/Quilt profile.
-
-## Mixin Design
-
-The mod should inject into `TitleScreen`.
-
-Recommended behavior:
-
-1. Let vanilla `TitleScreen.init()` run.
-2. Find the vanilla target buttons by action or translation key.
-3. Remove or hide only the buttons managed by Amethyst.
-4. Add custom widgets based on `amethyst-title-buttons.json`.
-5. Leave unrelated widgets alone, such as accessibility, language, copyright,
-   Realms notifications, demo warnings, or mod-loader-added buttons.
-
-Do not blindly clear every widget from the screen. Other mods may add their own
-buttons, and Minecraft can add version-specific widgets.
-
-## Custom Widget Behavior
-
-Use a custom widget class for image buttons.
-
-The widget should support:
-
-- text fallback if the texture cannot load
-- normal texture
-- hover/focused texture
-- disabled texture or alpha
-- configurable width and height
-- anchor-based coordinates
-- narration text for accessibility
-- click actions
-
-Suggested actions:
+and enables:
 
 ```text
-singleplayer
-multiplayer
-options
-quit
-open_url
-open_screen
-join_server
-hidden
+file/amethyst-screen-buttons.zip
 ```
 
-For `singleplayer` and `multiplayer`, call the same Minecraft methods that the
-vanilla title screen uses. Avoid hardcoding screen construction in multiple
-places; wrap actions in one mod-side command resolver.
+in:
 
-## Coordinate Model
+```text
+<gameDir>/options.txt
+```
 
-Use anchors instead of absolute-only positions so the layout works across phone
-and tablet sizes.
+If a companion mod jar is bundled, Amethyst copies it to:
 
-Supported anchors:
+```text
+<gameDir>/mods/amethyst-screen-buttons.jar
+```
+
+The user does not manually edit the game directory. Amethyst owns the generated
+files.
+
+## Important Runtime Boundary
+
+Android code cannot directly add widgets inside Minecraft screens. Minecraft
+draws those screens inside the Java client.
+
+This implementation provides the Amethyst-side delivery path:
+
+- config JSON
+- image resource pack
+- optional companion mod jar copy
+- launch hook
+
+The actual in-game rendering and click behavior must be implemented by a
+Minecraft-side companion mod or Java agent that reads
+`<gameDir>/config/amethyst-screen-buttons.json`.
+
+For Fabric/Quilt/NeoForge profiles, use a client mod. For strict vanilla
+profiles, a Java agent/class transformer is required and must be version-aware.
+
+## Button Config Schema
+
+The config root contains a list of screens. Each screen describes where buttons
+should be inserted.
+
+Current bundled example:
+
+```json
+{
+  "schema": 1,
+  "enabled": true,
+  "screens": [
+    {
+      "id": "title",
+      "targets": [
+        "net.minecraft.client.gui.screens.TitleScreen"
+      ],
+      "strategy": "append",
+      "buttons": [
+        {
+          "id": "singleplayer",
+          "label": "Solo",
+          "x": {
+            "anchor": "center",
+            "offset": -102
+          },
+          "y": {
+            "anchor": "top",
+            "offset": 104
+          },
+          "width": 98,
+          "height": 20,
+          "action": {
+            "type": "minecraft",
+            "name": "singleplayer"
+          }
+        },
+        {
+          "id": "multiplayer",
+          "label": "Servers",
+          "x": {
+            "anchor": "center",
+            "offset": 4
+          },
+          "y": {
+            "anchor": "top",
+            "offset": 104
+          },
+          "width": 98,
+          "height": 20,
+          "action": {
+            "type": "minecraft",
+            "name": "multiplayer"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Targeting Any Page
+
+Add another entry to `screens`.
+
+Example for a pause-menu-like target:
+
+```json
+{
+  "id": "pause",
+  "targets": [
+    "net.minecraft.client.gui.screens.PauseScreen"
+  ],
+  "strategy": "append",
+  "buttons": [
+    {
+      "id": "website",
+      "label": "Website",
+      "x": {
+        "anchor": "bottom_right",
+        "offset": -120
+      },
+      "y": {
+        "anchor": "bottom_right",
+        "offset": -32
+      },
+      "width": 100,
+      "height": 20,
+      "action": {
+        "type": "open_url",
+        "url": "https://example.com"
+      }
+    }
+  ]
+}
+```
+
+`targets` are a contract with the Minecraft-side companion. The companion mod
+can match by class name, mapped screen id, or any other internal rule, but the
+JSON should stay stable from Amethyst's side.
+
+## Coordinates
+
+Use anchors so layouts work across phone, tablet, and desktop-sized windows.
+
+Recommended anchors:
 
 ```text
 top_left
@@ -244,112 +227,254 @@ bottom
 bottom_right
 ```
 
-Example interpretation:
+Convention:
+
+```text
+left = anchorX + x.offset
+top = anchorY + y.offset
+```
+
+For example:
 
 ```json
 {
-  "x": { "anchor": "center", "offset": -102 },
-  "y": { "anchor": "top", "offset": 104 },
+  "x": {
+    "anchor": "center",
+    "offset": -102
+  },
+  "y": {
+    "anchor": "top",
+    "offset": 104
+  },
   "width": 98,
   "height": 20
 }
 ```
 
-For a `center` x anchor:
+The companion mod should clamp or skip buttons that would render outside the
+current screen.
+
+## Custom Button Images
+
+To add a button image controlled by Amethyst, place PNG files under the
+resource-pack asset root.
+
+Example source files:
 
 ```text
-x = screenWidth / 2 + offset
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/assets/amethyst_screen_buttons/textures/gui/title/singleplayer.png
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/assets/amethyst_screen_buttons/textures/gui/title/singleplayer_hover.png
 ```
 
-For a centered button, decide whether `x` means the left edge or the center.
-Document it and keep it stable. A good convention is:
+Reference them from `buttons.json`:
+
+```json
+{
+  "id": "singleplayer",
+  "label": "Solo",
+  "texture": "amethyst_screen_buttons:textures/gui/title/singleplayer.png",
+  "hoverTexture": "amethyst_screen_buttons:textures/gui/title/singleplayer_hover.png",
+  "width": 98,
+  "height": 20,
+  "action": {
+    "type": "minecraft",
+    "name": "singleplayer"
+  }
+}
+```
+
+At launch, Amethyst copies everything under:
 
 ```text
-left = anchorX + offset
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/
 ```
 
-## Config Location
-
-Amethyst writes:
+into:
 
 ```text
-<gameDir>/config/amethyst-title-buttons.json
+<gameDir>/resourcepacks/amethyst-screen-buttons.zip
 ```
 
-The mod reads that file on title-screen initialization.
+The companion mod can then load the texture by resource location.
 
-Rules:
+## Actions
 
-- If the file is missing, use mod defaults.
-- If the file is invalid, log the error and use defaults.
-- If an action is unknown, hide or disable only that button.
-- Do not crash the game because of a bad customization file.
+Actions are also a contract with the companion mod.
 
-## Texture Strategy
-
-There are two valid approaches.
-
-### Static Textures
-
-Put PNG files inside the mod jar.
-
-Best when:
-
-- the branding is fixed
-- images change only when Amethyst is rebuilt
-- no runtime texture editing is needed
-
-### Amethyst-Generated Texture Pack
-
-Amethyst creates:
+Recommended action types:
 
 ```text
-<gameDir>/resourcepacks/amethyst-title-buttons.zip
+minecraft
+open_screen
+open_url
+join_server
+run_command
+send_chat
+keybind
+close_screen
+hidden
+noop
 ```
 
-Best when:
+Examples:
 
-- button images are selected from the Android launcher
-- images are downloaded or generated by Amethyst
-- button art changes without rebuilding the mod jar
+```json
+{
+  "type": "minecraft",
+  "name": "singleplayer"
+}
+```
 
-If using this path, Amethyst must also enable its resource pack in
-`options.txt`, while preserving the user's existing packs.
+```json
+{
+  "type": "minecraft",
+  "name": "multiplayer"
+}
+```
 
-## Versioning
+```json
+{
+  "type": "open_url",
+  "url": "https://example.com"
+}
+```
 
-Button customization is version-sensitive.
+```json
+{
+  "type": "join_server",
+  "host": "play.example.com",
+  "port": 25565
+}
+```
 
-Use one of these strategies:
+```json
+{
+  "type": "run_command",
+  "command": "/help"
+}
+```
 
-- one mod jar per supported Minecraft version line
-- one mod jar per loader and mappings version
-- one Java agent per exact Minecraft version
+The companion mod should decide which actions are valid on each screen. For
+example, `run_command` only makes sense when a world/server session exists.
 
-For 1.21.x, keep the first implementation narrow:
+## Strategies
+
+`strategy` controls how the companion mod applies the screen entry.
+
+Recommended values:
 
 ```text
-amethyst-title-buttons-1.21.x-fabric.jar
+append
+replace_matching
+hide_matching
+replace_all
 ```
 
-Add broader support only after the 1.21.x path is stable.
+Use `append` for new buttons.
+
+Use `replace_matching` for cases like `Singleplayer` and `Multiplayer`, where
+the companion mod should replace known vanilla buttons but leave unrelated
+buttons alone.
+
+Avoid `replace_all` unless the target screen is fully controlled by Amethyst.
+It can break vanilla widgets and other mods.
+
+## Companion Mod Expectations
+
+The companion mod should:
+
+- read `<gameDir>/config/amethyst-screen-buttons.json`
+- ignore invalid screens/buttons instead of crashing
+- preserve unrelated vanilla and modded widgets
+- support text fallback when textures are missing
+- support hover/focused texture states
+- provide narration text for accessibility
+- route actions through one action resolver
+- log config errors clearly
+
+For the title screen, the companion mod should target:
+
+```text
+net.minecraft.client.gui.screens.TitleScreen
+```
+
+and map:
+
+```text
+minecraft/singleplayer
+minecraft/multiplayer
+```
+
+to the same behavior as the vanilla buttons.
+
+## What To Update
+
+For button layout, labels, actions, and target screens, update:
+
+```text
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/buttons.json
+```
+
+For button images, add files under:
+
+```text
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/
+```
+
+For the Minecraft-side runtime code, add or replace:
+
+```text
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/mods/amethyst-screen-buttons.jar
+```
+
+or version-specific jars:
+
+```text
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/mods/<versionId>/amethyst-screen-buttons.jar
+```
+
+For injection behavior, update:
+
+```text
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleButtonInjector.java
+```
+
+For launch timing, update:
+
+```text
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
+```
 
 ## Testing
 
-1. Create or select a 1.21.x Fabric/Quilt profile.
-2. Launch from Amethyst.
-3. Confirm Amethyst copied the mod jar to `<gameDir>/mods`.
-4. Confirm Amethyst wrote `<gameDir>/config/amethyst-title-buttons.json`.
-5. Confirm Minecraft reaches the title screen.
-6. Verify button position, size, image, hover state, and click action.
-7. Change `buttons.json` in Amethyst assets, rebuild, and verify the next launch
-   applies the new layout.
-8. Test with another mod that adds a title-screen button to confirm unrelated
-   widgets are preserved.
+1. Build and install Amethyst.
+2. Launch the target Minecraft profile.
+3. Confirm Amethyst wrote:
+
+```text
+<gameDir>/config/amethyst-screen-buttons.json
+```
+
+4. If textures are bundled, confirm Amethyst wrote and enabled:
+
+```text
+<gameDir>/resourcepacks/amethyst-screen-buttons.zip
+```
+
+5. If a companion mod is bundled, confirm Amethyst copied:
+
+```text
+<gameDir>/mods/amethyst-screen-buttons.jar
+```
+
+6. Confirm Minecraft reaches the target screen.
+7. Verify button position, size, label, texture, hover state, and action.
+8. Change `buttons.json`, rebuild, and verify the next launch applies the new
+   layout.
 
 ## Summary
 
-For custom button layout and behavior, Amethyst should not try to modify Android
-views. The title screen is inside Minecraft. Amethyst should inject a small
-Minecraft-side customization layer before launch, then feed it JSON/images from
-Amethyst-owned assets.
+Amethyst owns the button customization data and injects it before launch.
+Minecraft-side code owns actual screen widget rendering and action execution.
+This split keeps the launcher workflow simple while keeping screen-specific
+logic inside the Minecraft client where it can safely interact with widgets.
