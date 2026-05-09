@@ -407,16 +407,6 @@ public final class Tools {
         }
         LauncherProfiles.load();
         File gamedir = Tools.getGameDirPath(minecraftProfile);
-        try {
-            TitleLanguageInjector.inject(activity, gamedir, versionId);
-        } catch (IOException e) {
-            Log.w(APP_NAME, "Unable to inject title screen language overrides", e);
-        }
-        try {
-            TitleButtonInjector.inject(activity, gamedir, versionId);
-        } catch (IOException e) {
-            Log.w(APP_NAME, "Unable to inject screen button customization", e);
-        }
         startControllableMitigation(activity, gamedir);
         startOldLegacy4JMitigation(activity, gamedir);
         if(affectedByLTWRenderDistanceIssue()) {
@@ -433,6 +423,16 @@ public final class Tools {
             }catch (Exception e) {
                 Log.e("Tools", "Failed to fix render distance setting", e);
             }
+        }
+        try {
+            TitleLanguageInjector.inject(activity, gamedir, versionId);
+        } catch (IOException e) {
+            Log.w(APP_NAME, "Unable to inject title screen language overrides", e);
+        }
+        try {
+            TitleButtonInjector.inject(activity, gamedir, versionId);
+        } catch (IOException e) {
+            Log.w(APP_NAME, "Unable to inject screen button customization", e);
         }
 
 

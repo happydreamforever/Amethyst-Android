@@ -1,4 +1,7 @@
 {
   "menu.singleplayer": "Solo",
-  "menu.multiplayer": "Servers"
+  "menu.multiplayer": "Servers",
+  "menu.online": "Realms",
+  "menu.options": "Settings",
+  "menu.quit": "Exit"
 }

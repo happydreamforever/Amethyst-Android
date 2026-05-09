@@ -109,12 +109,35 @@ Example content:
 {
   "menu.singleplayer": "Solo",
   "menu.multiplayer": "Servers",
-  "multiplayer.title": "Server List",
-  "commands.help.failed": "Command help is unavailable"
+  "menu.online": "Realms",
+  "menu.options": "Settings",
+  "menu.quit": "Exit"
 }
 ```
 
 To change more English strings, add more keys to this same file.
+
+For the vanilla title screen with these buttons:
+
+```text
+Singleplayer
+Multiplayer
+Minecraft Realms
+Options...
+Quit Game
+```
+
+use these keys:
+
+```json
+{
+  "menu.singleplayer": "Solo",
+  "menu.multiplayer": "Servers",
+  "menu.online": "Realms",
+  "menu.options": "Settings",
+  "menu.quit": "Exit"
+}
+```
 
 Minecraft language keys must match the keys used by the target Minecraft
 version. Common key groups include:
@@ -205,8 +228,8 @@ The best hook is inside:
 app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
 ```
 
-in `launchMinecraft(...)`, after `gamedir` is calculated and before
-`JREUtils.launchJavaVM(...)`.
+in `launchMinecraft(...)`, after `gamedir` is calculated and after any launcher
+code that may save `options.txt`, but before `JREUtils.launchJavaVM(...)`.
 
 ## Implementation Shape
 
@@ -238,6 +261,9 @@ TitleLanguageInjector.inject(activity, gamedir, versionId);
 ```
 
 Keep this after `gamedir` exists and before launch arguments are generated.
+It must also stay after any code path that calls `MCOptionUtils.save()`, because
+that save rewrites `options.txt` from Amethyst's loaded option map and can wipe
+the generated pack entry if it runs after injection.
 
 ## Enabling The Pack
 
