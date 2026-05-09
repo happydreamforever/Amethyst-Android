@@ -8,39 +8,47 @@ to them.
 same config shape can describe buttons for any Minecraft screen, as long as the
 Minecraft-side companion mod or agent knows how to target that screen.
 
-## Current Implementation
+## Reference Implementation
 
-Amethyst now prepares the customization payload before Minecraft starts.
+The implementation is not currently active in the app source. It is preserved
+as reference code under:
+
+```text
+docs/screen-button-customization-code/
+```
+
+When copied into the active app source, Amethyst prepares the customization
+payload before Minecraft starts.
 
 Edit the bundled button config here:
 
 ```text
-app_pojavlauncher/src/main/assets/amethyst_screen_buttons/buttons.json
+docs/screen-button-customization-code/app_pojavlauncher/src/main/assets/amethyst_screen_buttons/buttons.json
 ```
 
 Add optional button textures under:
 
 ```text
-app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/
+docs/screen-button-customization-code/app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/
 ```
 
 Add an optional Minecraft-side companion mod jar under one of these paths:
 
 ```text
-app_pojavlauncher/src/main/assets/amethyst_screen_buttons/mods/amethyst-screen-buttons.jar
-app_pojavlauncher/src/main/assets/amethyst_screen_buttons/mods/<versionId>/amethyst-screen-buttons.jar
+docs/screen-button-customization-code/app_pojavlauncher/src/main/assets/amethyst_screen_buttons/mods/amethyst-screen-buttons.jar
+docs/screen-button-customization-code/app_pojavlauncher/src/main/assets/amethyst_screen_buttons/mods/<versionId>/amethyst-screen-buttons.jar
 ```
 
 The Android-side injector is:
 
 ```text
-app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleButtonInjector.java
+docs/screen-button-customization-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleButtonInjector.java
 ```
 
 It is called from:
 
 ```text
-app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
+docs/screen-button-customization-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
 ```
 
 inside `Tools.launchMinecraft(...)`, after `gamedir` is known and before the
@@ -49,12 +57,23 @@ Minecraft JVM starts.
 Shared resource-pack and `options.txt` handling lives in:
 
 ```text
-app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/MinecraftResourcePackUtils.java
+docs/screen-button-customization-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/MinecraftResourcePackUtils.java
 ```
 
-## What Amethyst Writes At Launch
+To activate this workflow, copy files from
+`docs/screen-button-customization-code/` back into the repository root so the
+paths become:
 
-On every launch, Amethyst writes:
+```text
+app_pojavlauncher/src/main/assets/amethyst_screen_buttons/buttons.json
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleButtonInjector.java
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/MinecraftResourcePackUtils.java
+app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
+```
+
+## What The Reference Implementation Writes At Launch
+
+When active, on every launch, Amethyst writes:
 
 ```text
 <gameDir>/config/amethyst-screen-buttons.json
@@ -415,10 +434,22 @@ For button layout, labels, actions, and target screens, update:
 app_pojavlauncher/src/main/assets/amethyst_screen_buttons/buttons.json
 ```
 
+or, while keeping this as documentation-only reference code:
+
+```text
+docs/screen-button-customization-code/app_pojavlauncher/src/main/assets/amethyst_screen_buttons/buttons.json
+```
+
 For button images, add files under:
 
 ```text
 app_pojavlauncher/src/main/assets/amethyst_screen_buttons/resourcepack/
+```
+
+or the matching path under:
+
+```text
+docs/screen-button-customization-code/
 ```
 
 For the Minecraft-side runtime code, add or replace:
@@ -439,37 +470,50 @@ For injection behavior, update:
 app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleButtonInjector.java
 ```
 
+or:
+
+```text
+docs/screen-button-customization-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/titlecustomizer/TitleButtonInjector.java
+```
+
 For launch timing, update:
 
 ```text
 app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
 ```
 
+or:
+
+```text
+docs/screen-button-customization-code/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java
+```
+
 ## Testing
 
-1. Build and install Amethyst.
-2. Launch the target Minecraft profile.
-3. Confirm Amethyst wrote:
+1. Copy the reference implementation into the active app source.
+2. Build and install Amethyst.
+3. Launch the target Minecraft profile.
+4. Confirm Amethyst wrote:
 
 ```text
 <gameDir>/config/amethyst-screen-buttons.json
 ```
 
-4. If textures are bundled, confirm Amethyst wrote and enabled:
+5. If textures are bundled, confirm Amethyst wrote and enabled:
 
 ```text
 <gameDir>/resourcepacks/amethyst-screen-buttons.zip
 ```
 
-5. If a companion mod is bundled, confirm Amethyst copied:
+6. If a companion mod is bundled, confirm Amethyst copied:
 
 ```text
 <gameDir>/mods/amethyst-screen-buttons.jar
 ```
 
-6. Confirm Minecraft reaches the target screen.
-7. Verify button position, size, label, texture, hover state, and action.
-8. Change `buttons.json`, rebuild, and verify the next launch applies the new
+7. Confirm Minecraft reaches the target screen.
+8. Verify button position, size, label, texture, hover state, and action.
+9. Change `buttons.json`, rebuild, and verify the next launch applies the new
    layout.
 
 ## Summary

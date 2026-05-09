@@ -64,8 +64,6 @@ import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.plugins.FFmpegPlugin;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
-import net.kdt.pojavlaunch.titlecustomizer.TitleButtonInjector;
-import net.kdt.pojavlaunch.titlecustomizer.TitleLanguageInjector;
 import net.kdt.pojavlaunch.utils.DateUtils;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
@@ -423,16 +421,6 @@ public final class Tools {
             }catch (Exception e) {
                 Log.e("Tools", "Failed to fix render distance setting", e);
             }
-        }
-        try {
-            TitleLanguageInjector.inject(activity, gamedir, versionId);
-        } catch (IOException e) {
-            Log.w(APP_NAME, "Unable to inject title screen language overrides", e);
-        }
-        try {
-            TitleButtonInjector.inject(activity, gamedir, versionId);
-        } catch (IOException e) {
-            Log.w(APP_NAME, "Unable to inject screen button customization", e);
         }
 
 
