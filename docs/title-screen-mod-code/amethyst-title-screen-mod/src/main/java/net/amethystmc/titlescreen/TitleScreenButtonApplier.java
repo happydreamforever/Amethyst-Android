@@ -28,16 +28,26 @@ public final class TitleScreenButtonApplier {
 
     public static void apply(TitleScreen screen, TitleScreenConfig config) {
         if (config == null || !config.enabled) {
+            System.err.println("[amethyst-title-screen] config null or disabled, skipping");
             return;
         }
 
         TitleScreenConfig.ScreenRule rule = config.screen("title");
         if (rule == null) {
+            System.err.println("[amethyst-title-screen] no rule for screen id=title, skipping");
             return;
         }
 
         ScreenAccessor access = (ScreenAccessor) screen;
         List<Button> currentButtons = findButtons(access);
+        StringBuilder keys = new StringBuilder();
+        for (Button b : currentButtons) {
+            String k = translationKey(b);
+            keys.append(k == null ? "<non-translatable>" : k).append(",");
+        }
+        System.err.println("[amethyst-title-screen] mixin fired; found " + currentButtons.size()
+                + " button(s): " + keys);
+
         List<Button> buttonsToAdd = new ArrayList<>();
         Set<Button> buttonsToRemove = new LinkedHashSet<>();
 
@@ -47,6 +57,11 @@ public final class TitleScreenButtonApplier {
             }
 
             Button target = findButtonByTranslationKey(currentButtons, buttonRule.matchTranslationKey);
+            System.err.println("[amethyst-title-screen]   rule id=" + buttonRule.id
+                    + " mode=" + buttonRule.mode
+                    + " match=" + buttonRule.matchTranslationKey
+                    + " -> " + (target == null ? "NO MATCH" : "matched"));
+
             if (buttonRule.isAdd()) {
                 buttonsToAdd.add(buildButton(screen, buttonRule, null, buttonRule.matchTranslationKey));
                 continue;
@@ -66,6 +81,8 @@ public final class TitleScreenButtonApplier {
         for (Button button : buttonsToAdd) {
             access.amethyst$addRenderableWidget(button);
         }
+        System.err.println("[amethyst-title-screen] removed=" + buttonsToRemove.size()
+                + " added=" + buttonsToAdd.size());
     }
 
     private static List<Button> findButtons(ScreenAccessor access) {
