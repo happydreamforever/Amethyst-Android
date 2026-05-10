@@ -7,9 +7,13 @@
       "buttons": [
         {
           "id": "singleplayer",
-          "mode": "replace",
-          "matchTranslationKey": "menu.singleplayer",
-          "label": "Solo",
+          "mode": "hide",
+          "matchTranslationKey": "menu.singleplayer"
+        },
+        {
+          "id": "mono",
+          "mode": "add",
+          "label": "Mono",
           "x": {
             "anchor": "center",
             "offset": -102

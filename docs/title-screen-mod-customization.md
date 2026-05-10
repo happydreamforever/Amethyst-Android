@@ -194,11 +194,13 @@ Minecraft Realms
 to:
 
 ```text
-Solo
+Mono
 Servers
 ```
 
-and hides `Minecraft Realms`.
+It does this with three operations: hide `Singleplayer`, add a new `Mono`
+button at the same slot, replace `Multiplayer` with `Servers`, and hide
+`Minecraft Realms`.
 
 ### Button Modes
 
