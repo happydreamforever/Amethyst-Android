@@ -1,22 +1,36 @@
-# Minecraft Title Screen Mod Customization
+# Minecraft In-Game Screen Mod Customization
 
 This document describes the recommended workflow for changing the actual
-Minecraft title screen UI from Amethyst Launcher.
+Minecraft in-game screen UI from Amethyst Launcher. It applies to any
+Minecraft `Screen`: title screen, pause menu, options screen, multiplayer
+list, world selection, and so on.
 
 Use this when the request is about screen layout or button behavior, not only
 translated text.
+
+## What This Mod Can Do To A Button
+
+For any in-game screen, the mod supports three operations on its buttons:
+
+- **hide** — remove a vanilla button so it no longer renders or accepts clicks.
+- **overlap** — place a custom button at the same position as a vanilla button
+  so it visually covers it and intercepts clicks. The vanilla button can be
+  preserved underneath or removed (see `Configure Buttons` below).
+- **add** — add a brand-new button at chosen coordinates, with no vanilla
+  button matched.
 
 ## When To Use A Mod Instead
 
 Use a Minecraft mod instead of language injection if the requested behavior is:
 
-- hide `Singleplayer`
+- hide `Singleplayer` (or any vanilla button on any screen)
+- overlap a vanilla button with a custom one
 - add a new button
 - change button click behavior
 - change button size or position
 - show different labels dynamically per account/profile/server
 
-Those changes belong to a title-screen customization mod, not a language JSON.
+Those changes belong to a screen customization mod, not a language JSON.
 
 ## Why This Is Better For Buttons
 
@@ -24,9 +38,11 @@ Those changes belong to a title-screen customization mod, not a language JSON.
 change `Singleplayer` to `Solo`, but it cannot remove the button, move it,
 resize it, replace its click action, or add another widget.
 
-The Minecraft title screen is created inside Minecraft's Java client. For
-Minecraft 1.21.11, the practical customization point is a client-side mod that
-uses a mixin on the title screen after vanilla widgets are created.
+In-game screens are created inside Minecraft's Java client. For Minecraft
+1.21.11, the practical customization point is a client-side mod that uses a
+mixin on each target screen, applied after vanilla widgets are created. The
+reference mod ships with a mixin for `TitleScreen`; additional screens are
+added by registering more mixins (see `Extending To Other Screens`).
 
 ## Reference Code
 
@@ -83,14 +99,12 @@ amethyst-android-integration/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch
 <gameDir>/config/amethyst-title-screen.json
 ```
 
-5. The installer only does this for supported Minecraft versions. The current
-   reference checks whether the selected `versionId` contains `1.21.11`, so it
-   works for both plain `1.21.11` and Fabric-style IDs such as
-   `fabric-loader-...-1.21.11`.
-6. Fabric loads the mod.
-7. The mod reads `config/amethyst-title-screen.json`.
-8. The title-screen mixin runs after vanilla title-screen widgets are created.
-9. The mod hides, replaces, moves, resizes, or adds buttons based on the JSON.
+5. Fabric loads the mod.
+6. The mod reads `config/amethyst-title-screen.json`.
+7. Each registered screen mixin runs after that screen's vanilla widgets are
+   created.
+8. The mod hides, replaces, overlaps, moves, resizes, or adds buttons based on
+   the JSON entry whose `id` matches the screen.
 
 The user does not manually edit the game directory. Amethyst owns the generated
 mod/config copy.
@@ -117,19 +131,24 @@ Re-check Fabric versions before shipping if this code is revived later.
 
 ## Build The Reference Mod
 
+Requirements:
+
+- Java 21 or newer
+- Gradle 9.2 or newer (Fabric Loom `1.14.10` does not work with Gradle 8.x;
+  the repository's own `gradlew` is pinned to 8.13 and is not used for this
+  build)
+
 From the mod reference folder:
 
 ```bash
 cd docs/title-screen-mod-code/amethyst-title-screen-mod
-JAVA_HOME=/path/to/jdk-21 /path/to/gradle-9.2-or-newer/bin/gradle build
+gradle build
 ```
 
-The Android repo wrapper is Gradle 8.13, which is intentionally left
-unchanged. Build this standalone Fabric mod with Java 21 and Gradle 9.2 or
-newer. For example:
+If you only have a non-system Gradle install, point at it directly. For example:
 
 ```bash
-JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 /tmp/gradle-9.2.0/bin/gradle build
+JAVA_HOME=/path/to/jdk-21 /path/to/gradle-9.2.0/bin/gradle build
 ```
 
 Expected output:
@@ -175,19 +194,32 @@ Minecraft Realms
 to:
 
 ```text
-Solo
+Mono
 Servers
 ```
 
-and hides `Minecraft Realms`.
+It does this with three operations: hide `Singleplayer`, add a new `Mono`
+button at the same slot, replace `Multiplayer` with `Servers`, and hide
+`Minecraft Realms`.
 
-Button modes:
+### Button Modes
 
-- `replace`: remove the matched vanilla button and add a configured button.
-- `hide`: remove the matched vanilla button.
-- `add`: add a new button without matching a vanilla button.
+Each button rule has a `mode` field. The mode selects which of the three
+operations the mod performs.
 
-Vanilla title-screen button keys:
+| Mode      | Removes vanilla? | Adds custom? | Use case               |
+|-----------|------------------|--------------|------------------------|
+| `hide`    | yes              | no           | hide a vanilla button  |
+| `replace` | yes              | yes          | overlap, vanilla gone  |
+| `add`     | no               | yes          | overlap, vanilla kept; or new button at any coords |
+
+`replace` and `add` differ only in whether the matched vanilla button is
+removed. Both can be used to "overlap" a vanilla button — pick `replace` when
+the vanilla button should disappear and `add` when it should remain rendered
+underneath.
+
+Vanilla title-screen button keys (other screens use their own keys; check the
+screen source or run with `--debug` to find them):
 
 ```text
 menu.singleplayer
@@ -197,7 +229,25 @@ menu.options
 menu.quit
 ```
 
-Example:
+### Hide A Button
+
+Drop a vanilla button without adding anything in its place. Only `mode` and
+`matchTranslationKey` are required; layout fields are ignored.
+
+```json
+{
+  "id": "realms",
+  "mode": "hide",
+  "matchTranslationKey": "menu.online"
+}
+```
+
+### Overlap A Vanilla Button
+
+Place a custom button at the same screen coordinates as the vanilla button.
+
+Use `replace` when the vanilla button should be removed (cleanest — only one
+button is rendered and only one accepts clicks):
 
 ```json
 {
@@ -205,19 +255,56 @@ Example:
   "mode": "replace",
   "matchTranslationKey": "menu.singleplayer",
   "label": "Solo",
-  "x": {
-    "anchor": "center",
-    "offset": -102
-  },
-  "y": {
-    "anchor": "top",
-    "offset": 104
-  },
+  "x": { "anchor": "center", "offset": -102 },
+  "y": { "anchor": "top", "offset": 104 },
   "width": 98,
   "height": 20,
   "action": {
     "type": "minecraft",
     "name": "singleplayer"
+  }
+}
+```
+
+Use `add` with the same coords when the vanilla button must remain rendered
+underneath (the custom button paints last, so it visually covers the vanilla
+one and receives clicks first):
+
+```json
+{
+  "id": "singleplayer-overlay",
+  "mode": "add",
+  "matchTranslationKey": "menu.singleplayer",
+  "label": "Solo",
+  "x": { "anchor": "center", "offset": -102 },
+  "y": { "anchor": "top", "offset": 104 },
+  "width": 98,
+  "height": 20,
+  "action": {
+    "type": "minecraft",
+    "name": "singleplayer"
+  }
+}
+```
+
+### Add A New Button
+
+Add a button that does not correspond to any vanilla button. Omit
+`matchTranslationKey`, choose anchors and offsets explicitly, and supply an
+action.
+
+```json
+{
+  "id": "website",
+  "mode": "add",
+  "label": "Website",
+  "x": { "anchor": "bottom_right", "offset": -120 },
+  "y": { "anchor": "bottom_right", "offset": -32 },
+  "width": 100,
+  "height": 20,
+  "action": {
+    "type": "open_url",
+    "url": "https://example.com"
   }
 }
 ```
@@ -233,6 +320,73 @@ quit
 open_url
 noop
 ```
+
+## Extending To Other Screens
+
+The reference mod implements one screen target: `title`. The config schema
+already takes a list under `screens[]`, keyed by `id`, so extending to other
+in-game screens is mostly a Minecraft-side change.
+
+Add a new screen entry to the JSON. Example for the pause menu:
+
+```json
+{
+  "id": "pause",
+  "buttons": [
+    {
+      "id": "back-to-game",
+      "mode": "replace",
+      "matchTranslationKey": "menu.returnToGame",
+      "label": "Resume"
+    },
+    {
+      "id": "report-issue",
+      "mode": "add",
+      "label": "Report Issue",
+      "x": { "anchor": "bottom_right", "offset": -120 },
+      "y": { "anchor": "bottom_right", "offset": -32 },
+      "width": 100,
+      "height": 20,
+      "action": {
+        "type": "open_url",
+        "url": "https://example.com/report"
+      }
+    }
+  ]
+}
+```
+
+For each new screen, add a mixin that injects at the tail of `init()` and
+delegates to the existing applier with the screen `id`. Pattern, mirroring
+`TitleScreenMixin`:
+
+```java
+@Mixin(PauseScreen.class)
+public abstract class PauseScreenMixin {
+    @Inject(method = "init", at = @At("TAIL"))
+    private void amethyst$applyPauseScreenConfig(CallbackInfo ci) {
+        TitleScreenButtonApplier.apply(
+            (Screen) (Object) this,
+            "pause",
+            AmethystTitleScreenClient.config()
+        );
+    }
+}
+```
+
+This requires generalizing `TitleScreenButtonApplier.apply(...)` to accept a
+`Screen` plus a screen id, instead of a hard-coded `TitleScreen` and the
+hard-coded `"title"` lookup at the top of the method. The button-matching,
+button-building, and removal helpers in that class already operate on the
+`Screen` base class via `ScreenAccessor`, so the change is small.
+
+Register every new mixin in `amethyst-title-screen.mixins.json` so Fabric
+loads it.
+
+For screens whose vanilla actions you want to invoke after a `replace`,
+extend `runMinecraftAction(...)` and `actionNameForKey(...)` with the new
+keys (for example `menu.returnToGame` -> resume current world). Anything not
+mapped falls back to `noop`, which is safe.
 
 ## Activate In Amethyst
 
@@ -263,8 +417,11 @@ docs/title-screen-mod-code/amethyst-android-integration/app_pojavlauncher/src/ma
 3. Activate the Android integration files.
 4. Build Amethyst.
 5. Launch a Fabric `1.21.11` profile from Amethyst.
-6. Confirm the title screen shows the configured labels/layout.
-7. Confirm click actions still open the expected Minecraft screens.
+6. Open each screen you configured (title, pause, options, etc.) and confirm
+   it shows the configured labels/layout.
+7. Confirm hidden buttons are gone, overlapped buttons cover the vanilla
+   button, and added buttons render at the configured position.
+8. Confirm click actions still open the expected Minecraft screens.
 
 This workflow requires a Fabric profile. A strict vanilla profile cannot load a
 Fabric mod jar; it would need a Java agent or another class-transformer path.
