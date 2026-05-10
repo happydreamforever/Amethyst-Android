@@ -83,10 +83,14 @@ amethyst-android-integration/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch
 <gameDir>/config/amethyst-title-screen.json
 ```
 
-5. Fabric loads the mod.
-6. The mod reads `config/amethyst-title-screen.json`.
-7. The title-screen mixin runs after vanilla title-screen widgets are created.
-8. The mod hides, replaces, moves, resizes, or adds buttons based on the JSON.
+5. The installer only does this for supported Minecraft versions. The current
+   reference checks whether the selected `versionId` contains `1.21.11`, so it
+   works for both plain `1.21.11` and Fabric-style IDs such as
+   `fabric-loader-...-1.21.11`.
+6. Fabric loads the mod.
+7. The mod reads `config/amethyst-title-screen.json`.
+8. The title-screen mixin runs after vanilla title-screen widgets are created.
+9. The mod hides, replaces, moves, resizes, or adds buttons based on the JSON.
 
 The user does not manually edit the game directory. Amethyst owns the generated
 mod/config copy.
@@ -106,7 +110,7 @@ The build uses:
 ```properties
 minecraft_version=1.21.11
 loader_version=0.19.2
-loom_version=1.16.1
+loom_version=1.14.10
 ```
 
 Re-check Fabric versions before shipping if this code is revived later.
@@ -117,13 +121,15 @@ From the mod reference folder:
 
 ```bash
 cd docs/title-screen-mod-code/amethyst-title-screen-mod
-../../../gradlew build
+JAVA_HOME=/path/to/jdk-21 /path/to/gradle-9.2-or-newer/bin/gradle build
 ```
 
-Run Gradle with Java 21 or newer. For example:
+The Android repo wrapper is Gradle 8.13, which is intentionally left
+unchanged. Build this standalone Fabric mod with Java 21 and Gradle 9.2 or
+newer. For example:
 
 ```bash
-JAVA_HOME=/path/to/jdk-21 ../../../gradlew build
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 /tmp/gradle-9.2.0/bin/gradle build
 ```
 
 Expected output:

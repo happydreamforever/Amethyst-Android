@@ -2,10 +2,9 @@ package net.amethystmc.titlescreen;
 
 import com.mojang.realmsclient.RealmsMainScreen;
 import net.amethystmc.titlescreen.mixin.ScreenAccessor;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -14,6 +13,7 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.util.Util;
 
 import java.net.URI;
 import java.util.ArrayList;

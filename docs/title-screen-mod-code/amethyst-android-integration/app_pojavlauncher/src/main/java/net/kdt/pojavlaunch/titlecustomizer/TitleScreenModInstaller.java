@@ -11,8 +11,10 @@ import java.io.OutputStream;
 public final class TitleScreenModInstaller {
     private static final String CONFIG_ASSET = "amethyst_title_screen_mod/config/title_screen.json";
     private static final String VERSIONED_MOD_ASSET_PREFIX = "amethyst_title_screen_mod/mods/";
-    private static final String FALLBACK_MOD_ASSET = "amethyst_title_screen_mod/mods/amethyst-title-screen.jar";
     private static final String MOD_FILE_NAME = "amethyst-title-screen.jar";
+    private static final String[] SUPPORTED_MINECRAFT_VERSIONS = {
+            "1.21.11"
+    };
 
     private TitleScreenModInstaller() {
     }
@@ -22,13 +24,16 @@ public final class TitleScreenModInstaller {
             return;
         }
 
+        String minecraftVersion = findSupportedMinecraftVersion(versionId);
+        if (minecraftVersion == null) {
+            return;
+        }
+
         copyAssetIfPresent(context, CONFIG_ASSET, new File(gameDir, "config/amethyst-title-screen.json"));
 
-        String versionedModAsset = VERSIONED_MOD_ASSET_PREFIX + sanitizeVersion(versionId) + "/" + MOD_FILE_NAME;
+        String versionedModAsset = VERSIONED_MOD_ASSET_PREFIX + minecraftVersion + "/" + MOD_FILE_NAME;
         File targetMod = new File(gameDir, "mods/" + MOD_FILE_NAME);
-        if (!copyAssetIfPresent(context, versionedModAsset, targetMod)) {
-            copyAssetIfPresent(context, FALLBACK_MOD_ASSET, targetMod);
-        }
+        copyAssetIfPresent(context, versionedModAsset, targetMod);
     }
 
     private static boolean copyAssetIfPresent(Context context, String assetPath, File target) {
@@ -51,10 +56,15 @@ public final class TitleScreenModInstaller {
         }
     }
 
-    private static String sanitizeVersion(String versionId) {
+    private static String findSupportedMinecraftVersion(String versionId) {
         if (versionId == null || versionId.isEmpty()) {
-            return "unknown";
+            return null;
         }
-        return versionId.replace('/', '_').replace('\\', '_');
+        for (String minecraftVersion : SUPPORTED_MINECRAFT_VERSIONS) {
+            if (versionId.contains(minecraftVersion)) {
+                return minecraftVersion;
+            }
+        }
+        return null;
     }
 }
