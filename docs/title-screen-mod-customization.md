@@ -131,17 +131,24 @@ Re-check Fabric versions before shipping if this code is revived later.
 
 ## Build The Reference Mod
 
+Requirements:
+
+- Java 21 or newer
+- Gradle 9.2 or newer (Fabric Loom `1.14.10` does not work with Gradle 8.x;
+  the repository's own `gradlew` is pinned to 8.13 and is not used for this
+  build)
+
 From the mod reference folder:
 
 ```bash
 cd docs/title-screen-mod-code/amethyst-title-screen-mod
-../../../gradlew build
+gradle build
 ```
 
-Run Gradle with Java 21 or newer. For example:
+If you only have a non-system Gradle install, point at it directly. For example:
 
 ```bash
-JAVA_HOME=/path/to/jdk-21 ../../../gradlew build
+JAVA_HOME=/path/to/jdk-21 /path/to/gradle-9.2.0/bin/gradle build
 ```
 
 Expected output:
