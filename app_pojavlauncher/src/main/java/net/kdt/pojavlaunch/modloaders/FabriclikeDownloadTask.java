@@ -10,6 +10,7 @@ import net.kdt.pojavlaunch.utils.FileUtils;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -45,8 +46,9 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
     private boolean runCatching() throws IOException{
         String fabricJson = DownloadUtils.downloadString(mUtils.createJsonDownloadUrl(mGameVersion, mLoaderVersion));
         String versionId;
+        JSONObject fabricJsonObject;
         try {
-            JSONObject fabricJsonObject = new JSONObject(fabricJson);
+            fabricJsonObject = new JSONObject(fabricJson);
             versionId = fabricJsonObject.getString("id");
         }catch (JSONException e) {
             e.printStackTrace();
@@ -56,6 +58,12 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
         File versionJsonFile = new File(versionJsonDir, versionId+".json");
         FileUtils.ensureDirectory(versionJsonDir);
         Tools.write(versionJsonFile.getAbsolutePath(), fabricJson);
+        try {
+            downloadLibraries(fabricJsonObject);
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return false;
+        }
         if(mCreateProfile) {
             LauncherProfiles.load();
             MinecraftProfile fabricProfile = new MinecraftProfile();
@@ -66,6 +74,30 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
             LauncherProfiles.write();
         }
         return true;
+    }
+
+    private void downloadLibraries(JSONObject fabricJsonObject) throws IOException, JSONException {
+        if (!fabricJsonObject.has("libraries")) return;
+        JSONArray libraries = fabricJsonObject.getJSONArray("libraries");
+        int total = libraries.length();
+        for (int i = 0; i < total; i++) {
+            JSONObject lib = libraries.getJSONObject(i);
+            String name = lib.optString("name", null);
+            if (name == null) continue;
+            String[] coords = name.split(":");
+            if (coords.length < 3) continue;
+            String relPath = coords[0].replace('.', '/') + "/" + coords[1] + "/" + coords[2]
+                    + "/" + coords[1] + "-" + coords[2] + ".jar";
+            File outFile = new File(Tools.DIR_HOME_LIBRARY, relPath);
+            if (outFile.isFile() && outFile.length() > 0) continue;
+            String baseUrl = lib.optString("url", "https://repo1.maven.org/maven2/");
+            if (baseUrl.isEmpty()) baseUrl = "https://repo1.maven.org/maven2/";
+            if (!baseUrl.endsWith("/")) baseUrl = baseUrl + "/";
+            ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK,
+                    (int) (((float) i / total) * 100f),
+                    R.string.fabric_dl_progress, name);
+            DownloadUtils.downloadFile(baseUrl + relPath, outFile);
+        }
     }
 
     @Override
