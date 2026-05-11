@@ -44,6 +44,89 @@ mixin on each target screen, applied after vanilla widgets are created. The
 reference mod ships with a mixin for `TitleScreen`; additional screens are
 added by registering more mixins (see `Extending To Other Screens`).
 
+## Vanilla vs Fabric
+
+This customization mod **only works on a Fabric profile**. Selecting the plain
+`1.21.11` profile in Amethyst will not change anything on the title screen,
+even though Amethyst still copies the mod jar into `<gameDir>/mods/`. The
+distinction is important to internalize because it's the single most common
+reason "I changed the config and nothing happened."
+
+### What `vanilla` is
+
+`1.21.11` (no prefix) is the Minecraft client as Mojang ships it:
+
+- Single jar: `<gameDir>/versions/1.21.11/1.21.11.jar`
+- `mainClass` in the version JSON is `net.minecraft.client.main.Main`
+- The JVM is launched with that class and only Mojang's libraries are wired in
+- `<gameDir>/mods/` is **not read by anything**. Vanilla Minecraft has no
+  concept of mods; the folder is meaningless to it. Dropping our
+  `amethyst-title-screen.jar` there is a no-op.
+- No mixin processor exists in this process. Nothing can intercept
+  `TitleScreen.init()`. The buttons render exactly as Mojang wrote them.
+
+### What `fabric-loader-X-1.21.11` is
+
+A Fabric profile is a thin wrapper. Its version JSON `inheritsFrom: "1.21.11"`
+and changes two things:
+
+- `mainClass` becomes `net.fabricmc.loader.impl.launch.knot.KnotClient`
+  (Fabric's entry point, not Minecraft's).
+- `libraries[]` adds the Fabric loader, the SpongePowered Mixin processor,
+  Fabric's ASM tree, intermediary mappings, access-widener, and
+  `MixinExtras`. These are downloaded into `<gameDir>/libraries/` from
+  `maven.fabricmc.net` (handled by `FabriclikeDownloadTask` + the PLAY-time
+  self-heal in `MinecraftDownloader`).
+
+When you PLAY this profile:
+
+1. KnotClient starts in the JVM.
+2. Knot scans `<gameDir>/mods/` for jars. `amethyst-title-screen.jar` is
+   discovered. Its `fabric.mod.json` registers a client entrypoint and a
+   `mixins.json`.
+3. The Mixin processor reads `amethyst-title-screen.mixins.json` and finds
+   `TitleScreenMixin`.
+4. Knot proceeds to find vanilla Minecraft on the classpath, hands control to
+   it, and invokes `Main.main(...)` through the Mixin-aware class loader.
+5. When the Minecraft client constructs the `TitleScreen` and calls its
+   `init()` method, the mixin runs at `@At("TAIL")` — *after* the vanilla
+   buttons exist. `TitleScreenButtonApplier.apply(...)` reads the JSON
+   config, hides/replaces/adds buttons, and the screen is what you see.
+
+### Side-by-side
+
+| Aspect | `1.21.11` (vanilla) | `fabric-loader-X-1.21.11` |
+|---|---|---|
+| JVM entry point | `net.minecraft.client.main.Main` | `net.fabricmc.loader.impl.launch.knot.KnotClient` |
+| Reads `<gameDir>/mods/` | No | Yes |
+| Our jar loaded | No | Yes |
+| Title-screen mixin fires | No | Yes |
+| `Singleplayer` button | Always rendered by vanilla | Hidden / overlaid / replaced per `title_screen.json` |
+| Boot time | Slightly faster | A few seconds longer (Fabric remaps classes once on first launch) |
+| Resource cost | Lowest | A bit more RAM (Mixin processor, Fabric Loader classes) |
+
+### Verifying which one is running
+
+Look at the launch banner in the Amethyst debug log:
+
+```
+Info: Selected Minecraft version: 1.21.11                  → vanilla, mod will NOT load
+Info: Selected Minecraft version: fabric-loader-0.19.2-1.21.11   → Fabric, mod will load
+```
+
+And later in the Minecraft log:
+
+```
+[INFO] [FabricLoader/GameProvider]: Loading Minecraft 1.21.11 with Fabric Loader 0.19.2
+[INFO] [FabricLoader/]: Loading 5 mods:
+	- amethyst_title_screen 0.1.0
+	- fabricloader 0.19.2
+	...
+[amethyst-title-screen] mixin fired; found 5 button(s): menu.singleplayer,...
+```
+
+If `[FabricLoader/...]` lines never appear, you're on vanilla — the customization can't take effect. If they appear but `[amethyst-title-screen]` does not, the jar isn't in `<gameDir>/mods/` or Fabric refused it (loader version mismatch in `fabric.mod.json`, etc.).
+
 ## Reference Code
 
 The implementation is documentation-only and is not active in the Amethyst app
@@ -320,6 +403,259 @@ quit
 open_url
 noop
 ```
+
+## Step-by-Step: Customize A Button
+
+Every change starts in JSON. Java is only touched when you need a brand-new
+*kind* of action, a brand-new screen, or a richer matcher than translation key
++ visible label.
+
+### Two locations, one source of truth
+
+The same shape of config exists in two places:
+
+- `docs/title-screen-mod-code/amethyst-title-screen-mod/src/main/resources/assets/amethyst_title_screen/title_screen.default.json`
+  — bundled inside the mod jar. Used when no on-disk config is found in the
+  game directory.
+- `app_pojavlauncher/src/main/assets/amethyst_title_screen_mod/config/title_screen.json`
+  — bundled inside the Amethyst Android app. Copied to
+  `<gameDir>/config/amethyst-title-screen.json` on every launch by
+  `TitleScreenModInstaller.install(...)`.
+
+The on-disk copy wins. Keep both files in sync so the docs/ jar reference
+matches what the active app actually ships, and the in-jar default is a safe
+fallback if the on-disk copy is ever deleted.
+
+Build flow when you change either:
+
+```
+edit JSON
+    └── if you changed the bundled default (inside the mod):
+        cd docs/title-screen-mod-code/amethyst-title-screen-mod
+        gradle build
+        cp build/libs/amethyst-title-screen-0.1.0.jar \
+           ../../../app_pojavlauncher/src/main/assets/amethyst_title_screen_mod/mods/1.21.11/amethyst-title-screen.jar
+    └── if you only changed the Amethyst-side config:
+        no rebuild needed; the Android app installer picks it up on next PLAY
+```
+
+For most customizations you only edit the Amethyst-side config and don't
+rebuild the mod. Rebuild is only required when you change Java code or want a
+new bundled default.
+
+### Recipe 1: Rename a vanilla button (no behavior change)
+
+Goal: `Singleplayer` button keeps doing what it does, but the label reads
+`Solo` and is sized identically.
+
+Edit `app_pojavlauncher/src/main/assets/amethyst_title_screen_mod/config/title_screen.json`,
+add inside `screens[0].buttons[]`:
+
+```json
+{
+  "id": "singleplayer",
+  "mode": "replace",
+  "matchTranslationKey": "menu.singleplayer",
+  "label": "Solo",
+  "x": { "anchor": "center", "offset": -100 },
+  "y": { "anchor": "top",    "offset": 104  },
+  "width": 200,
+  "height": 20,
+  "action": { "type": "minecraft", "name": "singleplayer" }
+}
+```
+
+What each field does, in order: identifier (only used in logs), what the mod
+does to it (`replace` = remove vanilla + add a new one in its place), how to
+locate the vanilla widget being replaced, the new visible text, where to put
+it (anchor + offset relative to the screen), its size, and what to do on
+click. `action.type = "minecraft"` + `action.name = "singleplayer"` routes the
+click to the same screen vanilla would have opened — the world-selection
+screen.
+
+No rebuild. Next PLAY shows `Solo`.
+
+### Recipe 2: Hide a button outright
+
+Goal: remove `Realms` so users don't see it at all.
+
+```json
+{
+  "id": "realms",
+  "mode": "hide",
+  "matchTranslationKey": "menu.online"
+}
+```
+
+`hide` only needs `mode` + `matchTranslationKey`. Layout fields are ignored.
+The mod looks up the vanilla button whose component is
+`Component.translatable("menu.online")` (the Realms entry in Mojang's
+`TitleScreen.createNormalMenuOptions`) and removes it from the screen's
+`children`, `renderables`, and `narratables` lists. Nothing renders, nothing
+intercepts clicks.
+
+### Recipe 3: Hide a vanilla button and put a new one in its slot
+
+Goal: hide `Singleplayer`, add a fresh button called `Mono` that opens the
+same world-select screen but is conceptually "ours."
+
+```json
+{
+  "id": "singleplayer",
+  "mode": "hide",
+  "matchTranslationKey": "menu.singleplayer"
+},
+{
+  "id": "mono",
+  "mode": "add",
+  "label": "Mono",
+  "x": { "anchor": "center", "offset": -102 },
+  "y": { "anchor": "top",    "offset": 104  },
+  "width": 98,
+  "height": 20,
+  "action": { "type": "minecraft", "name": "singleplayer" }
+}
+```
+
+This is the shipped default. Two rules cooperate: the first deletes the
+vanilla widget, the second adds a custom one occupying its position. The
+custom button still routes to vanilla's singleplayer flow, so behavior is
+unchanged from the user's perspective — only the label changes.
+
+Why use this over the rename recipe? Two reasons:
+
+- The `add`-mode button is independent of vanilla's existence; if Mojang
+  someday ships a `TitleScreen` without `menu.singleplayer`, this layout
+  still renders the `Mono` button.
+- The two rules show the operations independently, which makes them easier
+  to extend (add a second `add` entry next to it, etc.).
+
+### Recipe 4: Add a brand-new button that does something not in vanilla
+
+Goal: a `Website` button bottom-right that opens a URL.
+
+```json
+{
+  "id": "website",
+  "mode": "add",
+  "label": "Website",
+  "x": { "anchor": "bottom_right", "offset": -120 },
+  "y": { "anchor": "bottom_right", "offset": -32  },
+  "width": 100,
+  "height": 20,
+  "action": {
+    "type": "open_url",
+    "url": "https://example.com"
+  }
+}
+```
+
+`open_url` is the only built-in non-Minecraft action. It calls
+`Util.getPlatform().openUri(...)`. On Android via Amethyst that fires the
+system intent that picks a browser.
+
+### Recipe 5: Add a button that does something the mod doesn't know about yet
+
+Sometimes the action you want isn't in the table. Then you need Java. The
+shape of the change is small and lives in two places:
+
+**5a. Pick an action name.** Use kebab-case, e.g. `open_settings_screen`.
+
+**5b. Add the rule in JSON:**
+
+```json
+{
+  "id": "settings",
+  "mode": "add",
+  "label": "Settings",
+  "x": { "anchor": "center", "offset": -102 },
+  "y": { "anchor": "top",    "offset": 128  },
+  "width": 98,
+  "height": 20,
+  "action": { "type": "minecraft", "name": "open_settings_screen" }
+}
+```
+
+**5c. Teach the mod what `open_settings_screen` means.** Edit
+`docs/title-screen-mod-code/amethyst-title-screen-mod/src/main/java/net/amethystmc/titlescreen/TitleScreenButtonApplier.java`,
+in `runMinecraftAction(...)`, add another `else if`:
+
+```java
+} else if ("open_settings_screen".equalsIgnoreCase(name)) {
+    minecraft.setScreen(new OptionsScreen(screen, minecraft.options));
+}
+```
+
+(`OptionsScreen` is already imported in the file. For other screens, add an
+import alongside the existing screen imports.)
+
+**5d. Rebuild the jar and copy it into the active asset path:**
+
+```bash
+cd docs/title-screen-mod-code/amethyst-title-screen-mod
+gradle build
+cp build/libs/amethyst-title-screen-0.1.0.jar \
+   ../../../app_pojavlauncher/src/main/assets/amethyst_title_screen_mod/mods/1.21.11/amethyst-title-screen.jar
+```
+
+**5e. Rebuild Amethyst and reinstall.** Launch a Fabric profile and the
+Settings button should open the options menu.
+
+### Recipe 6: Change a button's behavior without changing its appearance
+
+Goal: clicking `Multiplayer` opens your custom URL instead of the vanilla
+multiplayer screen.
+
+```json
+{
+  "id": "multiplayer-redirect",
+  "mode": "replace",
+  "matchTranslationKey": "menu.multiplayer",
+  "label": "Multiplayer",
+  "x": { "anchor": "center", "offset": -100 },
+  "y": { "anchor": "top",    "offset": 124  },
+  "width": 200,
+  "height": 20,
+  "action": {
+    "type": "open_url",
+    "url": "https://example.com/joinserver"
+  }
+}
+```
+
+`replace` strips the original vanilla button and adds a fresh one with the
+same label (so users see no visual change), but the `action` runs different
+code on click.
+
+### Anchors and offsets, briefly
+
+`anchor` picks a reference edge of the screen. `offset` is added to it.
+
+```
+top_left ────── top ────── top_right
+   │                          │
+   │                          │
+  left          center        right
+   │                          │
+   │                          │
+bottom_left ── bottom ── bottom_right
+```
+
+Buttons are positioned by their **top-left corner**. Standard vanilla button
+size is 200×20. Vanilla's first menu row is at roughly `y.anchor=top,
+y.offset=104`; the second row is +24; the third is +24 again.
+
+### Confirming a change actually shipped
+
+After PLAY:
+
+- `<gameDir>/config/amethyst-title-screen.json` should match what you put in
+  `app_pojavlauncher/src/main/assets/amethyst_title_screen_mod/config/title_screen.json`. If it doesn't, `TitleScreenModInstaller.install(...)` didn't run (vanilla profile selected, or wrong MC version on the profile id).
+- The Minecraft log should contain `[amethyst-title-screen]` lines listing
+  the rules and what they matched. `mode=hide match=menu.X -> matched` is the
+  signal that the matcher saw your vanilla target. `NO MATCH` for a `hide` or
+  `replace` rule means either Mojang renamed the translation key in your MC
+  version, or you mistyped it.
 
 ## Extending To Other Screens
 
