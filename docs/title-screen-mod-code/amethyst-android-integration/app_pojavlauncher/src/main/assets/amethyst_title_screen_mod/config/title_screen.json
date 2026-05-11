@@ -4,6 +4,12 @@
   "screens": [
     {
       "id": "title",
+      "logo": {
+        "mode": "text",
+        "text": "AMETHYST",
+        "animated": true,
+        "y": 36
+      },
       "buttons": [
         {
           "id": "singleplayer",

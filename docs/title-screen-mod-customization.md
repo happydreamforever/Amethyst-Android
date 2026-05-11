@@ -657,6 +657,64 @@ After PLAY:
   `replace` rule means either Mojang renamed the translation key in your MC
   version, or you mistyped it.
 
+## Title Logo
+
+Vanilla Minecraft renders the "Minecraft / Java Edition" logo via
+`LogoRenderer.renderLogo(...)` invoked from `TitleScreen.render(...)`. The
+mod can suppress or replace it. The same `title_screen.json` carries the
+config under a new optional field `logo` on the title screen entry:
+
+```json
+{
+  "id": "title",
+  "logo": {
+    "mode": "text",
+    "text": "AMETHYST",
+    "animated": true,
+    "y": 36
+  },
+  "buttons": [...]
+}
+```
+
+Field reference:
+
+- `mode` — one of `"vanilla"` (default, no change), `"hide"` (logo gone, blank
+  space above the buttons), `"text"` (custom string drawn in its place).
+- `text` — string to draw when `mode` is `"text"`. Defaults to `"AMETHYST"`
+  if omitted.
+- `animated` — when `true`, the text alpha pulses sinusoidally (~2 Hz, never
+  fully fades). When `false`, the text is static.
+- `y` — vertical position from the top of the screen in pixels. Defaults to
+  30, which is where vanilla's logo top is.
+- `color` — optional ARGB integer (e.g. `4294901760` = `0xFFFF0000` for solid
+  red). Defaults to opaque white. The alpha channel is multiplied by the
+  fade-in alpha so the text fades in cleanly with the rest of the screen.
+
+The text is drawn through `GuiGraphics.drawCenteredString(...)` with a 4×
+scale matrix push, sized similarly to the vanilla logo. For full-image
+replacement (custom texture instead of text) extend `LogoRule` with a
+`texture` field and add a corresponding draw in the mixin — the redirect
+point in `TitleScreenMixin.amethyst$replaceLogo(...)` is where any
+alternative rendering plugs in.
+
+How it's wired:
+
+- `TitleScreenConfig.LogoRule` carries the parsed JSON, attached as
+  `ScreenRule.logo`.
+- `TitleScreenMixin` adds a `@Redirect` on the call to
+  `LogoRenderer.renderLogo` inside `TitleScreen.render`. The redirect
+  inspects the config and either calls through to the original (`vanilla`),
+  does nothing (`hide`), or draws custom text (`text`).
+- Because the redirect targets only the single invocation, fade-in / fade-
+  out behavior of the rest of the title screen is preserved.
+
+To restore vanilla logo behavior without rebuilding the mod, set
+`logo.mode = "vanilla"` (or remove the `logo` block) in the
+Amethyst-side `app_pojavlauncher/.../config/title_screen.json` — the new
+JSON is copied into `<gameDir>/config/amethyst-title-screen.json` on each
+launch and the mod re-reads it.
+
 ## Extending To Other Screens
 
 The reference mod implements one screen target: `title`. The config schema

@@ -72,9 +72,30 @@ public final class TitleScreenConfig {
     public static final class ScreenRule {
         public String id;
         public List<ButtonRule> buttons = Collections.emptyList();
+        public LogoRule logo;
 
         public List<ButtonRule> safeButtons() {
             return buttons == null ? Collections.emptyList() : buttons;
+        }
+    }
+
+    public static final class LogoRule {
+        public String mode = "vanilla"; // "vanilla", "hide", "text"
+        public String text;
+        public Integer color;     // optional ARGB (e.g. 0xFFFFFFFF). Defaults to white.
+        public Integer y;         // optional vertical offset from screen top. Defaults to 30.
+        public boolean animated;  // true: pulse alpha over time
+
+        public boolean isVanilla() {
+            return mode == null || "vanilla".equalsIgnoreCase(mode);
+        }
+
+        public boolean isHide() {
+            return "hide".equalsIgnoreCase(mode);
+        }
+
+        public boolean isText() {
+            return "text".equalsIgnoreCase(mode);
         }
     }
 
