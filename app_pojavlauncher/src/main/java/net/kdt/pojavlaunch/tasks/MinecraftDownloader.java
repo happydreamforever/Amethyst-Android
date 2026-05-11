@@ -18,6 +18,7 @@ import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.value.DependentLibrary;
 import net.kdt.pojavlaunch.value.MinecraftClientInfo;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -40,6 +41,12 @@ import java.util.Iterator;
 public class MinecraftDownloader {
     private static final String TAG = "MinecraftDownloader";
     private static final String MOJANG_ASSET_BASE = "https://resources.download.minecraft.net/";
+    private static final String MOJANG_VERSION_MANIFEST =
+            "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json";
+
+    // Cached for the process lifetime — the manifest doesn't move often and we may need
+    // it twice in one launch (once for the profile, once for its inheritsFrom parent).
+    private static volatile JSONObject sManifestCache;
 
     public void start(@Nullable Activity activity, @Nullable JMinecraftVersionList.Version version,
                       @NonNull String realVersion,
@@ -51,8 +58,12 @@ public class MinecraftDownloader {
                 File versionJsonFile = new File(Tools.DIR_HOME_VERSION,
                         realVersion + File.separator + realVersion + ".json");
                 if (!versionJsonFile.canRead()) {
+                    tryFetchVersionJson(realVersion);
+                }
+                if (!versionJsonFile.canRead()) {
                     throw new IOException("Version JSON not found for " + realVersion
-                            + ". Please install the version first.");
+                            + " and not present in the Mojang manifest. Use the in-app"
+                            + " profile installer (e.g. Create Fabric profile) to write it first.");
                 }
 
                 JMinecraftVersionList.Version verInfo = Tools.GLOBAL_GSON.fromJson(
@@ -64,6 +75,9 @@ public class MinecraftDownloader {
                 while (Tools.isValidString(rootInfo.inheritsFrom)) {
                     File inheritedJsonFile = new File(Tools.DIR_HOME_VERSION,
                             rootInfo.inheritsFrom + File.separator + rootInfo.inheritsFrom + ".json");
+                    if (!inheritedJsonFile.canRead()) {
+                        tryFetchVersionJson(rootInfo.inheritsFrom);
+                    }
                     if (!inheritedJsonFile.canRead()) {
                         Log.w(TAG, "Inherited version JSON not found: " + rootInfo.inheritsFrom);
                         break;
@@ -104,6 +118,43 @@ public class MinecraftDownloader {
             }
             ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
         });
+    }
+
+    /**
+     * If <gameDir>/versions/<id>/<id>.json is missing and Mojang lists this version in its
+     * manifest, fetch it. Silent no-op for unknown ids (Fabric/Forge profile ids etc.) —
+     * those JSONs are written by their respective installers, not by this method.
+     */
+    private static void tryFetchVersionJson(String versionId) {
+        File jsonFile = new File(Tools.DIR_HOME_VERSION + "/" + versionId + "/" + versionId + ".json");
+        if (jsonFile.isFile() && jsonFile.length() > 0) return;
+        try {
+            JSONObject manifest = loadMojangManifest();
+            JSONArray versions = manifest.getJSONArray("versions");
+            for (int i = 0; i < versions.length(); i++) {
+                JSONObject v = versions.getJSONObject(i);
+                if (versionId.equals(v.optString("id"))) {
+                    String url = v.optString("url", null);
+                    if (url == null || url.isEmpty()) break;
+                    ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 2, R.string.newdl_starting);
+                    DownloadUtils.downloadFile(url, jsonFile);
+                    return;
+                }
+            }
+            Log.w(TAG, "Version " + versionId + " not found in Mojang manifest");
+        } catch (IOException | JSONException e) {
+            Log.w(TAG, "Failed to auto-fetch version JSON for " + versionId, e);
+        }
+    }
+
+    private static JSONObject loadMojangManifest() throws IOException, JSONException {
+        JSONObject cached = sManifestCache;
+        if (cached != null) return cached;
+        synchronized (MinecraftDownloader.class) {
+            if (sManifestCache != null) return sManifestCache;
+            sManifestCache = new JSONObject(DownloadUtils.downloadString(MOJANG_VERSION_MANIFEST));
+            return sManifestCache;
+        }
     }
 
     private static void ensureClientJar(JMinecraftVersionList.Version rootInfo, String rootId) throws IOException {
