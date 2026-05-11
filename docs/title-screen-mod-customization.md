@@ -8,6 +8,43 @@ list, world selection, and so on.
 Use this when the request is about screen layout or button behavior, not only
 translated text.
 
+## Related / Alternative Reference Approaches
+
+This is the **canonical** path and is the only one that supports adding,
+removing, moving, resizing, or rebinding screen buttons. Two narrower
+approaches live alongside it as reference-only docs. Neither is wired into
+the active app source today, but both are intentionally preserved because
+they're useful starting points for specific use cases and may be reactivated
+or partially adopted later. Treat them as **helpful and referable** even
+when the recommended path for the task is this mod-based doc.
+
+- [`docs/title-screen-button-customization.md`](title-screen-button-customization.md)
+  — Amethyst-side button customization driven by a bundled resource pack plus
+  an optional companion Minecraft jar. The reference Java sits under
+  `docs/screen-button-customization-code/` and is **not** currently active in
+  the app source. Useful when:
+  - You want to ship button visuals (textures, labels) without building a
+    Fabric mod, accepting the constraint that vanilla button geometry and
+    click behavior stay untouched.
+  - You're prototyping how Amethyst should *stage* artifacts under
+    `<gameDir>` and want a smaller reference than the full Fabric mod build
+    in this document.
+
+- [`docs/title-screen-language-injection.md`](title-screen-language-injection.md)
+  — Pure language-string overrides via a generated resource pack injected
+  before Minecraft launches. The reference Java sits under
+  `docs/language-injection-code/` and is **not** currently active in the app
+  source. Useful when:
+  - The only requested change is a **text relabel** of an existing button
+    (e.g. `Singleplayer` → `Solo`) and you do **not** need to add, hide, or
+    move widgets.
+  - You want to override Minecraft system text (toasts, command feedback,
+    disconnect strings) that has a translation key, without shipping a mod.
+
+Both reference approaches link back to this document as the recommended
+path; if your request needs more than a label rewrite or a static visual
+overlay, use the mod-based workflow described in the rest of this file.
+
 ## What This Mod Can Do To A Button
 
 For any in-game screen, the mod supports three operations on its buttons:
@@ -21,7 +58,10 @@ For any in-game screen, the mod supports three operations on its buttons:
 
 ## When To Use A Mod Instead
 
-Use a Minecraft mod instead of language injection if the requested behavior is:
+Use a Minecraft mod (this document) instead of
+[language injection](title-screen-language-injection.md) or
+[resource-pack button customization](title-screen-button-customization.md)
+if the requested behavior is:
 
 - hide `Singleplayer` (or any vanilla button on any screen)
 - overlap a vanilla button with a custom one
@@ -30,7 +70,8 @@ Use a Minecraft mod instead of language injection if the requested behavior is:
 - change button size or position
 - show different labels dynamically per account/profile/server
 
-Those changes belong to a screen customization mod, not a language JSON.
+Those changes belong to a screen customization mod, not a language JSON or a
+resource-pack overlay.
 
 ## Why This Is Better For Buttons
 
