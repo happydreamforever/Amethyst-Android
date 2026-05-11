@@ -4,6 +4,7 @@
   "package": "net.amethystmc.titlescreen.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "LoadingOverlayMixin",
     "ScreenAccessor",
     "TitleScreenMixin"
   ],
