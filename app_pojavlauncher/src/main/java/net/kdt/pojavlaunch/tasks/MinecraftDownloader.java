@@ -14,6 +14,8 @@ import net.kdt.pojavlaunch.JMinecraftVersionList;
 import net.kdt.pojavlaunch.NewJREUtil;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.utils.DownloadUtils;
+import net.kdt.pojavlaunch.value.DependentLibrary;
 
 import java.io.File;
 import java.io.IOException;
@@ -67,6 +69,12 @@ public class MinecraftDownloader {
                     verInfo.javaVersion = currentInfo.javaVersion;
                 }
 
+                // Fetch any libraries listed in this profile's JSON that aren't on disk yet.
+                // Necessary for Fabric/Forge/etc. profiles whose installer wrote the json but
+                // not the loader jars — without this the launch classpath silently skips them
+                // and the JVM fails with ClassNotFoundException on the mainClass.
+                downloadMissingLibraries(verInfo);
+
                 // Install bundled JRE from APK assets if needed
                 if (activity != null && !NewJREUtil.installNewJreIfNeeded(activity, verInfo)) {
                     throw new RuntimeException(activity.getString(R.string.exception_failed_to_unpack_jre17));
@@ -78,5 +86,39 @@ public class MinecraftDownloader {
             }
             ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
         });
+    }
+
+    private static void downloadMissingLibraries(JMinecraftVersionList.Version verInfo) {
+        if (verInfo == null || verInfo.libraries == null) return;
+        int total = verInfo.libraries.length;
+        for (int i = 0; i < total; i++) {
+            DependentLibrary lib = verInfo.libraries[i];
+            if (lib == null || lib.name == null) continue;
+            String relPath = Tools.artifactToPath(lib);
+            File outFile = new File(Tools.DIR_HOME_LIBRARY, relPath);
+            if (outFile.isFile() && outFile.length() > 0) continue;
+            String url = resolveLibraryUrl(lib, relPath);
+            if (url == null) continue;
+            ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT,
+                    (int) (((float) i / total) * 100f),
+                    R.string.newdl_starting);
+            try {
+                DownloadUtils.downloadFile(url, outFile);
+            } catch (IOException e) {
+                Log.w("MinecraftDownloader",
+                        "Failed to download library " + lib.name + " from " + url, e);
+            }
+        }
+    }
+
+    private static String resolveLibraryUrl(DependentLibrary lib, String relPath) {
+        if (lib.downloads != null && lib.downloads.artifact != null
+                && lib.downloads.artifact.url != null && !lib.downloads.artifact.url.isEmpty()) {
+            return lib.downloads.artifact.url;
+        }
+        String base = lib.url;
+        if (base == null || base.isEmpty()) base = "https://repo1.maven.org/maven2/";
+        if (!base.endsWith("/")) base = base + "/";
+        return base + relPath;
     }
 }
