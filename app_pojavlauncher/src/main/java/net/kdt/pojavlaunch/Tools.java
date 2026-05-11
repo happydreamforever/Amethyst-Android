@@ -105,9 +105,11 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 @SuppressWarnings("IOStreamConstructor")
 public final class Tools {
@@ -817,9 +819,45 @@ public final class Tools {
 
         launchClasspath.append(lwjgl3File).append(":");
         launchClasspath.append(getLibClasspath(info)).append(":");
-        launchClasspath.append(getClientClasspath(actualname));
+        launchClasspath.append(collectVersionJars(actualname));
         if (!isLwjgl3) launchClasspath.append(":").append(lwjglxFile);
         return launchClasspath.toString();
+    }
+
+    // Walk the inheritsFrom chain and join every existing version jar onto the classpath.
+    // Fabric/Forge profiles ship a stub version json with no jar of their own; the real
+    // Minecraft client jar lives at the inherited (vanilla) version. Without this,
+    // Fabric Loader's game-provider scan finds no Minecraft on the classpath and aborts.
+    private static String collectVersionJars(String versionName) {
+        StringBuilder result = new StringBuilder();
+        String current = versionName;
+        Set<String> seen = new HashSet<>();
+        while (current != null && seen.add(current)) {
+            String jarPath = getClientClasspath(current);
+            File jarFile = new File(jarPath);
+            if (jarFile.isFile() && jarFile.length() > 0) {
+                if (result.length() > 0) result.append(":");
+                result.append(jarPath);
+            }
+            current = readInheritsFrom(current);
+        }
+        if (result.length() == 0) {
+            // Fall back to the original behavior so the existing missing-file warning still surfaces.
+            result.append(getClientClasspath(versionName));
+        }
+        return result.toString();
+    }
+
+    private static String readInheritsFrom(String versionName) {
+        try {
+            JMinecraftVersionList.Version v = GLOBAL_GSON.fromJson(
+                    read(DIR_HOME_VERSION + "/" + versionName + "/" + versionName + ".json"),
+                    JMinecraftVersionList.Version.class);
+            if (v == null || v.inheritsFrom == null || v.inheritsFrom.equals(versionName)) return null;
+            return v.inheritsFrom;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
 
