@@ -803,8 +803,12 @@ public final class Tools {
         for (String jarFile : classpath) {
             libClasspath.append(jarFile).append(":");
         }
-        // Remove the ':' at the end
-        libClasspath.setLength(libClasspath.length() - 1);
+        // Remove the trailing ':' only if anything was appended — otherwise an empty
+        // libraries dir (e.g. clean install before any vanilla files exist) made this
+        // crash with StringIndexOutOfBoundsException at setLength(-1).
+        if (libClasspath.length() > 0) {
+            libClasspath.setLength(libClasspath.length() - 1);
+        }
         return libClasspath.toString();
     }
 
