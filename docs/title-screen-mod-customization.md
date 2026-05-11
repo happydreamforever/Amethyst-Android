@@ -715,6 +715,77 @@ Amethyst-side `app_pojavlauncher/.../config/title_screen.json` — the new
 JSON is copied into `<gameDir>/config/amethyst-title-screen.json` on each
 launch and the mod re-reads it.
 
+## Loading Overlay (Mojang Splash)
+
+Before the title screen renders, Minecraft shows its own `LoadingOverlay`:
+red background, "Mojang Studios" wordmark, progress bar. The Fabric mod
+hides that overlay with a second mixin, `LoadingOverlayMixin`, which
+`@Injects` at `TAIL` of `LoadingOverlay.render(...)` and paints an opaque
+rectangle over everything vanilla just drew.
+
+```java
+@Mixin(LoadingOverlay.class)
+public abstract class LoadingOverlayMixin {
+    private static final int AMETHYST_LOADING_FILL_ARGB = 0xFF101418;
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void amethyst$overpaintLoadingScreen(GuiGraphics graphics, int mouseX, int mouseY,
+                                                 float partialTick, CallbackInfo ci) {
+        int w = graphics.guiWidth();
+        int h = graphics.guiHeight();
+        graphics.fill(0, 0, w, h, AMETHYST_LOADING_FILL_ARGB);
+    }
+}
+```
+
+### Why TAIL instead of suppressing the draws
+
+Two earlier attempts both broke the launch:
+
+- A `@Redirect` on the texture `blit` calls turned the logo into a no-op,
+  but vanilla had already done the corresponding pipeline bind and texture
+  upload; the GL state was left half-set-up and MobileGlues hung on the
+  next frame.
+- The `@Redirect` handler also had a one-off argument-count mistake. The
+  blit signature is
+  `(RenderPipeline, Identifier, int, int, float, float, int, int, int, int, int, int, int)V`
+  (11 primitives after the two object args, not 10). One missing `int`
+  triggered `InvalidInjectionException`, which made the entire mixin apply
+  fail and dragged the rest of the mod with it.
+
+`@Inject(at = @At("TAIL"))` sidesteps both issues. Vanilla's render runs
+unchanged — fade-in/out timing, progress polling, the `setOverlay(null)`
+handoff that transitions to the title screen all keep working — and we
+draw on top of its output. No state corruption, no fragile signature.
+
+### Customization knobs
+
+- **Fill color** — change `AMETHYST_LOADING_FILL_ARGB`. Any opaque ARGB int.
+- **Show an image instead** — load a PNG from the mod jar's classpath as a
+  `NativeImage`, register it once as a `DynamicTexture`, and
+  `graphics.blit(...)` it full-screen inside the same TAIL injection. About
+  30 extra lines. Not done yet — the current ship is a flat fill.
+- **Disable entirely** — drop `"LoadingOverlayMixin"` from
+  `amethyst-title-screen.mixins.json` (under the `client` array). Vanilla
+  Mojang splash returns next launch.
+
+### Mixins file
+
+```
+amethyst-title-screen.mixins.json
+{
+  "client": [
+    "LoadingOverlayMixin",
+    "ScreenAccessor",
+    "TitleScreenMixin"
+  ],
+  ...
+}
+```
+
+All three are registered together; the loader picks them up under one
+`mixins[]` entry in `fabric.mod.json`.
+
 ## Extending To Other Screens
 
 The reference mod implements one screen target: `title`. The config schema
