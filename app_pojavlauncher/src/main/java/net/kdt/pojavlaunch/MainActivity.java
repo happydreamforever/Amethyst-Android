@@ -41,6 +41,7 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.kdt.LoggerView;
@@ -156,8 +157,15 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mGyroControl = new GyroControl(this);
 
         // Enabling this on TextureView results in a broken white result
+        // For SurfaceView, show the landing image while the GL surface initializes;
+        // it gets hidden as soon as Minecraft starts drawing.
         if(PREF_USE_ALTERNATE_SURFACE) getWindow().setBackgroundDrawable(null);
-        else getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+        else {
+            android.graphics.drawable.Drawable landing =
+                    ResourcesCompat.getDrawable(getResources(), R.drawable.landing, null);
+            getWindow().setBackgroundDrawable(
+                    landing != null ? landing : new ColorDrawable(Color.BLACK));
+        }
 
         // Set the sustained performance mode for available APIs
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
