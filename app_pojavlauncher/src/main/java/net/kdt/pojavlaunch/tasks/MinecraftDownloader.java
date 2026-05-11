@@ -16,22 +16,31 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.value.DependentLibrary;
+import net.kdt.pojavlaunch.value.MinecraftClientInfo;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Iterator;
 
+/**
+ * Prepares everything the JVM needs before launching Minecraft for a given profile:
+ *   - the version JSON (must already be on disk)
+ *   - the bundled JRE (extracted from APK assets)
+ *   - the client jar for the inheritance root (downloaded from Mojang if missing)
+ *   - libraries from the profile and every ancestor (downloaded if missing; Mojang
+ *     libraries use downloads.artifact.url, Fabric/Forge use lib.url + relPath)
+ *   - the asset index and asset objects for the inheritance root
+ *
+ * org.lwjgl.* libraries are deliberately skipped — Amethyst ships its own Android-
+ * compatible LWJGL build and the upstream desktop natives crash on Android.
+ */
 public class MinecraftDownloader {
+    private static final String TAG = "MinecraftDownloader";
+    private static final String MOJANG_ASSET_BASE = "https://resources.download.minecraft.net/";
 
-    /**
-     * Start the game version process on the global executor service.
-     * No downloads are performed — all game files are assumed to be present locally.
-     * Only reads local version JSON and installs bundled JRE if needed.
-     *
-     * @param activity Activity, used for automatic installation of JRE if needed
-     * @param version The JMinecraftVersionList.Version from the version list, if available
-     * @param realVersion The version ID (necessary)
-     * @param listener The download status listener
-     */
     public void start(@Nullable Activity activity, @Nullable JMinecraftVersionList.Version version,
                       @NonNull String realVersion,
                       @NonNull AsyncMinecraftDownloader.DoneListener listener) {
@@ -39,43 +48,52 @@ public class MinecraftDownloader {
             try {
                 ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0, R.string.newdl_starting);
 
-                // Read local version JSON
                 File versionJsonFile = new File(Tools.DIR_HOME_VERSION,
                         realVersion + File.separator + realVersion + ".json");
-
                 if (!versionJsonFile.canRead()) {
                     throw new IOException("Version JSON not found for " + realVersion
-                            + ". Please copy the Minecraft files manually to the correct location.");
+                            + ". Please install the version first.");
                 }
 
                 JMinecraftVersionList.Version verInfo = Tools.GLOBAL_GSON.fromJson(
                         Tools.read(versionJsonFile), JMinecraftVersionList.Version.class);
 
-                // Walk the inheritance chain to find the root version info (for JRE version detection)
-                JMinecraftVersionList.Version currentInfo = verInfo;
-                while (Tools.isValidString(currentInfo.inheritsFrom)) {
+                // Walk inheritsFrom to find the vanilla root (where client jar + asset index live).
+                JMinecraftVersionList.Version rootInfo = verInfo;
+                String rootId = realVersion;
+                while (Tools.isValidString(rootInfo.inheritsFrom)) {
                     File inheritedJsonFile = new File(Tools.DIR_HOME_VERSION,
-                            currentInfo.inheritsFrom + File.separator + currentInfo.inheritsFrom + ".json");
+                            rootInfo.inheritsFrom + File.separator + rootInfo.inheritsFrom + ".json");
                     if (!inheritedJsonFile.canRead()) {
-                        Log.w("MinecraftDownloader", "Inherited version JSON not found: " + currentInfo.inheritsFrom);
+                        Log.w(TAG, "Inherited version JSON not found: " + rootInfo.inheritsFrom);
                         break;
                     }
-                    currentInfo = Tools.GLOBAL_GSON.fromJson(
+                    rootId = rootInfo.inheritsFrom;
+                    rootInfo = Tools.GLOBAL_GSON.fromJson(
                             Tools.read(inheritedJsonFile), JMinecraftVersionList.Version.class);
                 }
 
-                // Propagate javaVersion from parent if missing (e.g. Forge/Fabric inherits it)
-                if (verInfo.javaVersion == null && currentInfo.javaVersion != null) {
-                    verInfo.javaVersion = currentInfo.javaVersion;
+                if (verInfo.javaVersion == null && rootInfo.javaVersion != null) {
+                    verInfo.javaVersion = rootInfo.javaVersion;
                 }
 
-                // Fetch any libraries listed in this profile's JSON that aren't on disk yet.
-                // Necessary for Fabric/Forge/etc. profiles whose installer wrote the json but
-                // not the loader jars — without this the launch classpath silently skips them
-                // and the JVM fails with ClassNotFoundException on the mainClass.
-                downloadMissingLibraries(verInfo);
+                // Mojang client jar lives at the root (vanilla) version.
+                ensureClientJar(rootInfo, rootId);
 
-                // Install bundled JRE from APK assets if needed
+                // Libraries: download for every node in the inheritance chain. Same file path
+                // dedup ensures we never download the same artifact twice.
+                downloadMissingLibraries(verInfo);
+                if (rootInfo != verInfo) {
+                    downloadMissingLibraries(rootInfo);
+                }
+
+                // Assets live on the root version.
+                try {
+                    ensureAssets(rootInfo);
+                } catch (JSONException e) {
+                    Log.w(TAG, "Asset index parsing failed; assets may be incomplete", e);
+                }
+
                 if (activity != null && !NewJREUtil.installNewJreIfNeeded(activity, verInfo)) {
                     throw new RuntimeException(activity.getString(R.string.exception_failed_to_unpack_jre17));
                 }
@@ -88,39 +106,96 @@ public class MinecraftDownloader {
         });
     }
 
-    private static void downloadMissingLibraries(JMinecraftVersionList.Version verInfo) {
-        if (verInfo == null || verInfo.libraries == null) return;
-        int total = verInfo.libraries.length;
+    private static void ensureClientJar(JMinecraftVersionList.Version rootInfo, String rootId) throws IOException {
+        if (rootInfo == null || rootInfo.downloads == null) return;
+        MinecraftClientInfo client = rootInfo.downloads.get("client");
+        if (client == null || client.url == null || client.url.isEmpty()) return;
+        File clientJar = new File(Tools.DIR_HOME_VERSION + "/" + rootId + "/" + rootId + ".jar");
+        if (clientJar.isFile() && clientJar.length() > 0) return;
+        ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 5, R.string.newdl_starting);
+        DownloadUtils.downloadFile(client.url, clientJar);
+    }
+
+    private static void downloadMissingLibraries(JMinecraftVersionList.Version info) {
+        if (info == null || info.libraries == null) return;
+        int total = info.libraries.length;
         for (int i = 0; i < total; i++) {
-            DependentLibrary lib = verInfo.libraries[i];
+            DependentLibrary lib = info.libraries[i];
             if (lib == null || lib.name == null) continue;
+            // Skip LWJGL: Amethyst bundles an Android-compatible build under
+            // app_pojavlauncher/src/main/assets/components/lwjgl3/. Pulling Mojang's
+            // desktop LWJGL on top causes "Incompatible Java and native library versions".
+            if (lib.name.startsWith("org.lwjgl")) continue;
+            // macOS-only AWT bridge, never relevant on Android.
+            if (lib.name.startsWith("ca.weblite:java-objc-bridge")) continue;
+            if (!Tools.checkRules(lib.rules)) continue;
             String relPath = Tools.artifactToPath(lib);
             File outFile = new File(Tools.DIR_HOME_LIBRARY, relPath);
             if (outFile.isFile() && outFile.length() > 0) continue;
             String url = resolveLibraryUrl(lib, relPath);
             if (url == null) continue;
             ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT,
-                    (int) (((float) i / total) * 100f),
+                    10 + (int) (((float) i / total) * 20f),
                     R.string.newdl_starting);
             try {
                 DownloadUtils.downloadFile(url, outFile);
             } catch (IOException e) {
-                Log.w("MinecraftDownloader",
-                        "Failed to download library " + lib.name + " from " + url, e);
+                Log.w(TAG, "Failed to download library " + lib.name + " from " + url, e);
             }
         }
     }
 
     private static String resolveLibraryUrl(DependentLibrary lib, String relPath) {
-        // Only download libraries that explicitly opt into a non-Mojang Maven repo via lib.url
-        // (Fabric/Forge/etc. set this to maven.fabricmc.net, files.minecraftforge.net, ...).
-        // Vanilla Mojang libraries leave lib.url empty and put the URL at downloads.artifact.url
-        // — Amethyst ships its own Android-compatible LWJGL, OpenAL, etc., so downloading the
-        // upstream desktop builds breaks the native classpath ("Incompatible Java and native
-        // library versions detected", libopenal.so wanting libdl.so.2 that Android doesn't have).
+        // Mojang vanilla libraries put the URL at downloads.artifact.url.
+        if (lib.downloads != null && lib.downloads.artifact != null
+                && lib.downloads.artifact.url != null && !lib.downloads.artifact.url.isEmpty()) {
+            return lib.downloads.artifact.url;
+        }
+        // Fabric/Forge/Quilt libraries opt into a non-Mojang Maven via lib.url and we join
+        // the standard Maven path onto it.
         String base = lib.url;
         if (base == null || base.isEmpty()) return null;
         if (!base.endsWith("/")) base = base + "/";
         return base + relPath;
+    }
+
+    private static void ensureAssets(JMinecraftVersionList.Version rootInfo) throws IOException, JSONException {
+        if (rootInfo == null || rootInfo.assetIndex == null) return;
+        String indexId = rootInfo.assetIndex.id;
+        if (indexId == null || indexId.isEmpty()) return;
+
+        File indexFile = new File(Tools.ASSETS_PATH + "/indexes/" + indexId + ".json");
+        if (!indexFile.isFile() || indexFile.length() == 0) {
+            if (rootInfo.assetIndex.url == null) return;
+            ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 30, R.string.newdl_starting);
+            DownloadUtils.downloadFile(rootInfo.assetIndex.url, indexFile);
+        }
+
+        JSONObject indexJson = new JSONObject(Tools.read(indexFile.getAbsolutePath()));
+        if (!indexJson.has("objects")) return;
+        JSONObject objects = indexJson.getJSONObject("objects");
+        int total = objects.length();
+        int processed = 0;
+        Iterator<String> keys = objects.keys();
+        while (keys.hasNext()) {
+            String key = keys.next();
+            processed++;
+            JSONObject obj = objects.getJSONObject(key);
+            String hash = obj.optString("hash", null);
+            if (hash == null || hash.length() < 2) continue;
+            String relPath = hash.substring(0, 2) + "/" + hash;
+            File outFile = new File(Tools.ASSETS_PATH + "/objects/" + relPath);
+            if (outFile.isFile() && outFile.length() > 0) continue;
+            if (processed % 50 == 0) {
+                ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT,
+                        40 + (int) (((float) processed / total) * 60f),
+                        R.string.newdl_starting);
+            }
+            try {
+                DownloadUtils.downloadFile(MOJANG_ASSET_BASE + relPath, outFile);
+            } catch (IOException e) {
+                Log.w(TAG, "Failed to download asset " + key + " (" + hash + ")", e);
+            }
+        }
     }
 }
