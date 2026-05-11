@@ -112,12 +112,14 @@ public class MinecraftDownloader {
     }
 
     private static String resolveLibraryUrl(DependentLibrary lib, String relPath) {
-        if (lib.downloads != null && lib.downloads.artifact != null
-                && lib.downloads.artifact.url != null && !lib.downloads.artifact.url.isEmpty()) {
-            return lib.downloads.artifact.url;
-        }
+        // Only download libraries that explicitly opt into a non-Mojang Maven repo via lib.url
+        // (Fabric/Forge/etc. set this to maven.fabricmc.net, files.minecraftforge.net, ...).
+        // Vanilla Mojang libraries leave lib.url empty and put the URL at downloads.artifact.url
+        // — Amethyst ships its own Android-compatible LWJGL, OpenAL, etc., so downloading the
+        // upstream desktop builds breaks the native classpath ("Incompatible Java and native
+        // library versions detected", libopenal.so wanting libdl.so.2 that Android doesn't have).
         String base = lib.url;
-        if (base == null || base.isEmpty()) base = "https://repo1.maven.org/maven2/";
+        if (base == null || base.isEmpty()) return null;
         if (!base.endsWith("/")) base = base + "/";
         return base + relPath;
     }

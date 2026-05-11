@@ -90,8 +90,12 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
                     + "/" + coords[1] + "-" + coords[2] + ".jar";
             File outFile = new File(Tools.DIR_HOME_LIBRARY, relPath);
             if (outFile.isFile() && outFile.length() > 0) continue;
-            String baseUrl = lib.optString("url", "https://repo1.maven.org/maven2/");
-            if (baseUrl.isEmpty()) baseUrl = "https://repo1.maven.org/maven2/";
+            // Skip Mojang vanilla libraries (no lib.url): Amethyst bundles Android-compatible
+            // LWJGL/OpenAL/etc., and pulling the upstream desktop builds in causes a native
+            // version mismatch at launch. Fabric loader/mixin/asm entries always set lib.url
+            // to maven.fabricmc.net, so they still go through.
+            String baseUrl = lib.optString("url", null);
+            if (baseUrl == null || baseUrl.isEmpty()) continue;
             if (!baseUrl.endsWith("/")) baseUrl = baseUrl + "/";
             ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK,
                     (int) (((float) i / total) * 100f),
