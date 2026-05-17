@@ -4,8 +4,11 @@
   "package": "net.amethystmc.titlescreen.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractWidgetMixin",
+    "GuiGraphicsTextMixin",
     "LoadingOverlayMixin",
     "ScreenAccessor",
+    "ScreenMixin",
     "TitleScreenMixin"
   ],
   "injectors": {

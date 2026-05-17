@@ -1,6 +1,19 @@
 {
-  "schema": 1,
+  "schema": 2,
   "enabled": true,
+
+  "defaults": {
+    "buttonScale": 0.5,
+    "fontScale": 0.5,
+    "textSuffix": ".c",
+    "textPrefix": null,
+    "uppercase": false
+  },
+
+  "classMap": {
+    "net.minecraft.client.gui.screens.TitleScreen": "title"
+  },
+
   "screens": [
     {
       "id": "title",
@@ -20,40 +33,22 @@
           "id": "mono",
           "mode": "add",
           "label": "Mono",
-          "x": {
-            "anchor": "center",
-            "offset": -102
-          },
-          "y": {
-            "anchor": "top",
-            "offset": 104
-          },
+          "x": { "anchor": "center", "offset": -102 },
+          "y": { "anchor": "top", "offset": 104 },
           "width": 98,
           "height": 20,
-          "action": {
-            "type": "minecraft",
-            "name": "singleplayer"
-          }
+          "action": { "type": "minecraft", "name": "singleplayer" }
         },
         {
           "id": "multiplayer",
           "mode": "replace",
           "matchTranslationKey": "menu.multiplayer",
           "label": "Servers",
-          "x": {
-            "anchor": "center",
-            "offset": 4
-          },
-          "y": {
-            "anchor": "top",
-            "offset": 104
-          },
+          "x": { "anchor": "center", "offset": 4 },
+          "y": { "anchor": "top", "offset": 104 },
           "width": 98,
           "height": 20,
-          "action": {
-            "type": "minecraft",
-            "name": "multiplayer"
-          }
+          "action": { "type": "minecraft", "name": "multiplayer" }
         },
         {
           "id": "realms",

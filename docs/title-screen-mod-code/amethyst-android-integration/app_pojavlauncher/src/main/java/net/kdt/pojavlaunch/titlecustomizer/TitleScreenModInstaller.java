@@ -9,7 +9,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 public final class TitleScreenModInstaller {
-    private static final String CONFIG_ASSET = "amethyst_title_screen_mod/config/title_screen.json";
+    private static final String CONFIG_ASSET = "amethyst_title_screen_mod/config/amethyst_screens.json";
+    private static final String CONFIG_TARGET_NAME = "config/amethyst-screens.json";
+    private static final String LEGACY_CONFIG_TARGET_NAME = "config/amethyst-title-screen.json";
     private static final String VERSIONED_MOD_ASSET_PREFIX = "amethyst_title_screen_mod/mods/";
     private static final String MOD_FILE_NAME = "amethyst-title-screen.jar";
     private static final String[] SUPPORTED_MINECRAFT_VERSIONS = {
@@ -29,7 +31,12 @@ public final class TitleScreenModInstaller {
             return;
         }
 
-        copyAssetIfPresent(context, CONFIG_ASSET, new File(gameDir, "config/amethyst-title-screen.json"));
+        copyAssetIfPresent(context, CONFIG_ASSET, new File(gameDir, CONFIG_TARGET_NAME));
+        File legacy = new File(gameDir, LEGACY_CONFIG_TARGET_NAME);
+        if (legacy.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            legacy.delete();
+        }
 
         String versionedModAsset = VERSIONED_MOD_ASSET_PREFIX + minecraftVersion + "/" + MOD_FILE_NAME;
         File targetMod = new File(gameDir, "mods/" + MOD_FILE_NAME);

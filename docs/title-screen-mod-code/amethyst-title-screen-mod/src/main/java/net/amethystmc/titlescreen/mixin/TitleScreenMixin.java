@@ -1,8 +1,7 @@
 package net.amethystmc.titlescreen.mixin;
 
 import net.amethystmc.titlescreen.AmethystTitleScreenClient;
-import net.amethystmc.titlescreen.TitleScreenButtonApplier;
-import net.amethystmc.titlescreen.TitleScreenConfig;
+import net.amethystmc.titlescreen.ScreensConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,16 +10,25 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Title-screen-specific work. The generic button hide/replace/add path lives in
+ * {@code ScreenMixin} now — anything that's true for every screen belongs there.
+ * What stays here is only what's particular to the title screen: the
+ * "Minecraft Java Edition" logo replacement.
+ *
+ * <p>The redirect intercepts {@code LogoRenderer.renderLogo(...)} inside
+ * {@code TitleScreen.render(...)}. Three logo modes are honored from
+ * {@link ScreensConfig.LogoRule}: {@code vanilla} (call original), {@code hide}
+ * (no-op), {@code text} (draw a scaled, optionally pulsing string).
+ *
+ * <p>The mixin is keyed on {@code screen.id == "title"} or {@code "title_screen"} —
+ * either form works, depending on whether the user remapped via
+ * {@link ScreensConfig#classMap} or relies on the auto-derived id.
+ */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
-    @Inject(method = "init", at = @At("TAIL"))
-    private void amethyst$applyTitleScreenConfig(CallbackInfo ci) {
-        TitleScreenButtonApplier.apply((TitleScreen) (Object) this, AmethystTitleScreenClient.config());
-    }
 
     @Redirect(
             method = "render",
@@ -30,43 +38,41 @@ public abstract class TitleScreenMixin {
             )
     )
     private void amethyst$replaceLogo(LogoRenderer instance, GuiGraphics graphics, int screenWidth, float fadeAlpha) {
-        TitleScreenConfig.LogoRule logo = resolveLogo();
+        ScreensConfig.LogoRule logo = resolveLogo();
         if (logo == null || logo.isVanilla()) {
             instance.renderLogo(graphics, screenWidth, fadeAlpha);
             return;
         }
-        if (logo.isHide()) {
-            return;
-        }
+        if (logo.isHide()) return;
         if (logo.isText()) {
             renderTextLogo(graphics, screenWidth, fadeAlpha, logo);
         }
     }
 
-    private static TitleScreenConfig.LogoRule resolveLogo() {
-        TitleScreenConfig config = AmethystTitleScreenClient.config();
+    private static ScreensConfig.LogoRule resolveLogo() {
+        ScreensConfig config = AmethystTitleScreenClient.config();
         if (config == null || !config.enabled) return null;
-        TitleScreenConfig.ScreenRule rule = config.screen("title");
+        // Honor either the legacy "title" id or the auto-derived "title_screen".
+        ScreensConfig.ScreenRule rule = config.screen("title_screen");
+        if (rule == null) rule = config.screen("title");
         return rule == null ? null : rule.logo;
     }
 
     private static void renderTextLogo(GuiGraphics graphics, int screenWidth, float fadeAlpha,
-                                       TitleScreenConfig.LogoRule logo) {
+                                       ScreensConfig.LogoRule logo) {
         String text = logo.text == null || logo.text.isEmpty() ? "AMETHYST" : logo.text;
         Font font = Minecraft.getInstance().font;
         int y = logo.y != null ? logo.y : 30;
         int baseColor = logo.color != null ? logo.color : 0xFFFFFFFF;
         int alpha = (int) (Math.min(1f, Math.max(0f, fadeAlpha)) * ((baseColor >>> 24) & 0xFF));
         if (logo.animated) {
-            // Soft sinusoidal pulse on alpha — half-second cycle, never fully fades out.
             double t = System.currentTimeMillis() / 500.0;
             float pulse = (float) (0.65 + 0.35 * Math.sin(t));
             alpha = (int) (alpha * pulse);
         }
         int color = (alpha << 24) | (baseColor & 0x00FFFFFF);
-        if ((color & 0xFC000000) == 0) return; // fully transparent — nothing to draw
-        // Draw at "logo size" — vanilla logo is ~136px tall; approximate with a scaled font.
-        // In 1.21.11 GuiGraphics.pose() returns Matrix3x2fStack with pushMatrix/popMatrix/scale.
+        if ((color & 0xFC000000) == 0) return;
+
         graphics.pose().pushMatrix();
         float scale = 4.0f;
         graphics.pose().scale(scale, scale);

@@ -2,11 +2,11 @@ package net.amethystmc.titlescreen;
 
 import com.mojang.realmsclient.RealmsMainScreen;
 import net.amethystmc.titlescreen.mixin.ScreenAccessor;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -17,59 +17,52 @@ import net.minecraft.util.Util;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-public final class TitleScreenButtonApplier {
-    private TitleScreenButtonApplier() {
+/**
+ * Reads {@link ScreensConfig} and applies the matching {@link ScreensConfig.ScreenRule}
+ * to a given screen — hiding vanilla buttons, replacing them, or adding new ones. Pure
+ * function over the (screen, screen-id, config) triple; no state.
+ *
+ * <p>This used to be {@code TitleScreenButtonApplier}, hardcoded to {@code TitleScreen}.
+ * It now takes any {@link Screen} subclass and a string {@code screenId}. The id is
+ * resolved by {@link ScreenIdResolver} (auto-derived from the class simple name, with
+ * {@link ScreensConfig#classMap} as an optional rename layer).
+ */
+public final class ScreenButtonApplier {
+    private static final String LOG_PREFIX = "[amethyst-screens]";
+
+    private ScreenButtonApplier() {
     }
 
-    public static void apply(TitleScreen screen, TitleScreenConfig config) {
-        if (config == null || !config.enabled) {
-            System.err.println("[amethyst-title-screen] config null or disabled, skipping");
-            return;
-        }
+    public static void apply(Screen screen, String screenId, ScreensConfig config) {
+        if (config == null || !config.enabled) return;
+        if (screen == null || screenId == null) return;
 
-        TitleScreenConfig.ScreenRule rule = config.screen("title");
-        if (rule == null) {
-            System.err.println("[amethyst-title-screen] no rule for screen id=title, skipping");
-            return;
-        }
+        ScreensConfig.ScreenRule rule = config.screen(screenId);
+        if (rule == null) return;
 
         ScreenAccessor access = (ScreenAccessor) screen;
         List<Button> currentButtons = findButtons(access);
-        StringBuilder keys = new StringBuilder();
-        for (Button b : currentButtons) {
-            String k = translationKey(b);
-            keys.append(k == null ? "<non-translatable>" : k).append(",");
-        }
-        System.err.println("[amethyst-title-screen] mixin fired; found " + currentButtons.size()
-                + " button(s): " + keys);
+        logFoundButtons(screenId, currentButtons);
 
         List<Button> buttonsToAdd = new ArrayList<>();
         Set<Button> buttonsToRemove = new LinkedHashSet<>();
 
-        for (TitleScreenConfig.ButtonRule buttonRule : rule.safeButtons()) {
-            if (buttonRule == null) {
-                continue;
-            }
-
+        for (ScreensConfig.ButtonRule buttonRule : rule.safeButtons()) {
+            if (buttonRule == null) continue;
             Button target = findButtonByTranslationKey(currentButtons, buttonRule.matchTranslationKey);
-            System.err.println("[amethyst-title-screen]   rule id=" + buttonRule.id
-                    + " mode=" + buttonRule.mode
-                    + " match=" + buttonRule.matchTranslationKey
-                    + " -> " + (target == null ? "NO MATCH" : "matched"));
+            logRule(screenId, buttonRule, target);
 
             if (buttonRule.isAdd()) {
                 buttonsToAdd.add(buildButton(screen, buttonRule, null, buttonRule.matchTranslationKey));
                 continue;
             }
-
-            if (target == null) {
-                continue;
-            }
+            if (target == null) continue;
 
             buttonsToRemove.add(target);
             if (!buttonRule.isHide()) {
@@ -81,8 +74,11 @@ public final class TitleScreenButtonApplier {
         for (Button button : buttonsToAdd) {
             access.amethyst$addRenderableWidget(button);
         }
-        System.err.println("[amethyst-title-screen] removed=" + buttonsToRemove.size()
-                + " added=" + buttonsToAdd.size());
+        if (!buttonsToRemove.isEmpty() || !buttonsToAdd.isEmpty()) {
+            System.err.println(LOG_PREFIX + " " + screenId
+                    + " removed=" + buttonsToRemove.size()
+                    + " added=" + buttonsToAdd.size());
+        }
     }
 
     private static List<Button> findButtons(ScreenAccessor access) {
@@ -96,13 +92,9 @@ public final class TitleScreenButtonApplier {
     }
 
     private static Button findButtonByTranslationKey(List<Button> buttons, String key) {
-        if (key == null || key.isBlank()) {
-            return null;
-        }
+        if (key == null || key.isBlank()) return null;
         for (Button button : buttons) {
-            if (key.equals(translationKey(button))) {
-                return button;
-            }
+            if (key.equals(translationKey(button))) return button;
         }
         return null;
     }
@@ -116,16 +108,13 @@ public final class TitleScreenButtonApplier {
     }
 
     private static void removeButtons(ScreenAccessor access, Set<Button> buttons) {
-        if (buttons.isEmpty()) {
-            return;
-        }
-
+        if (buttons.isEmpty()) return;
         access.amethyst$getChildren().removeAll(buttons);
         access.amethyst$getRenderables().removeAll(buttons);
         access.amethyst$getNarratables().removeAll(buttons);
     }
 
-    private static Button buildButton(TitleScreen screen, TitleScreenConfig.ButtonRule rule, Button target, String fallbackKey) {
+    private static Button buildButton(Screen screen, ScreensConfig.ButtonRule rule, Button target, String fallbackKey) {
         int width = rule.width != null ? rule.width : target != null ? target.getWidth() : 200;
         int height = rule.height != null ? rule.height : target != null ? target.getHeight() : 20;
         int x = resolveX(screen, rule.x, width, target != null ? target.getX() : screen.width / 2 - width / 2);
@@ -139,33 +128,19 @@ public final class TitleScreenButtonApplier {
                 .build();
     }
 
-    private static int resolveX(Screen screen, TitleScreenConfig.Axis axis, int width, int fallback) {
-        if (axis == null) {
-            return fallback;
-        }
-
+    private static int resolveX(Screen screen, ScreensConfig.Axis axis, int width, int fallback) {
+        if (axis == null) return fallback;
         String anchor = normalizedAnchor(axis.anchor);
-        if (anchor.endsWith("right") || "right".equals(anchor)) {
-            return screen.width - width + axis.offset;
-        }
-        if (anchor.endsWith("left") || "left".equals(anchor)) {
-            return axis.offset;
-        }
+        if (anchor.endsWith("right") || "right".equals(anchor)) return screen.width - width + axis.offset;
+        if (anchor.endsWith("left") || "left".equals(anchor)) return axis.offset;
         return screen.width / 2 + axis.offset;
     }
 
-    private static int resolveY(Screen screen, TitleScreenConfig.Axis axis, int height, int fallback) {
-        if (axis == null) {
-            return fallback;
-        }
-
+    private static int resolveY(Screen screen, ScreensConfig.Axis axis, int height, int fallback) {
+        if (axis == null) return fallback;
         String anchor = normalizedAnchor(axis.anchor);
-        if (anchor.startsWith("bottom") || "bottom".equals(anchor)) {
-            return screen.height - height + axis.offset;
-        }
-        if (anchor.startsWith("top") || "top".equals(anchor)) {
-            return axis.offset;
-        }
+        if (anchor.startsWith("bottom") || "bottom".equals(anchor)) return screen.height - height + axis.offset;
+        if (anchor.startsWith("top") || "top".equals(anchor)) return axis.offset;
         return screen.height / 2 + axis.offset;
     }
 
@@ -173,45 +148,49 @@ public final class TitleScreenButtonApplier {
         return anchor == null ? "center" : anchor.toLowerCase(Locale.ROOT);
     }
 
-    private static void runAction(Screen screen, TitleScreenConfig.Action action, String fallbackKey) {
+    private static void runAction(Screen screen, ScreensConfig.Action action, String fallbackKey) {
         String type = action != null && action.type != null ? action.type : "minecraft";
+
         if ("open_url".equalsIgnoreCase(type)) {
             openUrl(action);
             return;
         }
 
         String name = action != null && action.name != null ? action.name : actionNameForKey(fallbackKey);
+
+        // Check third-party SPI handlers first — first one that claims the name wins.
+        Collection<ActionHandler> handlers = FabricLoader.getInstance()
+                .getEntrypoints("amethyst:action_handler", ActionHandler.class);
+        for (ActionHandler handler : handlers) {
+            try {
+                if (handler.canHandle(name)) {
+                    handler.handle(name, screen, action);
+                    return;
+                }
+            } catch (Throwable t) {
+                System.err.println(LOG_PREFIX + " action handler " + handler.getClass().getName()
+                        + " threw: " + t);
+            }
+        }
+
         runMinecraftAction(screen, name);
     }
 
-    private static void openUrl(TitleScreenConfig.Action action) {
-        if (action == null || action.url == null || action.url.isBlank()) {
-            return;
-        }
-
+    private static void openUrl(ScreensConfig.Action action) {
+        if (action == null || action.url == null || action.url.isBlank()) return;
         try {
             Util.getPlatform().openUri(URI.create(action.url));
         } catch (IllegalArgumentException ignored) {
-            // Ignore invalid launcher-provided URLs instead of crashing the title screen.
+            // ignore malformed URLs; don't crash the screen
         }
     }
 
     private static String actionNameForKey(String translationKey) {
-        if ("menu.singleplayer".equals(translationKey)) {
-            return "singleplayer";
-        }
-        if ("menu.multiplayer".equals(translationKey)) {
-            return "multiplayer";
-        }
-        if ("menu.online".equals(translationKey)) {
-            return "realms";
-        }
-        if ("menu.options".equals(translationKey)) {
-            return "options";
-        }
-        if ("menu.quit".equals(translationKey)) {
-            return "quit";
-        }
+        if ("menu.singleplayer".equals(translationKey)) return "singleplayer";
+        if ("menu.multiplayer".equals(translationKey)) return "multiplayer";
+        if ("menu.online".equals(translationKey)) return "realms";
+        if ("menu.options".equals(translationKey)) return "options";
+        if ("menu.quit".equals(translationKey)) return "quit";
         return "noop";
     }
 
@@ -228,5 +207,23 @@ public final class TitleScreenButtonApplier {
         } else if ("quit".equalsIgnoreCase(name)) {
             minecraft.stop();
         }
+        // unknown / "noop" → do nothing
+    }
+
+    private static void logFoundButtons(String screenId, List<Button> buttons) {
+        StringBuilder sb = new StringBuilder();
+        for (Button b : buttons) {
+            String k = translationKey(b);
+            sb.append(k == null ? "<non-translatable>" : k).append(",");
+        }
+        System.err.println(LOG_PREFIX + " " + screenId + " mixin fired; found "
+                + buttons.size() + " button(s): " + sb);
+    }
+
+    private static void logRule(String screenId, ScreensConfig.ButtonRule rule, Button target) {
+        System.err.println(LOG_PREFIX + " " + screenId + "   rule id=" + rule.id
+                + " mode=" + rule.mode
+                + " match=" + rule.matchTranslationKey
+                + " -> " + (target == null ? "NO MATCH" : "matched"));
     }
 }
