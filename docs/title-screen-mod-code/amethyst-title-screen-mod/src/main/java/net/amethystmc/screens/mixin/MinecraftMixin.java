@@ -22,9 +22,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
+    private static boolean amethyst$loggedFirstTick = false;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void amethyst$drainCommandQueue(CallbackInfo ci) {
+        if (!amethyst$loggedFirstTick) {
+            amethyst$loggedFirstTick = true;
+            System.err.println("[amethyst-screens] MinecraftMixin tick injection active;"
+                    + " bridge=" + CommandBridge.isAvailable());
+        }
         if (!CommandBridge.isAvailable()) return;
         Minecraft mc = (Minecraft) (Object) this;
         LocalPlayer player = mc.player;
@@ -33,6 +39,7 @@ public abstract class MinecraftMixin {
         if (connection == null) return;
         String cmd;
         while ((cmd = CommandBridge.poll()) != null) {
+            System.err.println("[amethyst-screens] dispatching command from queue: " + cmd);
             connection.sendCommand(cmd);
         }
     }

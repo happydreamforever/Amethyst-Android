@@ -290,10 +290,18 @@ public class ControlButton extends TextView implements ControlInterface {
      * The leading slash is stripped because sendCommand expects a bare command.
      */
     private void sendCommandString(String command) {
-        if (command == null || command.isEmpty()) return;
-        if (!CallbackBridge.isGrabbing()) return;
+        if (command == null || command.isEmpty()) {
+            Log.i("amethyst-launcher", "Shop tap: commandString is null/empty; nothing to send");
+            return;
+        }
+        if (!CallbackBridge.isGrabbing()) {
+            Log.i("amethyst-launcher", "Shop tap: not grabbing (in menu); skipping enqueue cmd=" + command);
+            return;
+        }
         String bare = command.startsWith("/") ? command.substring(1) : command;
         org.lwjgl.glfw.AmethystCommandQueue.enqueue(bare);
+        Log.i("amethyst-launcher", "Shop tap: enqueued cmd=" + bare
+                + " queueClass=" + org.lwjgl.glfw.AmethystCommandQueue.class.getClassLoader());
     }
 
     @Override

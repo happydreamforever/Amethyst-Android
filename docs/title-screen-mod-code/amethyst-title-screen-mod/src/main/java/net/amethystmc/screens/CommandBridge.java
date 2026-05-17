@@ -16,14 +16,21 @@ public final class CommandBridge {
 
     static {
         Method m = null;
+        Throwable failure = null;
         try {
             Class<?> c = Class.forName("org.lwjgl.glfw.AmethystCommandQueue");
             m = c.getMethod("poll");
-        } catch (Throwable ignored) {
-            // Launcher doesn't ship the bridge; the mixin will see null and
-            // skip the dispatch loop entirely.
+            System.err.println("[amethyst-screens] CommandBridge: found AmethystCommandQueue,"
+                    + " classLoader=" + c.getClassLoader());
+        } catch (Throwable t) {
+            failure = t;
         }
         POLL = m;
+        if (POLL == null) {
+            System.err.println("[amethyst-screens] CommandBridge: AmethystCommandQueue not visible"
+                    + " from mod classloader -- on-screen command buttons will silently no-op."
+                    + " cause=" + failure);
+        }
     }
 
     private CommandBridge() {
