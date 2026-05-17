@@ -33,8 +33,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
-    @Inject(method = "init()V", at = @At("TAIL"))
-    private void amethyst$applyConfiguredRules(CallbackInfo ci) {
+    /**
+     * Target the {@code public final void init(int, int)} entrypoint, NOT the
+     * protected {@code init()V}. The no-arg {@code init()} is overridden by
+     * every Screen subclass — a mixin on the base-class method silently never
+     * fires for any actual screen (subclass dispatch routes the call to the
+     * subclass's override and the base-class injection is bypassed).
+     *
+     * <p>{@code init(II)V} is declared {@code final}, so it's safe to mixin —
+     * no subclass can shadow it. Inside the method, vanilla calls the
+     * protected {@code init()} (which IS overridden) and then returns. Our
+     * TAIL injection therefore runs after the subclass setup completes and
+     * widgets are populated.
+     */
+    @Inject(method = "init(II)V", at = @At("TAIL"))
+    private void amethyst$applyConfiguredRules(int width, int height, CallbackInfo ci) {
         Screen self = (Screen) (Object) this;
         ScreensConfig config = AmethystTitleScreenClient.config();
         String screenId = ScreenIdResolver.resolve(self, config);
