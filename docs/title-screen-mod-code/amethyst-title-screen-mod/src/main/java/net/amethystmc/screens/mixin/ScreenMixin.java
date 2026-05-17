@@ -1,9 +1,9 @@
-package net.amethystmc.titlescreen.mixin;
+package net.amethystmc.screens.mixin;
 
-import net.amethystmc.titlescreen.AmethystTitleScreenClient;
-import net.amethystmc.titlescreen.ScreenButtonApplier;
-import net.amethystmc.titlescreen.ScreenIdResolver;
-import net.amethystmc.titlescreen.ScreensConfig;
+import net.amethystmc.screens.AmethystScreensClient;
+import net.amethystmc.screens.ScreenButtonApplier;
+import net.amethystmc.screens.ScreenIdResolver;
+import net.amethystmc.screens.ScreensConfig;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -49,12 +49,18 @@ public abstract class ScreenMixin {
     @Inject(method = "init(II)V", at = @At("TAIL"))
     private void amethyst$applyConfiguredRules(int width, int height, CallbackInfo ci) {
         Screen self = (Screen) (Object) this;
-        ScreensConfig config = AmethystTitleScreenClient.config();
+        ScreensConfig config = AmethystScreensClient.config();
         String screenId = ScreenIdResolver.resolve(self, config);
         System.err.println("[amethyst-screens] init " + screenId
                 + " (" + self.getClass().getName() + ") enabled="
                 + (config != null && config.enabled));
         if (config == null || !config.enabled) return;
+        if (config.screen(screenId) == null) {
+            System.err.println("[amethyst-screens] no rule for id=" + screenId
+                    + " (fqn=" + self.getClass().getName() + ") — add a classMap"
+                    + " entry or a matching screen rule to apply changes");
+            return;
+        }
         ScreenButtonApplier.apply(self, screenId, config);
     }
 }

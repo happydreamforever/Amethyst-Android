@@ -1,7 +1,7 @@
-package net.amethystmc.titlescreen.mixin;
+package net.amethystmc.screens.mixin;
 
-import net.amethystmc.titlescreen.AmethystTitleScreenClient;
-import net.amethystmc.titlescreen.ScreensConfig;
+import net.amethystmc.screens.AmethystScreensClient;
+import net.amethystmc.screens.ScreensConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -50,7 +50,7 @@ public abstract class TitleScreenMixin {
     }
 
     private static ScreensConfig.LogoRule resolveLogo() {
-        ScreensConfig config = AmethystTitleScreenClient.config();
+        ScreensConfig config = AmethystScreensClient.config();
         if (config == null || !config.enabled) return null;
         // Honor either the legacy "title" id or the auto-derived "title_screen".
         ScreensConfig.ScreenRule rule = config.screen("title_screen");

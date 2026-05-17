@@ -1,8 +1,8 @@
-package net.amethystmc.titlescreen.mixin;
+package net.amethystmc.screens.mixin;
 
-import net.amethystmc.titlescreen.AmethystTitleScreenClient;
-import net.amethystmc.titlescreen.ScreensConfig;
-import net.amethystmc.titlescreen.TextTransformer;
+import net.amethystmc.screens.AmethystScreensClient;
+import net.amethystmc.screens.ScreensConfig;
+import net.amethystmc.screens.TextTransformer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -141,7 +141,7 @@ public abstract class GuiGraphicsTextMixin {
     }
 
     private static ScreensConfig.Defaults currentDefaults() {
-        ScreensConfig cfg = AmethystTitleScreenClient.config();
+        ScreensConfig cfg = AmethystScreensClient.config();
         if (cfg == null || !cfg.enabled) return null;
         return cfg.safeDefaults();
     }

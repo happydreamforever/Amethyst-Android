@@ -1,7 +1,7 @@
-package net.amethystmc.titlescreen.mixin;
+package net.amethystmc.screens.mixin;
 
-import net.amethystmc.titlescreen.AmethystTitleScreenClient;
-import net.amethystmc.titlescreen.ScreensConfig;
+import net.amethystmc.screens.AmethystScreensClient;
+import net.amethystmc.screens.ScreensConfig;
 import net.minecraft.client.gui.components.AbstractWidget;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -39,7 +39,7 @@ public abstract class AbstractWidgetMixin {
     }
 
     private static float currentButtonScale() {
-        ScreensConfig cfg = AmethystTitleScreenClient.config();
+        ScreensConfig cfg = AmethystScreensClient.config();
         if (cfg == null || !cfg.enabled) return 1.0f;
         ScreensConfig.Defaults d = cfg.safeDefaults();
         if (!d.hasButtonScale()) return 1.0f;

@@ -1,7 +1,7 @@
-package net.amethystmc.titlescreen;
+package net.amethystmc.screens;
 
 import com.mojang.realmsclient.RealmsMainScreen;
-import net.amethystmc.titlescreen.mixin.ScreenAccessor;
+import net.amethystmc.screens.mixin.ScreenAccessor;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;

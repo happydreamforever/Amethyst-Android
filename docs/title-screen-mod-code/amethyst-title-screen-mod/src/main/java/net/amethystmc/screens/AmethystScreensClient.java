@@ -1,4 +1,4 @@
-package net.amethystmc.titlescreen;
+package net.amethystmc.screens;
 
 import net.fabricmc.api.ClientModInitializer;
 
@@ -11,7 +11,7 @@ import net.fabricmc.api.ClientModInitializer;
  * don't see that line, neither the config nor any of our mixins are active and
  * the rest of the in-game customization will quietly do nothing.
  */
-public final class AmethystTitleScreenClient implements ClientModInitializer {
+public final class AmethystScreensClient implements ClientModInitializer {
     private static ScreensConfig config = ScreensConfig.disabled();
 
     @Override

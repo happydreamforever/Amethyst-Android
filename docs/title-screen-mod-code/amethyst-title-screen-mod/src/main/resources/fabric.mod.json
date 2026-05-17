@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "amethyst_title_screen",
+  "id": "amethyst_screens",
   "version": "${version}",
   "name": "Amethyst Screens",
   "description": "Client-side in-game screen customization (buttons, logo, loading overlay, global text/widget transforms) controlled by amethyst-screens.json. Third-party mods can extend the action set via the amethyst:action_handler entrypoint.",
@@ -11,15 +11,15 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "net.amethystmc.titlescreen.AmethystTitleScreenClient"
+      "net.amethystmc.screens.AmethystScreensClient"
     ]
   },
   "custom": {
-    "amethyst:action_handler_doc": "Other mods can list classes implementing net.amethystmc.titlescreen.ActionHandler under the 'amethyst:action_handler' entrypoint key to add new screen-button action types without rebuilding this mod."
+    "amethyst:action_handler_doc": "Other mods can list classes implementing net.amethystmc.screens.ActionHandler under the 'amethyst:action_handler' entrypoint key to add new screen-button action types without rebuilding this mod."
   },
   "mixins": [
     {
-      "config": "amethyst-title-screen.mixins.json",
+      "config": "amethyst-screens.mixins.json",
       "environment": "client"
     }
   ],

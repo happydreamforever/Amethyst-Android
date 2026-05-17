@@ -1,4 +1,4 @@
-package net.amethystmc.titlescreen;
+package net.amethystmc.screens;
 
 import net.minecraft.client.gui.screens.Screen;
 

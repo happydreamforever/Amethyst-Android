@@ -9,7 +9,8 @@
     "uppercase": false
   },
   "classMap": {
-    "net.minecraft.client.gui.screens.TitleScreen": "title"
+    "net.minecraft.client.gui.screens.TitleScreen": "title",
+    "net.minecraft.class_442": "title"
   },
   "screens": [
     {

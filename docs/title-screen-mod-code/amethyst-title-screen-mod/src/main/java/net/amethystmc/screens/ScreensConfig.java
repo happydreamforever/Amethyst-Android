@@ -1,4 +1,4 @@
-package net.amethystmc.titlescreen;
+package net.amethystmc.screens;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * Top-level config for the Amethyst screens mod. Mapped from
  * {@code <gameDir>/config/amethyst-screens.json} (or the bundled default at
- * {@code assets/amethyst_title_screen/screens.default.json}) by Gson.
+ * {@code assets/amethyst_screens/screens.default.json}) by Gson.
  *
  * <p>The same shape was previously {@code TitleScreenConfig}. The schema is bumped
  * to {@code 2} because two new top-level fields exist:
@@ -35,7 +35,7 @@ import java.util.Map;
 public final class ScreensConfig {
     private static final Gson GSON = new Gson();
     private static final String CONFIG_FILE = "amethyst-screens.json";
-    private static final String DEFAULT_RESOURCE = "/assets/amethyst_title_screen/screens.default.json";
+    private static final String DEFAULT_RESOURCE = "/assets/amethyst_screens/screens.default.json";
 
     public int schema = 2;
     public boolean enabled = true;

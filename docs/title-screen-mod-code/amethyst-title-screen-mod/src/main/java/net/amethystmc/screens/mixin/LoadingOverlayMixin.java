@@ -1,4 +1,4 @@
-package net.amethystmc.titlescreen.mixin;
+package net.amethystmc.screens.mixin;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;

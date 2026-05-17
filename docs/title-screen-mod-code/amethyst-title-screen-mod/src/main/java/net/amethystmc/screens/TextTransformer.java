@@ -1,4 +1,4 @@
-package net.amethystmc.titlescreen;
+package net.amethystmc.screens;
 
 /**
  * Stateless helper that applies {@link ScreensConfig.Defaults}-driven text rewrites:
