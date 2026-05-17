@@ -68,10 +68,27 @@ public final class ScreenButtonApplier {
             }
             if (target == null) continue;
 
-            buttonsToRemove.add(target);
-            if (!buttonRule.isHide()) {
-                buttonsToAdd.add(buildButton(screen, buttonRule, target, buttonRule.matchTranslationKey));
+            if (buttonRule.isHide()) {
+                buttonsToRemove.add(target);
+                continue;
             }
+
+            // Replace mode. If the rule doesn't override the action, mutate
+            // the vanilla button in place so its original click handler stays
+            // bound -- the user is just relabeling / repositioning, not
+            // changing behavior. Replacing the Button instance instead would
+            // bind our generic runAction(...) which, for an unknown
+            // translation key, falls through to "noop" and the click silently
+            // does nothing. (See e.g. selectServer.direct, which isn't in
+            // actionNameForKey's switch but still wants to open vanilla's
+            // DirectJoinServerScreen.) If the rule does specify an action,
+            // fall back to remove+rebuild so our action runs instead.
+            if (buttonRule.action == null) {
+                mutateButtonInPlace(screen, buttonRule, target);
+                continue;
+            }
+            buttonsToRemove.add(target);
+            buttonsToAdd.add(buildButton(screen, buttonRule, target, buttonRule.matchTranslationKey));
         }
 
         removeButtons(access, buttonsToRemove);
@@ -116,6 +133,25 @@ public final class ScreenButtonApplier {
         access.amethyst$getChildren().removeAll(buttons);
         access.amethyst$getRenderables().removeAll(buttons);
         access.amethyst$getNarratables().removeAll(buttons);
+    }
+
+    /**
+     * Apply a replace rule that doesn't override the action by mutating the
+     * vanilla button in place: change its message, optional width/height,
+     * and recompute its position against the rule's anchors. The button
+     * instance stays the same, so its onPress (the vanilla click handler)
+     * is preserved.
+     */
+    private static void mutateButtonInPlace(Screen screen, ScreensConfig.ButtonRule rule, Button target) {
+        if (rule.label != null && !rule.label.isBlank()) {
+            target.setMessage(Component.literal(rule.label));
+        }
+        if (rule.width != null) target.setWidth(rule.width);
+        if (rule.height != null) target.setHeight(rule.height);
+        int width = target.getWidth();
+        int height = target.getHeight();
+        if (rule.x != null) target.setX(resolveX(screen, rule.x, width, target.getX()));
+        if (rule.y != null) target.setY(resolveY(screen, rule.y, height, target.getY()));
     }
 
     private static Button buildButton(Screen screen, ScreensConfig.ButtonRule rule, Button target, String fallbackKey) {
