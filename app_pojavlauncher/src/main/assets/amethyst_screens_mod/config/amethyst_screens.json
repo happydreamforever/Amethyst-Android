@@ -24,7 +24,9 @@
         {
           "id": "singleplayer",
           "mode": "hide",
-          "matchTranslationKey": "menu.singleplayer"
+          "matchTranslationKey": "menu.singleplayer",
+          "label": "Singleplayer",
+          "_kind": "button"
         },
         {
           "id": "mono",
@@ -63,32 +65,43 @@
           "action": {
             "type": "minecraft",
             "name": "multiplayer"
-          }
+          },
+          "_kind": "button"
         },
         {
           "id": "realms",
           "mode": "hide",
-          "matchTranslationKey": "menu.online"
+          "matchTranslationKey": "menu.online",
+          "label": "Minecraft Realms",
+          "_kind": "button"
         },
         {
           "id": "options-passthrough",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.options"
+          "matchTranslationKey": "menu.options",
+          "label": "Options...",
+          "_kind": "button"
         },
         {
           "id": "quit-passthrough",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.quit"
+          "matchTranslationKey": "menu.quit",
+          "label": "Quit Game",
+          "_kind": "button"
         },
         {
           "id": "playdemo-passthrough",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.playdemo"
+          "matchTranslationKey": "menu.playdemo",
+          "label": "Play Demo World",
+          "_kind": "button"
         },
         {
           "id": "resetdemo-passthrough",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.resetdemo"
+          "matchTranslationKey": "menu.resetdemo",
+          "label": "Reset Demo World",
+          "_kind": "button"
         }
       ]
     },
@@ -99,22 +112,30 @@
         {
           "id": "command-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.command"
+          "matchTranslationKey": "advMode.command",
+          "label": "Console Command",
+          "_kind": "button"
         },
         {
           "id": "previousOutput-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.previousOutput"
+          "matchTranslationKey": "advMode.previousOutput",
+          "label": "Previous Output",
+          "_kind": "button"
         },
         {
           "id": "setCommand-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.setCommand"
+          "matchTranslationKey": "advMode.setCommand",
+          "label": "Set Console Command for Block",
+          "_kind": "button"
         },
         {
           "id": "trackOutput-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.trackOutput"
+          "matchTranslationKey": "advMode.trackOutput",
+          "label": "Track output",
+          "_kind": "button"
         }
       ]
     },
@@ -125,62 +146,86 @@
         {
           "id": "attestation-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.attestation"
+          "matchTranslationKey": "gui.abuseReport.attestation",
+          "text": "By submitting this report, you confirm that the information you have provided...",
+          "_kind": "description"
         },
         {
           "id": "comments-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.comments"
+          "matchTranslationKey": "gui.abuseReport.comments",
+          "label": "Comments",
+          "_kind": "button"
         },
         {
           "id": "describe-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.describe"
+          "matchTranslationKey": "gui.abuseReport.describe",
+          "label": "Sharing details will help us make a well-informed decision.",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.error.title"
+          "matchTranslationKey": "gui.abuseReport.error.title",
+          "text": "Problem sending your report",
+          "_kind": "title"
         },
         {
           "id": "more_comments-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.more_comments"
+          "matchTranslationKey": "gui.abuseReport.more_comments",
+          "label": "Please describe what happened:",
+          "_kind": "button"
         },
         {
           "id": "observed_what-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.observed_what"
+          "matchTranslationKey": "gui.abuseReport.observed_what",
+          "label": "Why are you reporting this?",
+          "_kind": "button"
         },
         {
           "id": "report_sent_msg-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.report_sent_msg"
+          "matchTranslationKey": "gui.abuseReport.report_sent_msg",
+          "text": "We've successfully received your report. Thank you!",
+          "_kind": "description"
         },
         {
           "id": "select_reason-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.select_reason"
+          "matchTranslationKey": "gui.abuseReport.select_reason",
+          "label": "Select Report Category",
+          "_kind": "button"
         },
         {
           "id": "send-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.send"
+          "matchTranslationKey": "gui.abuseReport.send",
+          "label": "Send Report",
+          "_kind": "button"
         },
         {
           "id": "generic_error-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.send.generic_error"
+          "matchTranslationKey": "gui.abuseReport.send.generic_error",
+          "label": "Encountered an unexpected error while sending your report.",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.sending.title"
+          "matchTranslationKey": "gui.abuseReport.sending.title",
+          "text": "Sending your report...",
+          "_kind": "title"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.sent.title"
+          "matchTranslationKey": "gui.abuseReport.sent.title",
+          "text": "Report sent",
+          "_kind": "title"
         }
       ]
     },
@@ -191,7 +236,9 @@
         {
           "id": "edit-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "sign.edit"
+          "matchTranslationKey": "sign.edit",
+          "label": "Edit Sign Message",
+          "_kind": "button"
         }
       ]
     },
@@ -202,12 +249,16 @@
         {
           "id": "narrator-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "accessibility.onboarding.screen.narrator"
+          "matchTranslationKey": "accessibility.onboarding.screen.narrator",
+          "text": "Press enter to enable the narrator",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "accessibility.onboarding.screen.title"
+          "matchTranslationKey": "accessibility.onboarding.screen.title",
+          "text": "Welcome to Minecraft!",
+          "_kind": "title"
         }
       ]
     },
@@ -218,17 +269,23 @@
         {
           "id": "tooltip-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.accessibility.high_contrast.error.tooltip"
+          "matchTranslationKey": "options.accessibility.high_contrast.error.tooltip",
+          "text": "High Contrast resource pack is not available.",
+          "_kind": "description"
         },
         {
           "id": "link-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.accessibility.link"
+          "matchTranslationKey": "options.accessibility.link",
+          "label": "Accessibility Guide",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.accessibility.title"
+          "matchTranslationKey": "options.accessibility.title",
+          "text": "Accessibility Settings",
+          "_kind": "title"
         }
       ]
     },
@@ -239,22 +296,30 @@
         {
           "id": "buy-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.selectServer.buy"
+          "matchTranslationKey": "mco.selectServer.buy",
+          "label": "Buy a Realm!",
+          "_kind": "button"
         },
         {
           "id": "close-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.selectServer.close"
+          "matchTranslationKey": "mco.selectServer.close",
+          "label": "Close",
+          "_kind": "button"
         },
         {
           "id": "popup-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.selectServer.popup"
+          "matchTranslationKey": "mco.selectServer.popup",
+          "text": "Realms is a safe, simple way to enjoy an online Minecraft world with up to te...",
+          "_kind": "description"
         },
         {
           "id": "trial-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.selectServer.trial"
+          "matchTranslationKey": "mco.selectServer.trial",
+          "label": "Get a Trial!",
+          "_kind": "button"
         }
       ]
     },
@@ -265,17 +330,23 @@
         {
           "id": "empty-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advancements.empty"
+          "matchTranslationKey": "advancements.empty",
+          "label": "There doesn't seem to be anything here...",
+          "_kind": "button"
         },
         {
           "id": "sad_label-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advancements.sad_label"
+          "matchTranslationKey": "advancements.sad_label",
+          "label": ":(",
+          "_kind": "button"
         },
         {
           "id": "advancements-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.advancements"
+          "matchTranslationKey": "gui.advancements",
+          "label": "Advancements",
+          "_kind": "button"
         }
       ]
     },
@@ -286,17 +357,23 @@
         {
           "id": "backupEraseCache-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectWorld.backupEraseCache"
+          "matchTranslationKey": "selectWorld.backupEraseCache",
+          "label": "Erase Cached Data",
+          "_kind": "button"
         },
         {
           "id": "backupJoinConfirmButton-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectWorld.backupJoinConfirmButton"
+          "matchTranslationKey": "selectWorld.backupJoinConfirmButton",
+          "label": "Create Backup and Load",
+          "_kind": "button"
         },
         {
           "id": "backupJoinSkipButton-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectWorld.backupJoinSkipButton"
+          "matchTranslationKey": "selectWorld.backupJoinSkipButton",
+          "label": "I know what I'm doing!",
+          "_kind": "button"
         }
       ]
     },
@@ -307,17 +384,23 @@
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.edit.title"
+          "matchTranslationKey": "book.edit.title",
+          "text": "Book Edit Screen",
+          "_kind": "title"
         },
         {
           "id": "pageIndicator-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.pageIndicator"
+          "matchTranslationKey": "book.pageIndicator",
+          "label": "Page %1$s of %2$s",
+          "_kind": "button"
         },
         {
           "id": "signButton-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.signButton"
+          "matchTranslationKey": "book.signButton",
+          "label": "Sign",
+          "_kind": "button"
         }
       ]
     },
@@ -328,32 +411,44 @@
         {
           "id": "byAuthor-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.byAuthor"
+          "matchTranslationKey": "book.byAuthor",
+          "label": "by %1$s",
+          "_kind": "button"
         },
         {
           "id": "editTitle-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.editTitle"
+          "matchTranslationKey": "book.editTitle",
+          "label": "Enter Book Title:",
+          "_kind": "button"
         },
         {
           "id": "finalizeButton-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.finalizeButton"
+          "matchTranslationKey": "book.finalizeButton",
+          "label": "Sign and Close",
+          "_kind": "button"
         },
         {
           "id": "finalizeWarning-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.finalizeWarning"
+          "matchTranslationKey": "book.finalizeWarning",
+          "label": "Note! When you sign the book, it will no longer be editable.",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.sign.title"
+          "matchTranslationKey": "book.sign.title",
+          "text": "Book Sign Screen",
+          "_kind": "title"
         },
         {
           "id": "titlebox-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.sign.titlebox"
+          "matchTranslationKey": "book.sign.titlebox",
+          "label": "Title",
+          "_kind": "button"
         }
       ]
     },
@@ -364,12 +459,16 @@
         {
           "id": "pageIndicator-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.pageIndicator"
+          "matchTranslationKey": "book.pageIndicator",
+          "label": "Page %1$s of %2$s",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "book.view.title"
+          "matchTranslationKey": "book.view.title",
+          "text": "Book View Screen",
+          "_kind": "title"
         }
       ]
     },
@@ -380,17 +479,23 @@
         {
           "id": "select_chat-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.chatReport.select_chat"
+          "matchTranslationKey": "gui.chatReport.select_chat",
+          "label": "Select Chat Messages to Report",
+          "_kind": "button"
         },
         {
           "id": "selected_chat-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.chatReport.selected_chat"
+          "matchTranslationKey": "gui.chatReport.selected_chat",
+          "label": "%s Chat Message(s) Selected to Report",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.chatReport.title"
+          "matchTranslationKey": "gui.chatReport.title",
+          "text": "Report Player Chat",
+          "_kind": "title"
         }
       ]
     },
@@ -401,17 +506,23 @@
         {
           "id": "context-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.chatSelection.context"
+          "matchTranslationKey": "gui.chatSelection.context",
+          "text": "Messages surrounding this selection will be included to provide additional co...",
+          "_kind": "description"
         },
         {
           "id": "selected-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.chatSelection.selected"
+          "matchTranslationKey": "gui.chatSelection.selected",
+          "label": "%s/%s message(s) selected",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.chatSelection.title"
+          "matchTranslationKey": "gui.chatSelection.title",
+          "text": "Select Chat Messages to Report",
+          "_kind": "title"
         }
       ]
     },
@@ -422,12 +533,16 @@
         {
           "id": "check-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "multiplayer.codeOfConduct.check"
+          "matchTranslationKey": "multiplayer.codeOfConduct.check",
+          "label": "Do not notify again for this Code of Conduct",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "multiplayer.codeOfConduct.title"
+          "matchTranslationKey": "multiplayer.codeOfConduct.title",
+          "text": "Server Code of Conduct",
+          "_kind": "title"
         }
       ]
     },
@@ -438,52 +553,72 @@
         {
           "id": "mode-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.mode"
+          "matchTranslationKey": "advMode.mode",
+          "label": "Mode",
+          "_kind": "button"
         },
         {
           "id": "auto-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.mode.auto"
+          "matchTranslationKey": "advMode.mode.auto",
+          "label": "Repeat",
+          "_kind": "button"
         },
         {
           "id": "bat-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.mode.autoexec.bat"
+          "matchTranslationKey": "advMode.mode.autoexec.bat",
+          "label": "Always Active",
+          "_kind": "button"
         },
         {
           "id": "conditional-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.mode.conditional"
+          "matchTranslationKey": "advMode.mode.conditional",
+          "label": "Conditional",
+          "_kind": "button"
         },
         {
           "id": "redstone-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.mode.redstone"
+          "matchTranslationKey": "advMode.mode.redstone",
+          "label": "Impulse",
+          "_kind": "button"
         },
         {
           "id": "redstoneTriggered-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.mode.redstoneTriggered"
+          "matchTranslationKey": "advMode.mode.redstoneTriggered",
+          "label": "Needs Redstone",
+          "_kind": "button"
         },
         {
           "id": "sequence-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.mode.sequence"
+          "matchTranslationKey": "advMode.mode.sequence",
+          "label": "Chain",
+          "_kind": "button"
         },
         {
           "id": "unconditional-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.mode.unconditional"
+          "matchTranslationKey": "advMode.mode.unconditional",
+          "label": "Unconditional",
+          "_kind": "button"
         },
         {
           "id": "triggering-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.triggering"
+          "matchTranslationKey": "advMode.triggering",
+          "label": "Triggering",
+          "_kind": "button"
         },
         {
           "id": "type-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "advMode.type"
+          "matchTranslationKey": "advMode.type",
+          "label": "Type",
+          "_kind": "button"
         }
       ]
     },
@@ -494,17 +629,23 @@
         {
           "id": "confirm-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "chat.link.confirm"
+          "matchTranslationKey": "chat.link.confirm",
+          "label": "Are you sure you want to open the following website?",
+          "_kind": "button"
         },
         {
           "id": "confirmTrusted-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "chat.link.confirmTrusted"
+          "matchTranslationKey": "chat.link.confirmTrusted",
+          "label": "Do you want to open this link or copy it to your clipboard?",
+          "_kind": "button"
         },
         {
           "id": "warning-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "chat.link.warning"
+          "matchTranslationKey": "chat.link.warning",
+          "text": "Never open links from people that you don't trust!",
+          "_kind": "description"
         }
       ]
     },
@@ -515,32 +656,44 @@
         {
           "id": "aborted-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "connect.aborted"
+          "matchTranslationKey": "connect.aborted",
+          "label": "Aborted",
+          "_kind": "button"
         },
         {
           "id": "connecting-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "connect.connecting"
+          "matchTranslationKey": "connect.connecting",
+          "label": "Connecting to the server...",
+          "_kind": "button"
         },
         {
           "id": "transferring-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "connect.transferring"
+          "matchTranslationKey": "connect.transferring",
+          "label": "Transferring to new server...",
+          "_kind": "button"
         },
         {
           "id": "genericReason-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "disconnect.genericReason"
+          "matchTranslationKey": "disconnect.genericReason",
+          "label": "%s",
+          "_kind": "button"
         },
         {
           "id": "unknownHost-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "disconnect.unknownHost"
+          "matchTranslationKey": "disconnect.unknownHost",
+          "label": "Unknown host",
+          "_kind": "button"
         },
         {
           "id": "joining-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "narrator.joining"
+          "matchTranslationKey": "narrator.joining",
+          "text": "Joining",
+          "_kind": "narration"
         }
       ]
     },
@@ -551,17 +704,23 @@
         {
           "id": "keybinds-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "controls.keybinds"
+          "matchTranslationKey": "controls.keybinds",
+          "label": "Key Binds...",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "controls.title"
+          "matchTranslationKey": "controls.title",
+          "text": "Controls",
+          "_kind": "title"
         },
         {
           "id": "mouse_settings-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.mouse_settings"
+          "matchTranslationKey": "options.mouse_settings",
+          "label": "Mouse Settings...",
+          "_kind": "button"
         }
       ]
     },
@@ -572,12 +731,16 @@
         {
           "id": "search-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.buffet.search"
+          "matchTranslationKey": "createWorld.customize.buffet.search",
+          "text": "Search...",
+          "_kind": "input_hint"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.buffet.title"
+          "matchTranslationKey": "createWorld.customize.buffet.title",
+          "text": "Single Biome Customization",
+          "_kind": "title"
         }
       ]
     },
@@ -588,17 +751,23 @@
         {
           "id": "removeLayer-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.flat.removeLayer"
+          "matchTranslationKey": "createWorld.customize.flat.removeLayer",
+          "label": "Remove Layer",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.flat.title"
+          "matchTranslationKey": "createWorld.customize.flat.title",
+          "text": "Superflat Customization",
+          "_kind": "title"
         },
         {
           "id": "presets-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.presets"
+          "matchTranslationKey": "createWorld.customize.presets",
+          "label": "Presets",
+          "_kind": "button"
         }
       ]
     },
@@ -609,22 +778,30 @@
         {
           "id": "attribution-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "credits_and_attribution.button.attribution"
+          "matchTranslationKey": "credits_and_attribution.button.attribution",
+          "label": "Attribution",
+          "_kind": "button"
         },
         {
           "id": "credits-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "credits_and_attribution.button.credits"
+          "matchTranslationKey": "credits_and_attribution.button.credits",
+          "label": "Credits",
+          "_kind": "button"
         },
         {
           "id": "licenses-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "credits_and_attribution.button.licenses"
+          "matchTranslationKey": "credits_and_attribution.button.licenses",
+          "label": "Licenses",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "credits_and_attribution.screen.title"
+          "matchTranslationKey": "credits_and_attribution.screen.title",
+          "text": "Credits and Attribution",
+          "_kind": "title"
         }
       ]
     },
@@ -635,12 +812,16 @@
         {
           "id": "safeMode-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "datapackFailure.safeMode"
+          "matchTranslationKey": "datapackFailure.safeMode",
+          "label": "Safe Mode",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "datapackFailure.title"
+          "matchTranslationKey": "datapackFailure.title",
+          "text": "Errors in currently selected data packs prevented the world from loading.",
+          "_kind": "title"
         }
       ]
     },
@@ -651,37 +832,51 @@
         {
           "id": "confirm-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "deathScreen.quit.confirm"
+          "matchTranslationKey": "deathScreen.quit.confirm",
+          "label": "Are you sure you want to quit?",
+          "_kind": "button"
         },
         {
           "id": "respawn-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "deathScreen.respawn"
+          "matchTranslationKey": "deathScreen.respawn",
+          "label": "Respawn",
+          "_kind": "button"
         },
         {
           "id": "value-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "deathScreen.score.value"
+          "matchTranslationKey": "deathScreen.score.value",
+          "label": "Score: %s",
+          "_kind": "button"
         },
         {
           "id": "spectate-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "deathScreen.spectate"
+          "matchTranslationKey": "deathScreen.spectate",
+          "label": "Spectate World",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "deathScreen.title"
+          "matchTranslationKey": "deathScreen.title",
+          "text": "You Died!",
+          "_kind": "title"
         },
         {
           "id": "hardcore-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "deathScreen.title.hardcore"
+          "matchTranslationKey": "deathScreen.title.hardcore",
+          "label": "Game Over!",
+          "_kind": "button"
         },
         {
           "id": "titleScreen-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "deathScreen.titleScreen"
+          "matchTranslationKey": "deathScreen.titleScreen",
+          "label": "Title Screen",
+          "_kind": "button"
         }
       ]
     },
@@ -692,32 +887,44 @@
         {
           "id": "always-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "debug.entry.always"
+          "matchTranslationKey": "debug.entry.always",
+          "label": "Always",
+          "_kind": "button"
         },
         {
           "id": "overlay-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "debug.entry.overlay"
+          "matchTranslationKey": "debug.entry.overlay",
+          "label": "In Overlay",
+          "_kind": "button"
         },
         {
           "id": "tooltip-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "debug.options.notAllowed.tooltip"
+          "matchTranslationKey": "debug.options.notAllowed.tooltip",
+          "text": "Not visible when debug info is reduced",
+          "_kind": "description"
         },
         {
           "id": "search-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "debug.options.search"
+          "matchTranslationKey": "debug.options.search",
+          "text": "Search...",
+          "_kind": "input_hint"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "debug.options.title"
+          "matchTranslationKey": "debug.options.title",
+          "text": "Debug Options",
+          "_kind": "title"
         },
         {
           "id": "warning-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "debug.options.warning"
+          "matchTranslationKey": "debug.options.warning",
+          "text": "These options are for testing purposes only. They may slow down your computer...",
+          "_kind": "description"
         }
       ]
     },
@@ -728,42 +935,58 @@
         {
           "id": "buy-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "demo.help.buy"
+          "matchTranslationKey": "demo.help.buy",
+          "text": "Purchase Now!",
+          "_kind": "description"
         },
         {
           "id": "fullWrapped-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "demo.help.fullWrapped"
+          "matchTranslationKey": "demo.help.fullWrapped",
+          "text": "This demo will last 5 in-game days (about 1 hour and 40 minutes of real time)...",
+          "_kind": "description"
         },
         {
           "id": "inventory-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "demo.help.inventory"
+          "matchTranslationKey": "demo.help.inventory",
+          "text": "Use the %1$s key to open your inventory",
+          "_kind": "description"
         },
         {
           "id": "jump-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "demo.help.jump"
+          "matchTranslationKey": "demo.help.jump",
+          "text": "Jump by pressing the %1$s key",
+          "_kind": "description"
         },
         {
           "id": "later-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "demo.help.later"
+          "matchTranslationKey": "demo.help.later",
+          "text": "Continue Playing!",
+          "_kind": "description"
         },
         {
           "id": "movementMouse-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "demo.help.movementMouse"
+          "matchTranslationKey": "demo.help.movementMouse",
+          "text": "Look around using the mouse",
+          "_kind": "description"
         },
         {
           "id": "movementShort-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "demo.help.movementShort"
+          "matchTranslationKey": "demo.help.movementShort",
+          "text": "Move by pressing the %1$s, %2$s, %3$s, %4$s keys",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "demo.help.title"
+          "matchTranslationKey": "demo.help.title",
+          "text": "Minecraft Demo Mode",
+          "_kind": "title"
         }
       ]
     },
@@ -774,17 +997,23 @@
         {
           "id": "enterIp-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "manageServer.enterIp"
+          "matchTranslationKey": "manageServer.enterIp",
+          "label": "Server Address",
+          "_kind": "button"
         },
         {
           "id": "direct-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.direct"
+          "matchTranslationKey": "selectServer.direct",
+          "label": "Direct Connection",
+          "_kind": "button"
         },
         {
           "id": "select-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.select"
+          "matchTranslationKey": "selectServer.select",
+          "label": "Join Server",
+          "_kind": "button"
         }
       ]
     },
@@ -795,22 +1024,30 @@
         {
           "id": "open_report_dir-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.open_report_dir"
+          "matchTranslationKey": "gui.open_report_dir",
+          "label": "Open Report Directory",
+          "_kind": "button"
         },
         {
           "id": "report_to_server-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.report_to_server"
+          "matchTranslationKey": "gui.report_to_server",
+          "label": "Report To Server",
+          "_kind": "button"
         },
         {
           "id": "toMenu-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.toMenu"
+          "matchTranslationKey": "gui.toMenu",
+          "label": "Back to Server List",
+          "_kind": "button"
         },
         {
           "id": "toTitle-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.toTitle"
+          "matchTranslationKey": "gui.toTitle",
+          "label": "Back to Title Screen",
+          "_kind": "button"
         }
       ]
     },
@@ -821,7 +1058,9 @@
         {
           "id": "stopSleeping-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "multiplayer.stopSleeping"
+          "matchTranslationKey": "multiplayer.stopSleeping",
+          "label": "Leave Bed",
+          "_kind": "button"
         }
       ]
     },
@@ -832,57 +1071,79 @@
         {
           "id": "final_state-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.final_state"
+          "matchTranslationKey": "jigsaw_block.final_state",
+          "label": "Turns into:",
+          "_kind": "button"
         },
         {
           "id": "generate-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.generate"
+          "matchTranslationKey": "jigsaw_block.generate",
+          "label": "Generate",
+          "_kind": "button"
         },
         {
           "id": "joint_label-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.joint_label"
+          "matchTranslationKey": "jigsaw_block.joint_label",
+          "label": "Joint Type:",
+          "_kind": "button"
         },
         {
           "id": "keep_jigsaws-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.keep_jigsaws"
+          "matchTranslationKey": "jigsaw_block.keep_jigsaws",
+          "label": "Keep Jigsaws",
+          "_kind": "button"
         },
         {
           "id": "name-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.name"
+          "matchTranslationKey": "jigsaw_block.name",
+          "label": "Name:",
+          "_kind": "button"
         },
         {
           "id": "placement_priority-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.placement_priority"
+          "matchTranslationKey": "jigsaw_block.placement_priority",
+          "label": "Placement Priority:",
+          "_kind": "button"
         },
         {
           "id": "tooltip-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.placement_priority.tooltip"
+          "matchTranslationKey": "jigsaw_block.placement_priority.tooltip",
+          "text": "When this Jigsaw block connects to a piece, this is the order in which that p...",
+          "_kind": "description"
         },
         {
           "id": "pool-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.pool"
+          "matchTranslationKey": "jigsaw_block.pool",
+          "label": "Target Pool:",
+          "_kind": "button"
         },
         {
           "id": "selection_priority-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.selection_priority"
+          "matchTranslationKey": "jigsaw_block.selection_priority",
+          "label": "Selection Priority:",
+          "_kind": "button"
         },
         {
           "id": "tooltip-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.selection_priority.tooltip"
+          "matchTranslationKey": "jigsaw_block.selection_priority.tooltip",
+          "text": "When the parent piece is being processed for connections, this is the order i...",
+          "_kind": "description"
         },
         {
           "id": "target-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "jigsaw_block.target"
+          "matchTranslationKey": "jigsaw_block.target",
+          "label": "Target Name:",
+          "_kind": "button"
         }
       ]
     },
@@ -893,67 +1154,93 @@
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "manageServer.add.title"
+          "matchTranslationKey": "manageServer.add.title",
+          "text": "Add Server",
+          "_kind": "title"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "manageServer.edit.title"
+          "matchTranslationKey": "manageServer.edit.title",
+          "text": "Edit Server Info",
+          "_kind": "title"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "multiplayer.title"
+          "matchTranslationKey": "multiplayer.title",
+          "text": "Play Multiplayer",
+          "_kind": "title"
         },
         {
           "id": "add-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.add"
+          "matchTranslationKey": "selectServer.add",
+          "label": "Add Server",
+          "_kind": "button"
         },
         {
           "id": "defaultName-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.defaultName"
+          "matchTranslationKey": "selectServer.defaultName",
+          "label": "Minecraft Server",
+          "_kind": "button"
         },
         {
           "id": "delete-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.delete"
+          "matchTranslationKey": "selectServer.delete",
+          "label": "Delete",
+          "_kind": "button"
         },
         {
           "id": "deleteButton-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.deleteButton"
+          "matchTranslationKey": "selectServer.deleteButton",
+          "label": "Delete",
+          "_kind": "button"
         },
         {
           "id": "deleteQuestion-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.deleteQuestion"
+          "matchTranslationKey": "selectServer.deleteQuestion",
+          "label": "Are you sure you want to remove this server?",
+          "_kind": "button"
         },
         {
           "id": "deleteWarning-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.deleteWarning"
+          "matchTranslationKey": "selectServer.deleteWarning",
+          "label": "'%s' will be lost forever! (A long time!)",
+          "_kind": "button"
         },
         {
           "id": "direct-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.direct"
+          "matchTranslationKey": "selectServer.direct",
+          "label": "Direct Connection",
+          "_kind": "button"
         },
         {
           "id": "edit-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.edit"
+          "matchTranslationKey": "selectServer.edit",
+          "label": "Edit",
+          "_kind": "button"
         },
         {
           "id": "refresh-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.refresh"
+          "matchTranslationKey": "selectServer.refresh",
+          "label": "Refresh",
+          "_kind": "button"
         },
         {
           "id": "select-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.select"
+          "matchTranslationKey": "selectServer.select",
+          "label": "Join Server",
+          "_kind": "button"
         }
       ]
     },
@@ -964,12 +1251,16 @@
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "controls.keybinds.title"
+          "matchTranslationKey": "controls.keybinds.title",
+          "text": "Key Binds",
+          "_kind": "title"
         },
         {
           "id": "resetAll-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "controls.resetAll"
+          "matchTranslationKey": "controls.resetAll",
+          "label": "Reset Keys",
+          "_kind": "button"
         }
       ]
     },
@@ -980,22 +1271,30 @@
         {
           "id": "search-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.language.search"
+          "matchTranslationKey": "gui.language.search",
+          "text": "Search...",
+          "_kind": "input_hint"
         },
         {
           "id": "font-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.font"
+          "matchTranslationKey": "options.font",
+          "label": "Font Settings...",
+          "_kind": "button"
         },
         {
           "id": "languageAccuracyWarning-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.languageAccuracyWarning"
+          "matchTranslationKey": "options.languageAccuracyWarning",
+          "label": "(Language translations may not be 100%% accurate)",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.language.title"
+          "matchTranslationKey": "options.language.title",
+          "text": "Language",
+          "_kind": "title"
         }
       ]
     },
@@ -1006,7 +1305,9 @@
         {
           "id": "take_book-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "lectern.take_book"
+          "matchTranslationKey": "lectern.take_book",
+          "label": "Take Book",
+          "_kind": "button"
         }
       ]
     },
@@ -1017,22 +1318,30 @@
         {
           "id": "enterIp-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "manageServer.enterIp"
+          "matchTranslationKey": "manageServer.enterIp",
+          "label": "Server Address",
+          "_kind": "button"
         },
         {
           "id": "enterName-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "manageServer.enterName"
+          "matchTranslationKey": "manageServer.enterName",
+          "label": "Server Name",
+          "_kind": "button"
         },
         {
           "id": "resourcePack-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "manageServer.resourcePack"
+          "matchTranslationKey": "manageServer.resourcePack",
+          "label": "Server Resource Packs",
+          "_kind": "button"
         },
         {
           "id": "defaultName-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectServer.defaultName"
+          "matchTranslationKey": "selectServer.defaultName",
+          "label": "Minecraft Server",
+          "_kind": "button"
         }
       ]
     },
@@ -1043,22 +1352,30 @@
         {
           "id": "pack-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "symlink_warning.message.pack"
+          "matchTranslationKey": "symlink_warning.message.pack",
+          "text": "Loading packs with symbolic links can be unsafe if you don't know exactly wha...",
+          "_kind": "description"
         },
         {
           "id": "world-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "symlink_warning.message.world"
+          "matchTranslationKey": "symlink_warning.message.world",
+          "text": "Loading worlds from folders with symbolic links can be unsafe if you don't kn...",
+          "_kind": "description"
         },
         {
           "id": "pack-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "symlink_warning.title.pack"
+          "matchTranslationKey": "symlink_warning.title.pack",
+          "text": "Added pack(s) contain(s) symbolic links",
+          "_kind": "description"
         },
         {
           "id": "world-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "symlink_warning.title.world"
+          "matchTranslationKey": "symlink_warning.title.world",
+          "text": "The world folder contains symbolic links",
+          "_kind": "description"
         }
       ]
     },
@@ -1069,87 +1386,121 @@
         {
           "id": "question-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "difficulty.lock.question"
+          "matchTranslationKey": "difficulty.lock.question",
+          "text": "Are you sure you want to lock the difficulty of this world? This will set thi...",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "difficulty.lock.title"
+          "matchTranslationKey": "difficulty.lock.title",
+          "text": "Lock World Difficulty",
+          "_kind": "title"
         },
         {
           "id": "accessibility-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.accessibility"
+          "matchTranslationKey": "options.accessibility",
+          "label": "Accessibility Settings...",
+          "_kind": "button"
         },
         {
           "id": "chat-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.chat"
+          "matchTranslationKey": "options.chat",
+          "label": "Chat Settings...",
+          "_kind": "button"
         },
         {
           "id": "controls-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.controls"
+          "matchTranslationKey": "options.controls",
+          "label": "Controls...",
+          "_kind": "button"
         },
         {
           "id": "credits_and_attribution-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.credits_and_attribution"
+          "matchTranslationKey": "options.credits_and_attribution",
+          "label": "Credits & Attribution...",
+          "_kind": "button"
         },
         {
           "id": "difficulty-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.difficulty"
+          "matchTranslationKey": "options.difficulty",
+          "label": "Difficulty",
+          "_kind": "button"
         },
         {
           "id": "language-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.language"
+          "matchTranslationKey": "options.language",
+          "label": "Language...",
+          "_kind": "button"
         },
         {
           "id": "online-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.online"
+          "matchTranslationKey": "options.online",
+          "label": "Online...",
+          "_kind": "button"
         },
         {
           "id": "resourcepack-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.resourcepack"
+          "matchTranslationKey": "options.resourcepack",
+          "label": "Resource Packs...",
+          "_kind": "button"
         },
         {
           "id": "skinCustomisation-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.skinCustomisation"
+          "matchTranslationKey": "options.skinCustomisation",
+          "label": "Skin Customization...",
+          "_kind": "button"
         },
         {
           "id": "sounds-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.sounds"
+          "matchTranslationKey": "options.sounds",
+          "label": "Music & Sounds...",
+          "_kind": "button"
         },
         {
           "id": "telemetry-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.telemetry"
+          "matchTranslationKey": "options.telemetry",
+          "label": "Telemetry Data...",
+          "_kind": "button"
         },
         {
           "id": "disabled-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.telemetry.disabled"
+          "matchTranslationKey": "options.telemetry.disabled",
+          "label": "Telemetry is disabled.",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.title"
+          "matchTranslationKey": "options.title",
+          "text": "Options",
+          "_kind": "title"
         },
         {
           "id": "video-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.video"
+          "matchTranslationKey": "options.video",
+          "label": "Video Settings...",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "resourcePack.title"
+          "matchTranslationKey": "resourcePack.title",
+          "text": "Select Resource Packs",
+          "_kind": "title"
         }
       ]
     },
@@ -1160,17 +1511,23 @@
         {
           "id": "quit-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.quit"
+          "matchTranslationKey": "menu.quit",
+          "label": "Quit Game",
+          "_kind": "button"
         },
         {
           "id": "message-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "outOfMemory.message"
+          "matchTranslationKey": "outOfMemory.message",
+          "text": "Minecraft has run out of memory.",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "outOfMemory.title"
+          "matchTranslationKey": "outOfMemory.title",
+          "text": "Out of memory!",
+          "_kind": "title"
         }
       ]
     },
@@ -1181,52 +1538,72 @@
         {
           "id": "search-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.packSelection.search"
+          "matchTranslationKey": "gui.packSelection.search",
+          "text": "Search...",
+          "_kind": "input_hint"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.available.title"
+          "matchTranslationKey": "pack.available.title",
+          "text": "Available",
+          "_kind": "title"
         },
         {
           "id": "dropConfirm-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.dropConfirm"
+          "matchTranslationKey": "pack.dropConfirm",
+          "label": "Do you want to add the following packs to Minecraft?",
+          "_kind": "button"
         },
         {
           "id": "dropInfo-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.dropInfo"
+          "matchTranslationKey": "pack.dropInfo",
+          "label": "Drag and drop files into this window to add packs",
+          "_kind": "button"
         },
         {
           "id": "message-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.dropRejected.message"
+          "matchTranslationKey": "pack.dropRejected.message",
+          "text": "The following entries were not valid packs and were not copied:",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.dropRejected.title"
+          "matchTranslationKey": "pack.dropRejected.title",
+          "text": "Non-pack entries",
+          "_kind": "title"
         },
         {
           "id": "folderInfo-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.folderInfo"
+          "matchTranslationKey": "pack.folderInfo",
+          "label": "(Place pack files here)",
+          "_kind": "button"
         },
         {
           "id": "openFolder-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.openFolder"
+          "matchTranslationKey": "pack.openFolder",
+          "label": "Open Pack Folder",
+          "_kind": "button"
         },
         {
           "id": "png-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.png"
+          "matchTranslationKey": "pack.png",
+          "_kind": "button",
+          "label": ""
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "pack.selected.title"
+          "matchTranslationKey": "pack.selected.title",
+          "text": "Selected",
+          "_kind": "title"
         }
       ]
     },
@@ -1237,62 +1614,86 @@
         {
           "id": "advancements-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.advancements"
+          "matchTranslationKey": "gui.advancements",
+          "label": "Advancements",
+          "_kind": "button"
         },
         {
           "id": "stats-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.stats"
+          "matchTranslationKey": "gui.stats",
+          "label": "Statistics",
+          "_kind": "button"
         },
         {
           "id": "tooltip-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.custom_options.tooltip"
+          "matchTranslationKey": "menu.custom_options.tooltip",
+          "text": "Note: Custom options are provided by third-party servers and/or content.",
+          "_kind": "description"
         },
         {
           "id": "feedback-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.feedback"
+          "matchTranslationKey": "menu.feedback",
+          "label": "Feedback...",
+          "_kind": "button"
         },
         {
           "id": "game-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.game"
+          "matchTranslationKey": "menu.game",
+          "label": "Game Menu",
+          "_kind": "button"
         },
         {
           "id": "options-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.options"
+          "matchTranslationKey": "menu.options",
+          "label": "Options...",
+          "_kind": "button"
         },
         {
           "id": "paused-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.paused"
+          "matchTranslationKey": "menu.paused",
+          "label": "Game Paused",
+          "_kind": "button"
         },
         {
           "id": "playerReporting-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.playerReporting"
+          "matchTranslationKey": "menu.playerReporting",
+          "label": "Player Reporting",
+          "_kind": "button"
         },
         {
           "id": "reportBugs-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.reportBugs"
+          "matchTranslationKey": "menu.reportBugs",
+          "label": "Report Bugs",
+          "_kind": "button"
         },
         {
           "id": "returnToGame-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.returnToGame"
+          "matchTranslationKey": "menu.returnToGame",
+          "label": "Back to Game",
+          "_kind": "button"
         },
         {
           "id": "sendFeedback-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.sendFeedback"
+          "matchTranslationKey": "menu.sendFeedback",
+          "label": "Give Feedback",
+          "_kind": "button"
         },
         {
           "id": "shareToLan-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "menu.shareToLan"
+          "matchTranslationKey": "menu.shareToLan",
+          "label": "Open to LAN",
+          "_kind": "button"
         }
       ]
     },
@@ -1303,27 +1704,37 @@
         {
           "id": "list-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.presets.list"
+          "matchTranslationKey": "createWorld.customize.presets.list",
+          "label": "Alternatively, here are some we made earlier!",
+          "_kind": "button"
         },
         {
           "id": "select-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.presets.select"
+          "matchTranslationKey": "createWorld.customize.presets.select",
+          "label": "Use Preset",
+          "_kind": "button"
         },
         {
           "id": "share-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.presets.share"
+          "matchTranslationKey": "createWorld.customize.presets.share",
+          "label": "Want to share your preset with someone? Use the box below!",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "createWorld.customize.presets.title"
+          "matchTranslationKey": "createWorld.customize.presets.title",
+          "text": "Select a Preset",
+          "_kind": "title"
         },
         {
           "id": "unknown-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "flat_world_preset.unknown"
+          "matchTranslationKey": "flat_world_preset.unknown",
+          "label": "???",
+          "_kind": "button"
         }
       ]
     },
@@ -1334,12 +1745,16 @@
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.backup.info.title"
+          "matchTranslationKey": "mco.backup.info.title",
+          "text": "Changes From Last Backup",
+          "_kind": "title"
         },
         {
           "id": "unknown-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.backup.unknown"
+          "matchTranslationKey": "mco.backup.unknown",
+          "label": "UNKNOWN",
+          "_kind": "button"
         }
       ]
     },
@@ -1350,32 +1765,44 @@
         {
           "id": "download-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.backup.button.download"
+          "matchTranslationKey": "mco.backup.button.download",
+          "label": "Download Latest",
+          "_kind": "button"
         },
         {
           "id": "restore-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.backup.button.restore"
+          "matchTranslationKey": "mco.backup.button.restore",
+          "label": "Restore",
+          "_kind": "button"
         },
         {
           "id": "tooltip-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.backup.changes.tooltip"
+          "matchTranslationKey": "mco.backup.changes.tooltip",
+          "text": "Changes",
+          "_kind": "description"
         },
         {
           "id": "nobackups-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.backup.nobackups"
+          "matchTranslationKey": "mco.backup.nobackups",
+          "label": "This Realm doesn't have any backups currently.",
+          "_kind": "button"
         },
         {
           "id": "backup-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.backup"
+          "matchTranslationKey": "mco.configure.world.backup",
+          "label": "World Backups",
+          "_kind": "button"
         },
         {
           "id": "line1-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.restore.download.question.line1"
+          "matchTranslationKey": "mco.configure.world.restore.download.question.line1",
+          "text": "The world will be downloaded and added to your single player worlds.",
+          "_kind": "description"
         }
       ]
     },
@@ -1386,42 +1813,58 @@
         {
           "id": "download-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.brokenworld.download"
+          "matchTranslationKey": "mco.brokenworld.download",
+          "label": "Download",
+          "_kind": "button"
         },
         {
           "id": "downloaded-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.brokenworld.downloaded"
+          "matchTranslationKey": "mco.brokenworld.downloaded",
+          "label": "Downloaded",
+          "_kind": "button"
         },
         {
           "id": "line1-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.brokenworld.message.line1"
+          "matchTranslationKey": "mco.brokenworld.message.line1",
+          "text": "Please reset or select another world.",
+          "_kind": "description"
         },
         {
           "id": "line2-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.brokenworld.message.line2"
+          "matchTranslationKey": "mco.brokenworld.message.line2",
+          "text": "You can also choose to download the world to singleplayer.",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.brokenworld.minigame.title"
+          "matchTranslationKey": "mco.brokenworld.minigame.title",
+          "text": "This minigame is no longer supported",
+          "_kind": "title"
         },
         {
           "id": "play-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.brokenworld.play"
+          "matchTranslationKey": "mco.brokenworld.play",
+          "label": "Play",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.brokenworld.title"
+          "matchTranslationKey": "mco.brokenworld.title",
+          "text": "Your current world is no longer supported",
+          "_kind": "title"
         },
         {
           "id": "line1-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.restore.download.question.line1"
+          "matchTranslationKey": "mco.configure.world.restore.download.question.line1",
+          "text": "The world will be downloaded and added to your single player worlds.",
+          "_kind": "description"
         }
       ]
     },
@@ -1432,17 +1875,23 @@
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.client.incompatible.title"
+          "matchTranslationKey": "mco.client.incompatible.title",
+          "text": "Client incompatible!",
+          "_kind": "title"
         },
         {
           "id": "version-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.client.outdated.stable.version"
+          "matchTranslationKey": "mco.client.outdated.stable.version",
+          "text": "Your client version (%s) is not compatible with Realms.",
+          "_kind": "description"
         },
         {
           "id": "version-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.client.unsupported.snapshot.version"
+          "matchTranslationKey": "mco.client.unsupported.snapshot.version",
+          "text": "Your client version (%s) is not compatible with Realms.",
+          "_kind": "description"
         }
       ]
     },
@@ -1453,17 +1902,23 @@
         {
           "id": "loading-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.loading"
+          "matchTranslationKey": "mco.configure.world.loading",
+          "label": "Loading Realm",
+          "_kind": "button"
         },
         {
           "id": "expired-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.settings.expired"
+          "matchTranslationKey": "mco.configure.world.settings.expired",
+          "label": "You cannot edit settings of an expired Realm",
+          "_kind": "button"
         },
         {
           "id": "play-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.selectServer.play"
+          "matchTranslationKey": "mco.selectServer.play",
+          "label": "Play",
+          "_kind": "button"
         }
       ]
     },
@@ -1474,27 +1929,37 @@
         {
           "id": "description-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.description"
+          "matchTranslationKey": "mco.configure.world.description",
+          "text": "Realm Description",
+          "_kind": "description"
         },
         {
           "id": "name-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.name"
+          "matchTranslationKey": "mco.configure.world.name",
+          "label": "Realm Name",
+          "_kind": "button"
         },
         {
           "id": "failed-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.errorMessage.initialize.failed"
+          "matchTranslationKey": "mco.errorMessage.initialize.failed",
+          "text": "Failed to initialize Realm",
+          "_kind": "description"
         },
         {
           "id": "create-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.selectServer.create"
+          "matchTranslationKey": "mco.selectServer.create",
+          "label": "Create Realm",
+          "_kind": "button"
         },
         {
           "id": "preparing-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.preparing"
+          "matchTranslationKey": "mco.upload.preparing",
+          "label": "Preparing your world",
+          "_kind": "button"
         }
       ]
     },
@@ -1505,57 +1970,79 @@
         {
           "id": "cancelled-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.cancelled"
+          "matchTranslationKey": "mco.download.cancelled",
+          "label": "Download cancelled",
+          "_kind": "button"
         },
         {
           "id": "oversized-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.confirmation.oversized"
+          "matchTranslationKey": "mco.download.confirmation.oversized",
+          "text": "The world you are going to download is larger than %s",
+          "_kind": "description"
         },
         {
           "id": "done-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.done"
+          "matchTranslationKey": "mco.download.done",
+          "label": "Download done",
+          "_kind": "button"
         },
         {
           "id": "downloading-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.downloading"
+          "matchTranslationKey": "mco.download.downloading",
+          "label": "Downloading",
+          "_kind": "button"
         },
         {
           "id": "extracting-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.extracting"
+          "matchTranslationKey": "mco.download.extracting",
+          "label": "Extracting",
+          "_kind": "button"
         },
         {
           "id": "failed-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.failed"
+          "matchTranslationKey": "mco.download.failed",
+          "label": "Download failed",
+          "_kind": "button"
         },
         {
           "id": "percent-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.percent"
+          "matchTranslationKey": "mco.download.percent",
+          "label": "%s %%",
+          "_kind": "button"
         },
         {
           "id": "preparing-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.preparing"
+          "matchTranslationKey": "mco.download.preparing",
+          "label": "Preparing download",
+          "_kind": "button"
         },
         {
           "id": "speed-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.speed"
+          "matchTranslationKey": "mco.download.speed",
+          "label": "(%s/s)",
+          "_kind": "button"
         },
         {
           "id": "narration-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.speed.narration"
+          "matchTranslationKey": "mco.download.speed.narration",
+          "text": "%s/s",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.download.title"
+          "matchTranslationKey": "mco.download.title",
+          "text": "Downloading Latest World",
+          "_kind": "title"
         }
       ]
     },
@@ -1566,7 +2053,9 @@
         {
           "id": "generic-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.errorMessage.generic"
+          "matchTranslationKey": "mco.errorMessage.generic",
+          "text": "An error occurred: ",
+          "_kind": "description"
         }
       ]
     },
@@ -1577,27 +2066,37 @@
         {
           "id": "invite-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.buttons.invite"
+          "matchTranslationKey": "mco.configure.world.buttons.invite",
+          "label": "Invite Player",
+          "_kind": "button"
         },
         {
           "id": "name-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.invite.profile.name"
+          "matchTranslationKey": "mco.configure.world.invite.profile.name",
+          "label": "Name",
+          "_kind": "button"
         },
         {
           "id": "error-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.players.error"
+          "matchTranslationKey": "mco.configure.world.players.error",
+          "text": "A player with the provided name does not exist",
+          "_kind": "description"
         },
         {
           "id": "duplicate-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.players.invite.duplicate"
+          "matchTranslationKey": "mco.configure.world.players.invite.duplicate",
+          "text": "A player with the provided name has already been invited to the Realm",
+          "_kind": "description"
         },
         {
           "id": "inviting-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.players.inviting"
+          "matchTranslationKey": "mco.configure.world.players.inviting",
+          "label": "Inviting player...",
+          "_kind": "button"
         }
       ]
     },
@@ -1608,12 +2107,16 @@
         {
           "id": "button-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.account.privacy.info.button"
+          "matchTranslationKey": "mco.account.privacy.info.button",
+          "text": "Read more about GDPR",
+          "_kind": "description"
         },
         {
           "id": "information-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.account.privacy.information"
+          "matchTranslationKey": "mco.account.privacy.information",
+          "text": "Mojang implements certain procedures to help protect children and their priva...",
+          "_kind": "description"
         }
       ]
     },
@@ -1624,7 +2127,9 @@
         {
           "id": "nopending-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.invites.nopending"
+          "matchTranslationKey": "mco.invites.nopending",
+          "label": "No pending invites!",
+          "_kind": "button"
         }
       ]
     },
@@ -1635,7 +2140,9 @@
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.region_preference.title"
+          "matchTranslationKey": "mco.configure.world.region_preference.title",
+          "text": "Region Preference Selection",
+          "_kind": "title"
         }
       ]
     },
@@ -1646,67 +2153,93 @@
         {
           "id": "slot-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.switch.slot"
+          "matchTranslationKey": "mco.configure.world.switch.slot",
+          "label": "Create World",
+          "_kind": "button"
         },
         {
           "id": "subtitle-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.switch.slot.subtitle"
+          "matchTranslationKey": "mco.configure.world.switch.slot.subtitle",
+          "text": "This world is empty. Choose how to create your world",
+          "_kind": "title"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.create.world.reset.title"
+          "matchTranslationKey": "mco.create.world.reset.title",
+          "text": "Creating world...",
+          "_kind": "title"
         },
         {
           "id": "adventure-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.reset.world.adventure"
+          "matchTranslationKey": "mco.reset.world.adventure",
+          "label": "Adventures",
+          "_kind": "button"
         },
         {
           "id": "experience-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.reset.world.experience"
+          "matchTranslationKey": "mco.reset.world.experience",
+          "label": "Experiences",
+          "_kind": "button"
         },
         {
           "id": "generate-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.reset.world.generate"
+          "matchTranslationKey": "mco.reset.world.generate",
+          "label": "New World",
+          "_kind": "button"
         },
         {
           "id": "inspiration-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.reset.world.inspiration"
+          "matchTranslationKey": "mco.reset.world.inspiration",
+          "label": "Inspiration",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.reset.world.resetting.screen.title"
+          "matchTranslationKey": "mco.reset.world.resetting.screen.title",
+          "text": "Resetting world...",
+          "_kind": "title"
         },
         {
           "id": "template-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.reset.world.template"
+          "matchTranslationKey": "mco.reset.world.template",
+          "label": "World Templates",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.reset.world.title"
+          "matchTranslationKey": "mco.reset.world.title",
+          "text": "Reset World",
+          "_kind": "title"
         },
         {
           "id": "warning-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.reset.world.warning"
+          "matchTranslationKey": "mco.reset.world.warning",
+          "text": "This will replace the current world of your Realm",
+          "_kind": "description"
         },
         {
           "id": "create-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.selectServer.create"
+          "matchTranslationKey": "mco.selectServer.create",
+          "label": "Create Realm",
+          "_kind": "button"
         },
         {
           "id": "subtitle-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.selectServer.create.subtitle"
+          "matchTranslationKey": "mco.selectServer.create.subtitle",
+          "text": "Select what world to put on your new Realm",
+          "_kind": "title"
         }
       ]
     },
@@ -1717,22 +2250,30 @@
         {
           "id": "name-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.button.name"
+          "matchTranslationKey": "mco.upload.button.name",
+          "label": "Upload",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.select.world.title"
+          "matchTranslationKey": "mco.upload.select.world.title",
+          "text": "Upload World",
+          "_kind": "title"
         },
         {
           "id": "search-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectWorld.search"
+          "matchTranslationKey": "selectWorld.search",
+          "text": "search for worlds",
+          "_kind": "input_hint"
         },
         {
           "id": "unable_to_load-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectWorld.unable_to_load"
+          "matchTranslationKey": "selectWorld.unable_to_load",
+          "label": "Unable to load worlds",
+          "_kind": "button"
         }
       ]
     },
@@ -1743,17 +2284,23 @@
         {
           "id": "publisher-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.template.button.publisher"
+          "matchTranslationKey": "mco.template.button.publisher",
+          "label": "Publisher",
+          "_kind": "button"
         },
         {
           "id": "select-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.template.button.select"
+          "matchTranslationKey": "mco.template.button.select",
+          "label": "Select",
+          "_kind": "button"
         },
         {
           "id": "trailer-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.template.button.trailer"
+          "matchTranslationKey": "mco.template.button.trailer",
+          "label": "Trailer",
+          "_kind": "button"
         }
       ]
     },
@@ -1764,52 +2311,72 @@
         {
           "id": "done-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.buttons.done"
+          "matchTranslationKey": "mco.configure.world.buttons.done",
+          "label": "Done",
+          "_kind": "button"
         },
         {
           "id": "options-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.buttons.options"
+          "matchTranslationKey": "mco.configure.world.buttons.options",
+          "label": "World Options",
+          "_kind": "button"
         },
         {
           "id": "name-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.edit.slot.name"
+          "matchTranslationKey": "mco.configure.world.edit.slot.name",
+          "label": "World Name",
+          "_kind": "button"
         },
         {
           "id": "adventuremap-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.edit.subscreen.adventuremap"
+          "matchTranslationKey": "mco.configure.world.edit.subscreen.adventuremap",
+          "text": "Some settings are disabled since your current world is an adventure",
+          "_kind": "description"
         },
         {
           "id": "experience-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.edit.subscreen.experience"
+          "matchTranslationKey": "mco.configure.world.edit.subscreen.experience",
+          "text": "Some settings are disabled since your current world is an experience",
+          "_kind": "description"
         },
         {
           "id": "inspiration-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.edit.subscreen.inspiration"
+          "matchTranslationKey": "mco.configure.world.edit.subscreen.inspiration",
+          "text": "Some settings are disabled since your current world is an inspiration",
+          "_kind": "description"
         },
         {
           "id": "forceGameMode-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.forceGameMode"
+          "matchTranslationKey": "mco.configure.world.forceGameMode",
+          "label": "Force Game Mode",
+          "_kind": "button"
         },
         {
           "id": "spawnProtection-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.configure.world.spawnProtection"
+          "matchTranslationKey": "mco.configure.world.spawnProtection",
+          "label": "Spawn Protection",
+          "_kind": "button"
         },
         {
           "id": "difficulty-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.difficulty"
+          "matchTranslationKey": "options.difficulty",
+          "label": "Difficulty",
+          "_kind": "button"
         },
         {
           "id": "gameMode-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "selectWorld.gameMode"
+          "matchTranslationKey": "selectWorld.gameMode",
+          "label": "Game Mode",
+          "_kind": "button"
         }
       ]
     },
@@ -1820,27 +2387,37 @@
         {
           "id": "agree-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.terms.buttons.agree"
+          "matchTranslationKey": "mco.terms.buttons.agree",
+          "label": "Agree",
+          "_kind": "button"
         },
         {
           "id": "disagree-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.terms.buttons.disagree"
+          "matchTranslationKey": "mco.terms.buttons.disagree",
+          "label": "Don't agree",
+          "_kind": "button"
         },
         {
           "id": "1-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.terms.sentence.1"
+          "matchTranslationKey": "mco.terms.sentence.1",
+          "label": "I agree to the Minecraft Realms",
+          "_kind": "button"
         },
         {
           "id": "2-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.terms.sentence.2"
+          "matchTranslationKey": "mco.terms.sentence.2",
+          "label": "Terms of Service",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.terms.title"
+          "matchTranslationKey": "mco.terms.title",
+          "text": "Realms Terms of Service",
+          "_kind": "title"
         }
       ]
     },
@@ -1851,32 +2428,44 @@
         {
           "id": "done-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.done"
+          "matchTranslationKey": "mco.upload.done",
+          "label": "Upload done",
+          "_kind": "button"
         },
         {
           "id": "failed-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.failed"
+          "matchTranslationKey": "mco.upload.failed",
+          "label": "Upload failed! (%s)",
+          "_kind": "button"
         },
         {
           "id": "percent-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.percent"
+          "matchTranslationKey": "mco.upload.percent",
+          "label": "%s %%",
+          "_kind": "button"
         },
         {
           "id": "preparing-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.preparing"
+          "matchTranslationKey": "mco.upload.preparing",
+          "label": "Preparing your world",
+          "_kind": "button"
         },
         {
           "id": "uploading-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.uploading"
+          "matchTranslationKey": "mco.upload.uploading",
+          "label": "Uploading '%s'",
+          "_kind": "button"
         },
         {
           "id": "verifying-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "mco.upload.verifying"
+          "matchTranslationKey": "mco.upload.verifying",
+          "label": "Verifying your world",
+          "_kind": "button"
         }
       ]
     },
@@ -1887,67 +2476,93 @@
         {
           "id": "bug_tracker-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.bug_tracker"
+          "matchTranslationKey": "recover_world.bug_tracker",
+          "label": "Report a Bug",
+          "_kind": "button"
         },
         {
           "id": "failed-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.done.failed"
+          "matchTranslationKey": "recover_world.done.failed",
+          "label": "Failed to recover from previous state.",
+          "_kind": "button"
         },
         {
           "id": "success-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.done.success"
+          "matchTranslationKey": "recover_world.done.success",
+          "label": "Recovery was successful!",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.done.title"
+          "matchTranslationKey": "recover_world.done.title",
+          "text": "Recovery done",
+          "_kind": "title"
         },
         {
           "id": "missing_file-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.issue.missing_file"
+          "matchTranslationKey": "recover_world.issue.missing_file",
+          "label": "Missing file",
+          "_kind": "button"
         },
         {
           "id": "none-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.issue.none"
+          "matchTranslationKey": "recover_world.issue.none",
+          "label": "No issues",
+          "_kind": "button"
         },
         {
           "id": "message-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.message"
+          "matchTranslationKey": "recover_world.message",
+          "text": "The following issues occurred while trying to read world folder \"%s\".",
+          "_kind": "description"
         },
         {
           "id": "no_fallback-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.no_fallback"
+          "matchTranslationKey": "recover_world.no_fallback",
+          "label": "No state to recover from available",
+          "_kind": "button"
         },
         {
           "id": "restore-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.restore"
+          "matchTranslationKey": "recover_world.restore",
+          "label": "Attempt to Restore",
+          "_kind": "button"
         },
         {
           "id": "restoring-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.restoring"
+          "matchTranslationKey": "recover_world.restoring",
+          "label": "Attempting to restore world...",
+          "_kind": "button"
         },
         {
           "id": "state_entry-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.state_entry"
+          "matchTranslationKey": "recover_world.state_entry",
+          "label": "State from %s: ",
+          "_kind": "button"
         },
         {
           "id": "unknown-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.state_entry.unknown"
+          "matchTranslationKey": "recover_world.state_entry.unknown",
+          "label": "unknown",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "recover_world.title"
+          "matchTranslationKey": "recover_world.title",
+          "text": "Failed to load world",
+          "_kind": "title"
         }
       ]
     },
@@ -1958,37 +2573,51 @@
         {
           "id": "message-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.message"
+          "matchTranslationKey": "gui.abuseReport.message",
+          "text": "Where did you observe the bad behavior?",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.title"
+          "matchTranslationKey": "gui.abuseReport.title",
+          "text": "Report Player",
+          "_kind": "title"
         },
         {
           "id": "chat-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.type.chat"
+          "matchTranslationKey": "gui.abuseReport.type.chat",
+          "label": "Chat Messages",
+          "_kind": "button"
         },
         {
           "id": "name-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.type.name"
+          "matchTranslationKey": "gui.abuseReport.type.name",
+          "label": "Player Name",
+          "_kind": "button"
         },
         {
           "id": "skin-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.type.skin"
+          "matchTranslationKey": "gui.abuseReport.type.skin",
+          "label": "Player Skin",
+          "_kind": "button"
         },
         {
           "id": "no_messages-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.socialInteractions.tooltip.report.no_messages"
+          "matchTranslationKey": "gui.socialInteractions.tooltip.report.no_messages",
+          "text": "No reportable messages from player %s",
+          "_kind": "description"
         },
         {
           "id": "not_reportable-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.socialInteractions.tooltip.report.not_reportable"
+          "matchTranslationKey": "gui.socialInteractions.tooltip.report.not_reportable",
+          "text": "This player can't be reported, because their chat messages can't be verified ...",
+          "_kind": "description"
         }
       ]
     },
@@ -1999,17 +2628,23 @@
         {
           "id": "read_info-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.read_info"
+          "matchTranslationKey": "gui.abuseReport.read_info",
+          "label": "Learn About Reporting",
+          "_kind": "button"
         },
         {
           "id": "description-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.reason.description"
+          "matchTranslationKey": "gui.abuseReport.reason.description",
+          "text": "Description:",
+          "_kind": "description"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.reason.title"
+          "matchTranslationKey": "gui.abuseReport.reason.title",
+          "text": "Select Report Category",
+          "_kind": "title"
         }
       ]
     },
@@ -2020,17 +2655,23 @@
         {
           "id": "check-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "multiplayerWarning.check"
+          "matchTranslationKey": "multiplayerWarning.check",
+          "label": "Do not show this screen again",
+          "_kind": "button"
         },
         {
           "id": "header-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "multiplayerWarning.header"
+          "matchTranslationKey": "multiplayerWarning.header",
+          "text": "Caution: Third-Party Online Play",
+          "_kind": "title"
         },
         {
           "id": "message-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "multiplayerWarning.message"
+          "matchTranslationKey": "multiplayerWarning.message",
+          "text": "Caution: Online play is offered by third-party servers that are not owned, op...",
+          "_kind": "description"
         }
       ]
     },
@@ -2041,7 +2682,9 @@
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "options.skinCustomisation.title"
+          "matchTranslationKey": "options.skinCustomisation.title",
+          "text": "Skin Customization",
+          "_kind": "title"
         }
       ]
     },
@@ -2052,7 +2695,9 @@
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.abuseReport.skin.title"
+          "matchTranslationKey": "gui.abuseReport.skin.title",
+          "text": "Report Player Skin",
+          "_kind": "title"
         }
       ]
     },
@@ -2063,37 +2708,51 @@
         {
           "id": "stats-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.stats"
+          "matchTranslationKey": "gui.stats",
+          "label": "Statistics",
+          "_kind": "button"
         },
         {
           "id": "none_found-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.stats.none_found"
+          "matchTranslationKey": "gui.stats.none_found",
+          "label": "No statistics found.",
+          "_kind": "button"
         },
         {
           "id": "downloadingStats-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "multiplayer.downloadingStats"
+          "matchTranslationKey": "multiplayer.downloadingStats",
+          "label": "Retrieving statistics...",
+          "_kind": "button"
         },
         {
           "id": "generalButton-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "stat.generalButton"
+          "matchTranslationKey": "stat.generalButton",
+          "label": "General",
+          "_kind": "button"
         },
         {
           "id": "itemsButton-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "stat.itemsButton"
+          "matchTranslationKey": "stat.itemsButton",
+          "label": "Items",
+          "_kind": "button"
         },
         {
           "id": "mobsButton-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "stat.mobsButton"
+          "matchTranslationKey": "stat.mobsButton",
+          "label": "Mobs",
+          "_kind": "button"
         },
         {
           "id": "none-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "stats.none"
+          "matchTranslationKey": "stats.none",
+          "label": "-",
+          "_kind": "button"
         }
       ]
     },
@@ -2104,107 +2763,149 @@
         {
           "id": "detect_size-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.button.detect_size"
+          "matchTranslationKey": "structure_block.button.detect_size",
+          "label": "DETECT",
+          "_kind": "button"
         },
         {
           "id": "load-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.button.load"
+          "matchTranslationKey": "structure_block.button.load",
+          "label": "LOAD",
+          "_kind": "button"
         },
         {
           "id": "save-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.button.save"
+          "matchTranslationKey": "structure_block.button.save",
+          "label": "SAVE",
+          "_kind": "button"
         },
         {
           "id": "custom_data-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.custom_data"
+          "matchTranslationKey": "structure_block.custom_data",
+          "label": "Custom Data Tag Name",
+          "_kind": "button"
         },
         {
           "id": "detect_size-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.detect_size"
+          "matchTranslationKey": "structure_block.detect_size",
+          "label": "Detect Structure Size and Position:",
+          "_kind": "button"
         },
         {
           "id": "include_entities-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.include_entities"
+          "matchTranslationKey": "structure_block.include_entities",
+          "label": "Include Entities:",
+          "_kind": "button"
         },
         {
           "id": "integrity-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.integrity"
+          "matchTranslationKey": "structure_block.integrity",
+          "label": "Structure Integrity and Seed",
+          "_kind": "button"
         },
         {
           "id": "integrity-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.integrity.integrity"
+          "matchTranslationKey": "structure_block.integrity.integrity",
+          "label": "Structure Integrity",
+          "_kind": "button"
         },
         {
           "id": "seed-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.integrity.seed"
+          "matchTranslationKey": "structure_block.integrity.seed",
+          "label": "Structure Seed",
+          "_kind": "button"
         },
         {
           "id": "position-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.position"
+          "matchTranslationKey": "structure_block.position",
+          "label": "Relative Position",
+          "_kind": "button"
         },
         {
           "id": "x-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.position.x"
+          "matchTranslationKey": "structure_block.position.x",
+          "label": "relative Position x",
+          "_kind": "button"
         },
         {
           "id": "y-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.position.y"
+          "matchTranslationKey": "structure_block.position.y",
+          "label": "relative position y",
+          "_kind": "button"
         },
         {
           "id": "z-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.position.z"
+          "matchTranslationKey": "structure_block.position.z",
+          "label": "relative position z",
+          "_kind": "button"
         },
         {
           "id": "show_air-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.show_air"
+          "matchTranslationKey": "structure_block.show_air",
+          "label": "Show Invisible Blocks:",
+          "_kind": "button"
         },
         {
           "id": "show_boundingbox-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.show_boundingbox"
+          "matchTranslationKey": "structure_block.show_boundingbox",
+          "label": "Show Bounding Box:",
+          "_kind": "button"
         },
         {
           "id": "size-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.size"
+          "matchTranslationKey": "structure_block.size",
+          "label": "Structure Size",
+          "_kind": "button"
         },
         {
           "id": "x-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.size.x"
+          "matchTranslationKey": "structure_block.size.x",
+          "label": "structure size x",
+          "_kind": "button"
         },
         {
           "id": "y-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.size.y"
+          "matchTranslationKey": "structure_block.size.y",
+          "label": "structure size y",
+          "_kind": "button"
         },
         {
           "id": "z-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.size.z"
+          "matchTranslationKey": "structure_block.size.z",
+          "label": "structure size z",
+          "_kind": "button"
         },
         {
           "id": "strict-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.strict"
+          "matchTranslationKey": "structure_block.strict",
+          "label": "Strict Placement:",
+          "_kind": "button"
         },
         {
           "id": "structure_name-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.structure_name"
+          "matchTranslationKey": "structure_block.structure_name",
+          "label": "Structure Name",
+          "_kind": "button"
         }
       ]
     },
@@ -2215,7 +2916,9 @@
         {
           "id": "message-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_block.message"
+          "matchTranslationKey": "test_block.message",
+          "text": "Message:",
+          "_kind": "description"
         }
       ]
     },
@@ -2226,62 +2929,86 @@
         {
           "id": "x-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.size.x"
+          "matchTranslationKey": "structure_block.size.x",
+          "label": "structure size x",
+          "_kind": "button"
         },
         {
           "id": "y-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.size.y"
+          "matchTranslationKey": "structure_block.size.y",
+          "label": "structure size y",
+          "_kind": "button"
         },
         {
           "id": "z-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "structure_block.size.z"
+          "matchTranslationKey": "structure_block.size.z",
+          "label": "structure size z",
+          "_kind": "button"
         },
         {
           "id": "reset-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance.action.reset"
+          "matchTranslationKey": "test_instance.action.reset",
+          "label": "Reset and Load",
+          "_kind": "button"
         },
         {
           "id": "run-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance.action.run"
+          "matchTranslationKey": "test_instance.action.run",
+          "label": "Load and Run",
+          "_kind": "button"
         },
         {
           "id": "save-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance.action.save"
+          "matchTranslationKey": "test_instance.action.save",
+          "label": "Save Structure",
+          "_kind": "button"
         },
         {
           "id": "entities-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance_block.entities"
+          "matchTranslationKey": "test_instance_block.entities",
+          "label": "Entities:",
+          "_kind": "button"
         },
         {
           "id": "rotation-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance_block.rotation"
+          "matchTranslationKey": "test_instance_block.rotation",
+          "label": "Rotation:",
+          "_kind": "button"
         },
         {
           "id": "size-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance_block.size"
+          "matchTranslationKey": "test_instance_block.size",
+          "label": "Test Structure Size",
+          "_kind": "button"
         },
         {
           "id": "test_id-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance_block.test_id"
+          "matchTranslationKey": "test_instance_block.test_id",
+          "label": "Test Instance ID",
+          "_kind": "button"
         },
         {
           "id": "failed-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance.description.failed"
+          "matchTranslationKey": "test_instance.description.failed",
+          "text": "Failed: %s",
+          "_kind": "description"
         },
         {
           "id": "invalid_id-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "test_instance.description.invalid_id"
+          "matchTranslationKey": "test_instance.description.invalid_id",
+          "text": "Invalid test ID",
+          "_kind": "description"
         }
       ]
     },
@@ -2292,12 +3019,16 @@
         {
           "id": "inactive-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.waitingForResponse.button.inactive"
+          "matchTranslationKey": "gui.waitingForResponse.button.inactive",
+          "label": "Back (%ss)",
+          "_kind": "button"
         },
         {
           "id": "title-vanilla",
           "mode": "vanilla",
-          "matchTranslationKey": "gui.waitingForResponse.title"
+          "matchTranslationKey": "gui.waitingForResponse.title",
+          "text": "Waiting for Server",
+          "_kind": "title"
         }
       ]
     }
