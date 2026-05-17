@@ -9,10 +9,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 public final class TitleScreenModInstaller {
-    private static final String CONFIG_ASSET = "amethyst_title_screen_mod/config/amethyst_screens.json";
+    private static final String CONFIG_ASSET = "amethyst_screens_mod/config/amethyst_screens.json";
     private static final String CONFIG_TARGET_NAME = "config/amethyst-screens.json";
     private static final String LEGACY_CONFIG_TARGET_NAME = "config/amethyst-title-screen.json";
-    private static final String VERSIONED_MOD_ASSET_PREFIX = "amethyst_title_screen_mod/mods/";
+    private static final String VERSIONED_MOD_ASSET_PREFIX = "amethyst_screens_mod/mods/";
     private static final String MOD_FILE_NAME = "amethyst-title-screen.jar";
     private static final String[] SUPPORTED_MINECRAFT_VERSIONS = {
             "1.21.11"

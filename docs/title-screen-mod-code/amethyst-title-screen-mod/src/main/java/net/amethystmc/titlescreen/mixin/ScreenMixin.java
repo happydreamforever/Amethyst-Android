@@ -23,6 +23,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *       config has no rule for that id, the call is a no-op.</li>
  * </ol>
  *
+ * <p>An unconditional {@code [amethyst-screens] init <screenId> <fqn>} log line is
+ * emitted on every screen open so you can confirm from the launch log that the
+ * generic dispatch is actually running. If a screen opens and you don't see the
+ * line, this mixin didn't apply (check Fabric's mixin-apply log).
+ *
  * <p>Title-screen-specific things (logo replacement) live in {@code TitleScreenMixin}
  * and run independently.
  */
@@ -32,8 +37,11 @@ public abstract class ScreenMixin {
     private void amethyst$applyConfiguredRules(CallbackInfo ci) {
         Screen self = (Screen) (Object) this;
         ScreensConfig config = AmethystTitleScreenClient.config();
-        if (config == null || !config.enabled) return;
         String screenId = ScreenIdResolver.resolve(self, config);
+        System.err.println("[amethyst-screens] init " + screenId
+                + " (" + self.getClass().getName() + ") enabled="
+                + (config != null && config.enabled));
+        if (config == null || !config.enabled) return;
         ScreenButtonApplier.apply(self, screenId, config);
     }
 }
