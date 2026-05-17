@@ -237,7 +237,41 @@ public class ControlButton extends TextView implements ControlInterface {
             case ControlData.SPECIALBTN_MENU:
                 mControlLayout.notifyAppMenu();
                 break;
+            case ControlData.SPECIALBTN_COMMAND:
+                if (isDown) sendCommandString(mProperties.commandString);
+                break;
         }
+    }
+
+    /**
+     * Open the in-game chat, type the given command, and submit it. Runs on a
+     * dedicated worker thread because each phase needs a small delay so the
+     * vanilla chat screen has time to open and consume the queued key events.
+     *
+     * <p>Guarded on {@link CallbackBridge#isGrabbing()}: only fires when the
+     * pointer is grabbed (i.e. the player is in gameplay, not in a menu or
+     * inventory). This avoids typing the command into a focused text field —
+     * search box, sign editor, anvil name, etc. — if the player happens to
+     * tap the button while a screen is open.
+     */
+    private void sendCommandString(String command) {
+        if (command == null || command.isEmpty()) return;
+        if (!CallbackBridge.isGrabbing()) return;
+        final String typed = command.startsWith("/") ? command : "/" + command;
+        new Thread(() -> {
+            try {
+                sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T);
+                Thread.sleep(60);
+                for (int i = 0; i < typed.length(); i++) {
+                    CallbackBridge.sendChar(typed.charAt(i), 0);
+                    Thread.sleep(15);
+                }
+                Thread.sleep(20);
+                sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ENTER);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+        }, "amethyst-command-sender").start();
     }
 
     @Override

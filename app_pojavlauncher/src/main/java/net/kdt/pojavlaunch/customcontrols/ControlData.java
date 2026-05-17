@@ -33,6 +33,14 @@ public class ControlData {
     public static final int SPECIALBTN_SCROLLUP = -7;
     public static final int SPECIALBTN_SCROLLDOWN = -8;
     public static final int SPECIALBTN_MENU = -9;
+    /**
+     * Special button that types a chat command. The command text comes from
+     * {@link #commandString}; tapping the button opens chat, types the command
+     * (with a leading slash prepended automatically), and submits with Enter.
+     * Lets the player run something like {@code /shopgui} from a single tap
+     * instead of typing it out.
+     */
+    public static final int SPECIALBTN_COMMAND = -10;
 
     private static ControlData[] SPECIAL_BUTTONS;
     private static List<String> SPECIAL_BUTTON_NAME_ARRAY;
@@ -65,6 +73,12 @@ public class ControlData {
     public boolean isSwipeable;
     public boolean displayInGame;
     public boolean displayInMenu;
+    /**
+     * Command string sent when this button is tapped while it holds the
+     * {@link #SPECIALBTN_COMMAND} keycode. A leading {@code /} is added if
+     * not already present. Ignored for any other keycode.
+     */
+    public String commandString;
     private float width;         //Dp instead of Px now
     private float height;        //Dp instead of Px now
 
@@ -165,7 +179,8 @@ public class ControlData {
                     new ControlData("MID", new int[]{SPECIALBTN_MOUSEMID}, "${margin}", "${margin}"),
                     new ControlData("SCROLLUP", new int[]{SPECIALBTN_SCROLLUP}, "${margin}", "${margin}"),
                     new ControlData("SCROLLDOWN", new int[]{SPECIALBTN_SCROLLDOWN}, "${margin}", "${margin}"),
-                    new ControlData("MENU", new int[]{SPECIALBTN_MENU}, "${margin}", "${margin}")
+                    new ControlData("MENU", new int[]{SPECIALBTN_MENU}, "${margin}", "${margin}"),
+                    new ControlData("CMD", new int[]{SPECIALBTN_COMMAND}, "${margin}", "${margin}")
             };
         }
 
