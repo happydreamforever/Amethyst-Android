@@ -32,8 +32,17 @@ public abstract class MinecraftMixin {
         ClientPacketListener connection = player.connection;
         if (connection == null) return;
         for (String cmd : CommandBridge.drain()) {
-            System.err.println("[amethyst-screens] dispatching command from queue: " + cmd);
-            connection.sendCommand(cmd);
+            System.err.println("[amethyst-screens] dispatching command from queue: " + cmd
+                    + " player=" + player.getName().getString()
+                    + " uuid=" + player.getUUID()
+                    + " level=" + (mc.level == null ? "null" : "ready"));
+            try {
+                connection.sendCommand(cmd);
+                System.err.println("[amethyst-screens] sendCommand returned for cmd=" + cmd);
+            } catch (Throwable t) {
+                System.err.println("[amethyst-screens] sendCommand THREW for cmd=" + cmd + ": " + t);
+                t.printStackTrace();
+            }
         }
     }
 }
