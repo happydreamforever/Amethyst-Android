@@ -79,6 +79,12 @@ public class ControlData {
      * not already present. Ignored for any other keycode.
      */
     public String commandString;
+    /**
+     * APK asset path (relative to {@code assets/}, e.g. {@code "icons/shop.png"})
+     * of an image to draw centered on the button instead of its text label.
+     * Null or blank means "render the text label as usual".
+     */
+    public String iconAsset;
     private float width;         //Dp instead of Px now
     private float height;        //Dp instead of Px now
 

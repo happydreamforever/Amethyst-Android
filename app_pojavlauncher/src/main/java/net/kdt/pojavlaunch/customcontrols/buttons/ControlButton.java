@@ -5,10 +5,16 @@ import static org.lwjgl.glfw.CallbackBridge.sendKeyPress;
 import static org.lwjgl.glfw.CallbackBridge.sendMouseButton;
 
 import android.annotation.SuppressLint;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.util.Log;
+
+import java.io.IOException;
+import java.io.InputStream;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -37,6 +43,14 @@ public class ControlButton extends TextView implements ControlInterface {
 
     protected boolean mIsToggled = false;
     protected boolean mIsPointerOutOfBounds = false;
+
+    /**
+     * Decoded bitmap for {@link ControlData#iconAsset}, drawn centered on the
+     * button in place of its text label. Null when the button has no icon.
+     * Loaded lazily in {@link #setProperties(ControlData, boolean)}.
+     */
+    private Bitmap mIcon;
+    private final Rect mIconDst = new Rect();
 
     public ControlButton(ControlLayout layout, ControlData properties) {
         super(layout.getContext());
@@ -79,12 +93,34 @@ public class ControlButton extends TextView implements ControlInterface {
             mRectPaint.setAlpha(60);
         }
 
-        setText(properties.name);
+        mIcon = loadIconBitmap(properties.iconAsset);
+        // When a button has an icon we hide the text label so the icon owns
+        // the visual real estate; otherwise fall back to the name.
+        setText(mIcon != null ? "" : properties.name);
+    }
+
+    private Bitmap loadIconBitmap(String assetPath) {
+        if (assetPath == null || assetPath.isEmpty()) return null;
+        try (InputStream is = getContext().getAssets().open(assetPath)) {
+            return BitmapFactory.decodeStream(is);
+        } catch (IOException ignored) {
+            return null;
+        }
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        if (mIcon != null) {
+            int pad = 4;
+            int size = Math.min(getWidth(), getHeight()) - 2 * pad;
+            if (size > 0) {
+                int x = (getWidth() - size) / 2;
+                int y = (getHeight() - size) / 2;
+                mIconDst.set(x, y, x + size, y + size);
+                canvas.drawBitmap(mIcon, null, mIconDst, null);
+            }
+        }
         if (mIsToggled || (!mProperties.isToggle && isActivated()))
             canvas.drawRoundRect(0, 0, getWidth(), getHeight(), mComputedRadius, mComputedRadius, mRectPaint);
     }
@@ -244,34 +280,20 @@ public class ControlButton extends TextView implements ControlInterface {
     }
 
     /**
-     * Open the in-game chat, type the given command, and submit it. Runs on a
-     * dedicated worker thread because each phase needs a small delay so the
-     * vanilla chat screen has time to open and consume the queued key events.
+     * Enqueue the command on the launcher-side bridge. The Amethyst Screens
+     * mod (running inside Minecraft's JVM) drains this queue every client
+     * tick and dispatches each command via player.connection.sendCommand(...),
+     * so the chat input overlay never flashes on screen.
      *
-     * <p>Guarded on {@link CallbackBridge#isGrabbing()}: only fires when the
-     * pointer is grabbed (i.e. the player is in gameplay, not in a menu or
-     * inventory). This avoids typing the command into a focused text field —
-     * search box, sign editor, anvil name, etc. — if the player happens to
-     * tap the button while a screen is open.
+     * <p>Guarded on CallbackBridge.isGrabbing(): only fires when the pointer
+     * is grabbed (i.e. the player is in gameplay, not in a menu or inventory).
+     * The leading slash is stripped because sendCommand expects a bare command.
      */
     private void sendCommandString(String command) {
         if (command == null || command.isEmpty()) return;
         if (!CallbackBridge.isGrabbing()) return;
-        final String typed = command.startsWith("/") ? command : "/" + command;
-        new Thread(() -> {
-            try {
-                sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T);
-                Thread.sleep(60);
-                for (int i = 0; i < typed.length(); i++) {
-                    CallbackBridge.sendChar(typed.charAt(i), 0);
-                    Thread.sleep(15);
-                }
-                Thread.sleep(20);
-                sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ENTER);
-            } catch (InterruptedException ignored) {
-                Thread.currentThread().interrupt();
-            }
-        }, "amethyst-command-sender").start();
+        String bare = command.startsWith("/") ? command.substring(1) : command;
+        org.lwjgl.glfw.AmethystCommandQueue.enqueue(bare);
     }
 
     @Override
