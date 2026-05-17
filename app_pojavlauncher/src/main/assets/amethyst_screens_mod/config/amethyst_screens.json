@@ -2,9 +2,9 @@
   "schema": 2,
   "enabled": true,
   "defaults": {
-    "buttonScale": 0.5,
-    "fontScale": 0.5,
-    "textSuffix": ".c",
+    "buttonScale": null,
+    "fontScale": null,
+    "textSuffix": null,
     "textPrefix": null,
     "uppercase": false
   },
