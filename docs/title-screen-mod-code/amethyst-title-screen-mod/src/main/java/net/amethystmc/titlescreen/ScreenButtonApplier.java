@@ -55,6 +55,10 @@ public final class ScreenButtonApplier {
 
         for (ScreensConfig.ButtonRule buttonRule : rule.safeButtons()) {
             if (buttonRule == null) continue;
+            if (buttonRule.isVanilla()) {
+                // Template / documentation-only entry. Skip without touching the vanilla button.
+                continue;
+            }
             Button target = findButtonByTranslationKey(currentButtons, buttonRule.matchTranslationKey);
             logRule(screenId, buttonRule, target);
 

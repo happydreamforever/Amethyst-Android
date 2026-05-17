@@ -1,7 +1,6 @@
 {
   "schema": 2,
   "enabled": true,
-
   "defaults": {
     "buttonScale": 0.5,
     "fontScale": 0.5,
@@ -9,11 +8,9 @@
     "textPrefix": null,
     "uppercase": false
   },
-
   "classMap": {
     "net.minecraft.client.gui.screens.TitleScreen": "title"
   },
-
   "screens": [
     {
       "id": "title",
@@ -33,27 +30,2274 @@
           "id": "mono",
           "mode": "add",
           "label": "Mono",
-          "x": { "anchor": "center", "offset": -102 },
-          "y": { "anchor": "top", "offset": 104 },
+          "x": {
+            "anchor": "center",
+            "offset": -102
+          },
+          "y": {
+            "anchor": "top",
+            "offset": 104
+          },
           "width": 98,
           "height": 20,
-          "action": { "type": "minecraft", "name": "singleplayer" }
+          "action": {
+            "type": "minecraft",
+            "name": "singleplayer"
+          }
         },
         {
           "id": "multiplayer",
           "mode": "replace",
           "matchTranslationKey": "menu.multiplayer",
           "label": "Servers",
-          "x": { "anchor": "center", "offset": 4 },
-          "y": { "anchor": "top", "offset": 104 },
+          "x": {
+            "anchor": "center",
+            "offset": 4
+          },
+          "y": {
+            "anchor": "top",
+            "offset": 104
+          },
           "width": 98,
           "height": 20,
-          "action": { "type": "minecraft", "name": "multiplayer" }
+          "action": {
+            "type": "minecraft",
+            "name": "multiplayer"
+          }
         },
         {
           "id": "realms",
           "mode": "hide",
           "matchTranslationKey": "menu.online"
+        },
+        {
+          "id": "options-passthrough",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.options"
+        },
+        {
+          "id": "quit-passthrough",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.quit"
+        },
+        {
+          "id": "playdemo-passthrough",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.playdemo"
+        },
+        {
+          "id": "resetdemo-passthrough",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.resetdemo"
+        }
+      ]
+    },
+    {
+      "id": "abstract_command_block_edit_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.AbstractCommandBlockEditScreen",
+      "buttons": [
+        {
+          "id": "command-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.command"
+        },
+        {
+          "id": "previousOutput-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.previousOutput"
+        },
+        {
+          "id": "setCommand-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.setCommand"
+        },
+        {
+          "id": "trackOutput-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.trackOutput"
+        }
+      ]
+    },
+    {
+      "id": "abstract_report_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.reporting.AbstractReportScreen",
+      "buttons": [
+        {
+          "id": "attestation-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.attestation"
+        },
+        {
+          "id": "comments-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.comments"
+        },
+        {
+          "id": "describe-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.describe"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.error.title"
+        },
+        {
+          "id": "more_comments-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.more_comments"
+        },
+        {
+          "id": "observed_what-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.observed_what"
+        },
+        {
+          "id": "report_sent_msg-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.report_sent_msg"
+        },
+        {
+          "id": "select_reason-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.select_reason"
+        },
+        {
+          "id": "send-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.send"
+        },
+        {
+          "id": "generic_error-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.send.generic_error"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.sending.title"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.sent.title"
+        }
+      ]
+    },
+    {
+      "id": "abstract_sign_edit_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen",
+      "buttons": [
+        {
+          "id": "edit-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "sign.edit"
+        }
+      ]
+    },
+    {
+      "id": "accessibility_onboarding_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.AccessibilityOnboardingScreen",
+      "buttons": [
+        {
+          "id": "narrator-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "accessibility.onboarding.screen.narrator"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "accessibility.onboarding.screen.title"
+        }
+      ]
+    },
+    {
+      "id": "accessibility_options_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen",
+      "buttons": [
+        {
+          "id": "tooltip-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.accessibility.high_contrast.error.tooltip"
+        },
+        {
+          "id": "link-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.accessibility.link"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.accessibility.title"
+        }
+      ]
+    },
+    {
+      "id": "add_realm_popup_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.AddRealmPopupScreen",
+      "buttons": [
+        {
+          "id": "buy-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.selectServer.buy"
+        },
+        {
+          "id": "close-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.selectServer.close"
+        },
+        {
+          "id": "popup-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.selectServer.popup"
+        },
+        {
+          "id": "trial-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.selectServer.trial"
+        }
+      ]
+    },
+    {
+      "id": "advancements_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.advancements.AdvancementsScreen",
+      "buttons": [
+        {
+          "id": "empty-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advancements.empty"
+        },
+        {
+          "id": "sad_label-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advancements.sad_label"
+        },
+        {
+          "id": "advancements-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.advancements"
+        }
+      ]
+    },
+    {
+      "id": "backup_confirm_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.BackupConfirmScreen",
+      "buttons": [
+        {
+          "id": "backupEraseCache-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectWorld.backupEraseCache"
+        },
+        {
+          "id": "backupJoinConfirmButton-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectWorld.backupJoinConfirmButton"
+        },
+        {
+          "id": "backupJoinSkipButton-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectWorld.backupJoinSkipButton"
+        }
+      ]
+    },
+    {
+      "id": "book_edit_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.BookEditScreen",
+      "buttons": [
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.edit.title"
+        },
+        {
+          "id": "pageIndicator-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.pageIndicator"
+        },
+        {
+          "id": "signButton-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.signButton"
+        }
+      ]
+    },
+    {
+      "id": "book_sign_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.BookSignScreen",
+      "buttons": [
+        {
+          "id": "byAuthor-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.byAuthor"
+        },
+        {
+          "id": "editTitle-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.editTitle"
+        },
+        {
+          "id": "finalizeButton-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.finalizeButton"
+        },
+        {
+          "id": "finalizeWarning-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.finalizeWarning"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.sign.title"
+        },
+        {
+          "id": "titlebox-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.sign.titlebox"
+        }
+      ]
+    },
+    {
+      "id": "book_view_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.BookViewScreen",
+      "buttons": [
+        {
+          "id": "pageIndicator-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.pageIndicator"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "book.view.title"
+        }
+      ]
+    },
+    {
+      "id": "chat_report_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.reporting.ChatReportScreen",
+      "buttons": [
+        {
+          "id": "select_chat-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.chatReport.select_chat"
+        },
+        {
+          "id": "selected_chat-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.chatReport.selected_chat"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.chatReport.title"
+        }
+      ]
+    },
+    {
+      "id": "chat_selection_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.reporting.ChatSelectionScreen",
+      "buttons": [
+        {
+          "id": "context-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.chatSelection.context"
+        },
+        {
+          "id": "selected-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.chatSelection.selected"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.chatSelection.title"
+        }
+      ]
+    },
+    {
+      "id": "code_of_conduct_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.multiplayer.CodeOfConductScreen",
+      "buttons": [
+        {
+          "id": "check-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "multiplayer.codeOfConduct.check"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "multiplayer.codeOfConduct.title"
+        }
+      ]
+    },
+    {
+      "id": "command_block_edit_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.CommandBlockEditScreen",
+      "buttons": [
+        {
+          "id": "mode-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.mode"
+        },
+        {
+          "id": "auto-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.mode.auto"
+        },
+        {
+          "id": "bat-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.mode.autoexec.bat"
+        },
+        {
+          "id": "conditional-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.mode.conditional"
+        },
+        {
+          "id": "redstone-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.mode.redstone"
+        },
+        {
+          "id": "redstoneTriggered-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.mode.redstoneTriggered"
+        },
+        {
+          "id": "sequence-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.mode.sequence"
+        },
+        {
+          "id": "unconditional-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.mode.unconditional"
+        },
+        {
+          "id": "triggering-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.triggering"
+        },
+        {
+          "id": "type-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "advMode.type"
+        }
+      ]
+    },
+    {
+      "id": "confirm_link_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.ConfirmLinkScreen",
+      "buttons": [
+        {
+          "id": "confirm-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "chat.link.confirm"
+        },
+        {
+          "id": "confirmTrusted-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "chat.link.confirmTrusted"
+        },
+        {
+          "id": "warning-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "chat.link.warning"
+        }
+      ]
+    },
+    {
+      "id": "connect_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.ConnectScreen",
+      "buttons": [
+        {
+          "id": "aborted-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "connect.aborted"
+        },
+        {
+          "id": "connecting-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "connect.connecting"
+        },
+        {
+          "id": "transferring-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "connect.transferring"
+        },
+        {
+          "id": "genericReason-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "disconnect.genericReason"
+        },
+        {
+          "id": "unknownHost-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "disconnect.unknownHost"
+        },
+        {
+          "id": "joining-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "narrator.joining"
+        }
+      ]
+    },
+    {
+      "id": "controls_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.options.controls.ControlsScreen",
+      "buttons": [
+        {
+          "id": "keybinds-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "controls.keybinds"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "controls.title"
+        },
+        {
+          "id": "mouse_settings-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.mouse_settings"
+        }
+      ]
+    },
+    {
+      "id": "create_buffet_world_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.CreateBuffetWorldScreen",
+      "buttons": [
+        {
+          "id": "search-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.buffet.search"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.buffet.title"
+        }
+      ]
+    },
+    {
+      "id": "create_flat_world_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.CreateFlatWorldScreen",
+      "buttons": [
+        {
+          "id": "removeLayer-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.flat.removeLayer"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.flat.title"
+        },
+        {
+          "id": "presets-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.presets"
+        }
+      ]
+    },
+    {
+      "id": "credits_and_attribution_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.CreditsAndAttributionScreen",
+      "buttons": [
+        {
+          "id": "attribution-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "credits_and_attribution.button.attribution"
+        },
+        {
+          "id": "credits-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "credits_and_attribution.button.credits"
+        },
+        {
+          "id": "licenses-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "credits_and_attribution.button.licenses"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "credits_and_attribution.screen.title"
+        }
+      ]
+    },
+    {
+      "id": "datapack_load_failure_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.DatapackLoadFailureScreen",
+      "buttons": [
+        {
+          "id": "safeMode-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "datapackFailure.safeMode"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "datapackFailure.title"
+        }
+      ]
+    },
+    {
+      "id": "death_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.DeathScreen",
+      "buttons": [
+        {
+          "id": "confirm-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "deathScreen.quit.confirm"
+        },
+        {
+          "id": "respawn-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "deathScreen.respawn"
+        },
+        {
+          "id": "value-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "deathScreen.score.value"
+        },
+        {
+          "id": "spectate-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "deathScreen.spectate"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "deathScreen.title"
+        },
+        {
+          "id": "hardcore-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "deathScreen.title.hardcore"
+        },
+        {
+          "id": "titleScreen-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "deathScreen.titleScreen"
+        }
+      ]
+    },
+    {
+      "id": "debug_options_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.debug.DebugOptionsScreen",
+      "buttons": [
+        {
+          "id": "always-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "debug.entry.always"
+        },
+        {
+          "id": "overlay-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "debug.entry.overlay"
+        },
+        {
+          "id": "tooltip-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "debug.options.notAllowed.tooltip"
+        },
+        {
+          "id": "search-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "debug.options.search"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "debug.options.title"
+        },
+        {
+          "id": "warning-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "debug.options.warning"
+        }
+      ]
+    },
+    {
+      "id": "demo_intro_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.DemoIntroScreen",
+      "buttons": [
+        {
+          "id": "buy-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "demo.help.buy"
+        },
+        {
+          "id": "fullWrapped-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "demo.help.fullWrapped"
+        },
+        {
+          "id": "inventory-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "demo.help.inventory"
+        },
+        {
+          "id": "jump-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "demo.help.jump"
+        },
+        {
+          "id": "later-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "demo.help.later"
+        },
+        {
+          "id": "movementMouse-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "demo.help.movementMouse"
+        },
+        {
+          "id": "movementShort-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "demo.help.movementShort"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "demo.help.title"
+        }
+      ]
+    },
+    {
+      "id": "direct_join_server_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.DirectJoinServerScreen",
+      "buttons": [
+        {
+          "id": "enterIp-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "manageServer.enterIp"
+        },
+        {
+          "id": "direct-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.direct"
+        },
+        {
+          "id": "select-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.select"
+        }
+      ]
+    },
+    {
+      "id": "disconnected_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.DisconnectedScreen",
+      "buttons": [
+        {
+          "id": "open_report_dir-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.open_report_dir"
+        },
+        {
+          "id": "report_to_server-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.report_to_server"
+        },
+        {
+          "id": "toMenu-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.toMenu"
+        },
+        {
+          "id": "toTitle-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.toTitle"
+        }
+      ]
+    },
+    {
+      "id": "in_bed_chat_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.InBedChatScreen",
+      "buttons": [
+        {
+          "id": "stopSleeping-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "multiplayer.stopSleeping"
+        }
+      ]
+    },
+    {
+      "id": "jigsaw_block_edit_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.JigsawBlockEditScreen",
+      "buttons": [
+        {
+          "id": "final_state-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.final_state"
+        },
+        {
+          "id": "generate-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.generate"
+        },
+        {
+          "id": "joint_label-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.joint_label"
+        },
+        {
+          "id": "keep_jigsaws-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.keep_jigsaws"
+        },
+        {
+          "id": "name-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.name"
+        },
+        {
+          "id": "placement_priority-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.placement_priority"
+        },
+        {
+          "id": "tooltip-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.placement_priority.tooltip"
+        },
+        {
+          "id": "pool-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.pool"
+        },
+        {
+          "id": "selection_priority-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.selection_priority"
+        },
+        {
+          "id": "tooltip-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.selection_priority.tooltip"
+        },
+        {
+          "id": "target-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "jigsaw_block.target"
+        }
+      ]
+    },
+    {
+      "id": "join_multiplayer_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen",
+      "buttons": [
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "manageServer.add.title"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "manageServer.edit.title"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "multiplayer.title"
+        },
+        {
+          "id": "add-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.add"
+        },
+        {
+          "id": "defaultName-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.defaultName"
+        },
+        {
+          "id": "delete-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.delete"
+        },
+        {
+          "id": "deleteButton-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.deleteButton"
+        },
+        {
+          "id": "deleteQuestion-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.deleteQuestion"
+        },
+        {
+          "id": "deleteWarning-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.deleteWarning"
+        },
+        {
+          "id": "direct-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.direct"
+        },
+        {
+          "id": "edit-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.edit"
+        },
+        {
+          "id": "refresh-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.refresh"
+        },
+        {
+          "id": "select-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.select"
+        }
+      ]
+    },
+    {
+      "id": "key_binds_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.options.controls.KeyBindsScreen",
+      "buttons": [
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "controls.keybinds.title"
+        },
+        {
+          "id": "resetAll-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "controls.resetAll"
+        }
+      ]
+    },
+    {
+      "id": "language_select_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.options.LanguageSelectScreen",
+      "buttons": [
+        {
+          "id": "search-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.language.search"
+        },
+        {
+          "id": "font-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.font"
+        },
+        {
+          "id": "languageAccuracyWarning-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.languageAccuracyWarning"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.language.title"
+        }
+      ]
+    },
+    {
+      "id": "lectern_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.LecternScreen",
+      "buttons": [
+        {
+          "id": "take_book-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "lectern.take_book"
+        }
+      ]
+    },
+    {
+      "id": "manage_server_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.ManageServerScreen",
+      "buttons": [
+        {
+          "id": "enterIp-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "manageServer.enterIp"
+        },
+        {
+          "id": "enterName-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "manageServer.enterName"
+        },
+        {
+          "id": "resourcePack-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "manageServer.resourcePack"
+        },
+        {
+          "id": "defaultName-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectServer.defaultName"
+        }
+      ]
+    },
+    {
+      "id": "notice_with_link_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.NoticeWithLinkScreen",
+      "buttons": [
+        {
+          "id": "pack-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "symlink_warning.message.pack"
+        },
+        {
+          "id": "world-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "symlink_warning.message.world"
+        },
+        {
+          "id": "pack-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "symlink_warning.title.pack"
+        },
+        {
+          "id": "world-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "symlink_warning.title.world"
+        }
+      ]
+    },
+    {
+      "id": "options_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.options.OptionsScreen",
+      "buttons": [
+        {
+          "id": "question-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "difficulty.lock.question"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "difficulty.lock.title"
+        },
+        {
+          "id": "accessibility-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.accessibility"
+        },
+        {
+          "id": "chat-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.chat"
+        },
+        {
+          "id": "controls-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.controls"
+        },
+        {
+          "id": "credits_and_attribution-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.credits_and_attribution"
+        },
+        {
+          "id": "difficulty-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.difficulty"
+        },
+        {
+          "id": "language-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.language"
+        },
+        {
+          "id": "online-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.online"
+        },
+        {
+          "id": "resourcepack-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.resourcepack"
+        },
+        {
+          "id": "skinCustomisation-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.skinCustomisation"
+        },
+        {
+          "id": "sounds-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.sounds"
+        },
+        {
+          "id": "telemetry-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.telemetry"
+        },
+        {
+          "id": "disabled-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.telemetry.disabled"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.title"
+        },
+        {
+          "id": "video-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.video"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "resourcePack.title"
+        }
+      ]
+    },
+    {
+      "id": "out_of_memory_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.OutOfMemoryScreen",
+      "buttons": [
+        {
+          "id": "quit-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.quit"
+        },
+        {
+          "id": "message-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "outOfMemory.message"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "outOfMemory.title"
+        }
+      ]
+    },
+    {
+      "id": "pack_selection_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.packs.PackSelectionScreen",
+      "buttons": [
+        {
+          "id": "search-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.packSelection.search"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.available.title"
+        },
+        {
+          "id": "dropConfirm-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.dropConfirm"
+        },
+        {
+          "id": "dropInfo-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.dropInfo"
+        },
+        {
+          "id": "message-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.dropRejected.message"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.dropRejected.title"
+        },
+        {
+          "id": "folderInfo-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.folderInfo"
+        },
+        {
+          "id": "openFolder-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.openFolder"
+        },
+        {
+          "id": "png-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.png"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "pack.selected.title"
+        }
+      ]
+    },
+    {
+      "id": "pause_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.PauseScreen",
+      "buttons": [
+        {
+          "id": "advancements-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.advancements"
+        },
+        {
+          "id": "stats-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.stats"
+        },
+        {
+          "id": "tooltip-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.custom_options.tooltip"
+        },
+        {
+          "id": "feedback-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.feedback"
+        },
+        {
+          "id": "game-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.game"
+        },
+        {
+          "id": "options-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.options"
+        },
+        {
+          "id": "paused-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.paused"
+        },
+        {
+          "id": "playerReporting-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.playerReporting"
+        },
+        {
+          "id": "reportBugs-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.reportBugs"
+        },
+        {
+          "id": "returnToGame-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.returnToGame"
+        },
+        {
+          "id": "sendFeedback-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.sendFeedback"
+        },
+        {
+          "id": "shareToLan-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "menu.shareToLan"
+        }
+      ]
+    },
+    {
+      "id": "preset_flat_world_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.PresetFlatWorldScreen",
+      "buttons": [
+        {
+          "id": "list-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.presets.list"
+        },
+        {
+          "id": "select-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.presets.select"
+        },
+        {
+          "id": "share-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.presets.share"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "createWorld.customize.presets.title"
+        },
+        {
+          "id": "unknown-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "flat_world_preset.unknown"
+        }
+      ]
+    },
+    {
+      "id": "realms_backup_info_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.configuration.RealmsBackupInfoScreen",
+      "buttons": [
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.backup.info.title"
+        },
+        {
+          "id": "unknown-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.backup.unknown"
+        }
+      ]
+    },
+    {
+      "id": "realms_backup_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.configuration.RealmsBackupScreen",
+      "buttons": [
+        {
+          "id": "download-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.backup.button.download"
+        },
+        {
+          "id": "restore-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.backup.button.restore"
+        },
+        {
+          "id": "tooltip-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.backup.changes.tooltip"
+        },
+        {
+          "id": "nobackups-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.backup.nobackups"
+        },
+        {
+          "id": "backup-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.backup"
+        },
+        {
+          "id": "line1-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.restore.download.question.line1"
+        }
+      ]
+    },
+    {
+      "id": "realms_broken_world_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsBrokenWorldScreen",
+      "buttons": [
+        {
+          "id": "download-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.brokenworld.download"
+        },
+        {
+          "id": "downloaded-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.brokenworld.downloaded"
+        },
+        {
+          "id": "line1-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.brokenworld.message.line1"
+        },
+        {
+          "id": "line2-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.brokenworld.message.line2"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.brokenworld.minigame.title"
+        },
+        {
+          "id": "play-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.brokenworld.play"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.brokenworld.title"
+        },
+        {
+          "id": "line1-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.restore.download.question.line1"
+        }
+      ]
+    },
+    {
+      "id": "realms_client_outdated_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsClientOutdatedScreen",
+      "buttons": [
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.client.incompatible.title"
+        },
+        {
+          "id": "version-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.client.outdated.stable.version"
+        },
+        {
+          "id": "version-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.client.unsupported.snapshot.version"
+        }
+      ]
+    },
+    {
+      "id": "realms_configure_world_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.configuration.RealmsConfigureWorldScreen",
+      "buttons": [
+        {
+          "id": "loading-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.loading"
+        },
+        {
+          "id": "expired-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.settings.expired"
+        },
+        {
+          "id": "play-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.selectServer.play"
+        }
+      ]
+    },
+    {
+      "id": "realms_create_realm_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsCreateRealmScreen",
+      "buttons": [
+        {
+          "id": "description-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.description"
+        },
+        {
+          "id": "name-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.name"
+        },
+        {
+          "id": "failed-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.errorMessage.initialize.failed"
+        },
+        {
+          "id": "create-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.selectServer.create"
+        },
+        {
+          "id": "preparing-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.preparing"
+        }
+      ]
+    },
+    {
+      "id": "realms_download_latest_world_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsDownloadLatestWorldScreen",
+      "buttons": [
+        {
+          "id": "cancelled-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.cancelled"
+        },
+        {
+          "id": "oversized-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.confirmation.oversized"
+        },
+        {
+          "id": "done-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.done"
+        },
+        {
+          "id": "downloading-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.downloading"
+        },
+        {
+          "id": "extracting-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.extracting"
+        },
+        {
+          "id": "failed-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.failed"
+        },
+        {
+          "id": "percent-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.percent"
+        },
+        {
+          "id": "preparing-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.preparing"
+        },
+        {
+          "id": "speed-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.speed"
+        },
+        {
+          "id": "narration-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.speed.narration"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.download.title"
+        }
+      ]
+    },
+    {
+      "id": "realms_generic_error_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen",
+      "buttons": [
+        {
+          "id": "generic-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.errorMessage.generic"
+        }
+      ]
+    },
+    {
+      "id": "realms_invite_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.configuration.RealmsInviteScreen",
+      "buttons": [
+        {
+          "id": "invite-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.buttons.invite"
+        },
+        {
+          "id": "name-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.invite.profile.name"
+        },
+        {
+          "id": "error-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.players.error"
+        },
+        {
+          "id": "duplicate-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.players.invite.duplicate"
+        },
+        {
+          "id": "inviting-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.players.inviting"
+        }
+      ]
+    },
+    {
+      "id": "realms_parental_consent_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsParentalConsentScreen",
+      "buttons": [
+        {
+          "id": "button-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.account.privacy.info.button"
+        },
+        {
+          "id": "information-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.account.privacy.information"
+        }
+      ]
+    },
+    {
+      "id": "realms_pending_invites_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsPendingInvitesScreen",
+      "buttons": [
+        {
+          "id": "nopending-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.invites.nopending"
+        }
+      ]
+    },
+    {
+      "id": "realms_preferred_region_selection_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.configuration.RealmsPreferredRegionSelectionScreen",
+      "buttons": [
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.region_preference.title"
+        }
+      ]
+    },
+    {
+      "id": "realms_reset_world_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsResetWorldScreen",
+      "buttons": [
+        {
+          "id": "slot-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.switch.slot"
+        },
+        {
+          "id": "subtitle-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.switch.slot.subtitle"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.create.world.reset.title"
+        },
+        {
+          "id": "adventure-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.reset.world.adventure"
+        },
+        {
+          "id": "experience-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.reset.world.experience"
+        },
+        {
+          "id": "generate-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.reset.world.generate"
+        },
+        {
+          "id": "inspiration-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.reset.world.inspiration"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.reset.world.resetting.screen.title"
+        },
+        {
+          "id": "template-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.reset.world.template"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.reset.world.title"
+        },
+        {
+          "id": "warning-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.reset.world.warning"
+        },
+        {
+          "id": "create-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.selectServer.create"
+        },
+        {
+          "id": "subtitle-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.selectServer.create.subtitle"
+        }
+      ]
+    },
+    {
+      "id": "realms_select_file_to_upload_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsSelectFileToUploadScreen",
+      "buttons": [
+        {
+          "id": "name-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.button.name"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.select.world.title"
+        },
+        {
+          "id": "search-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectWorld.search"
+        },
+        {
+          "id": "unable_to_load-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectWorld.unable_to_load"
+        }
+      ]
+    },
+    {
+      "id": "realms_select_world_template_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsSelectWorldTemplateScreen",
+      "buttons": [
+        {
+          "id": "publisher-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.template.button.publisher"
+        },
+        {
+          "id": "select-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.template.button.select"
+        },
+        {
+          "id": "trailer-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.template.button.trailer"
+        }
+      ]
+    },
+    {
+      "id": "realms_slot_options_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.configuration.RealmsSlotOptionsScreen",
+      "buttons": [
+        {
+          "id": "done-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.buttons.done"
+        },
+        {
+          "id": "options-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.buttons.options"
+        },
+        {
+          "id": "name-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.edit.slot.name"
+        },
+        {
+          "id": "adventuremap-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.edit.subscreen.adventuremap"
+        },
+        {
+          "id": "experience-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.edit.subscreen.experience"
+        },
+        {
+          "id": "inspiration-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.edit.subscreen.inspiration"
+        },
+        {
+          "id": "forceGameMode-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.forceGameMode"
+        },
+        {
+          "id": "spawnProtection-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.configure.world.spawnProtection"
+        },
+        {
+          "id": "difficulty-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.difficulty"
+        },
+        {
+          "id": "gameMode-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "selectWorld.gameMode"
+        }
+      ]
+    },
+    {
+      "id": "realms_terms_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsTermsScreen",
+      "buttons": [
+        {
+          "id": "agree-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.terms.buttons.agree"
+        },
+        {
+          "id": "disagree-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.terms.buttons.disagree"
+        },
+        {
+          "id": "1-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.terms.sentence.1"
+        },
+        {
+          "id": "2-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.terms.sentence.2"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.terms.title"
+        }
+      ]
+    },
+    {
+      "id": "realms_upload_screen",
+      "_classFqn": "com.mojang.realmsclient.gui.screens.RealmsUploadScreen",
+      "buttons": [
+        {
+          "id": "done-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.done"
+        },
+        {
+          "id": "failed-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.failed"
+        },
+        {
+          "id": "percent-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.percent"
+        },
+        {
+          "id": "preparing-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.preparing"
+        },
+        {
+          "id": "uploading-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.uploading"
+        },
+        {
+          "id": "verifying-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "mco.upload.verifying"
+        }
+      ]
+    },
+    {
+      "id": "recover_world_data_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.RecoverWorldDataScreen",
+      "buttons": [
+        {
+          "id": "bug_tracker-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.bug_tracker"
+        },
+        {
+          "id": "failed-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.done.failed"
+        },
+        {
+          "id": "success-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.done.success"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.done.title"
+        },
+        {
+          "id": "missing_file-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.issue.missing_file"
+        },
+        {
+          "id": "none-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.issue.none"
+        },
+        {
+          "id": "message-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.message"
+        },
+        {
+          "id": "no_fallback-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.no_fallback"
+        },
+        {
+          "id": "restore-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.restore"
+        },
+        {
+          "id": "restoring-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.restoring"
+        },
+        {
+          "id": "state_entry-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.state_entry"
+        },
+        {
+          "id": "unknown-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.state_entry.unknown"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "recover_world.title"
+        }
+      ]
+    },
+    {
+      "id": "report_player_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.reporting.ReportPlayerScreen",
+      "buttons": [
+        {
+          "id": "message-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.message"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.title"
+        },
+        {
+          "id": "chat-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.type.chat"
+        },
+        {
+          "id": "name-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.type.name"
+        },
+        {
+          "id": "skin-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.type.skin"
+        },
+        {
+          "id": "no_messages-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.socialInteractions.tooltip.report.no_messages"
+        },
+        {
+          "id": "not_reportable-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.socialInteractions.tooltip.report.not_reportable"
+        }
+      ]
+    },
+    {
+      "id": "report_reason_selection_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.reporting.ReportReasonSelectionScreen",
+      "buttons": [
+        {
+          "id": "read_info-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.read_info"
+        },
+        {
+          "id": "description-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.reason.description"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.reason.title"
+        }
+      ]
+    },
+    {
+      "id": "safety_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.multiplayer.SafetyScreen",
+      "buttons": [
+        {
+          "id": "check-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "multiplayerWarning.check"
+        },
+        {
+          "id": "header-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "multiplayerWarning.header"
+        },
+        {
+          "id": "message-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "multiplayerWarning.message"
+        }
+      ]
+    },
+    {
+      "id": "skin_customization_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.options.SkinCustomizationScreen",
+      "buttons": [
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "options.skinCustomisation.title"
+        }
+      ]
+    },
+    {
+      "id": "skin_report_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.reporting.SkinReportScreen",
+      "buttons": [
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.abuseReport.skin.title"
+        }
+      ]
+    },
+    {
+      "id": "stats_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.achievement.StatsScreen",
+      "buttons": [
+        {
+          "id": "stats-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.stats"
+        },
+        {
+          "id": "none_found-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.stats.none_found"
+        },
+        {
+          "id": "downloadingStats-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "multiplayer.downloadingStats"
+        },
+        {
+          "id": "generalButton-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "stat.generalButton"
+        },
+        {
+          "id": "itemsButton-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "stat.itemsButton"
+        },
+        {
+          "id": "mobsButton-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "stat.mobsButton"
+        },
+        {
+          "id": "none-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "stats.none"
+        }
+      ]
+    },
+    {
+      "id": "structure_block_edit_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.StructureBlockEditScreen",
+      "buttons": [
+        {
+          "id": "detect_size-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.button.detect_size"
+        },
+        {
+          "id": "load-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.button.load"
+        },
+        {
+          "id": "save-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.button.save"
+        },
+        {
+          "id": "custom_data-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.custom_data"
+        },
+        {
+          "id": "detect_size-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.detect_size"
+        },
+        {
+          "id": "include_entities-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.include_entities"
+        },
+        {
+          "id": "integrity-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.integrity"
+        },
+        {
+          "id": "integrity-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.integrity.integrity"
+        },
+        {
+          "id": "seed-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.integrity.seed"
+        },
+        {
+          "id": "position-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.position"
+        },
+        {
+          "id": "x-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.position.x"
+        },
+        {
+          "id": "y-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.position.y"
+        },
+        {
+          "id": "z-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.position.z"
+        },
+        {
+          "id": "show_air-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.show_air"
+        },
+        {
+          "id": "show_boundingbox-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.show_boundingbox"
+        },
+        {
+          "id": "size-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.size"
+        },
+        {
+          "id": "x-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.size.x"
+        },
+        {
+          "id": "y-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.size.y"
+        },
+        {
+          "id": "z-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.size.z"
+        },
+        {
+          "id": "strict-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.strict"
+        },
+        {
+          "id": "structure_name-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.structure_name"
+        }
+      ]
+    },
+    {
+      "id": "test_block_edit_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.TestBlockEditScreen",
+      "buttons": [
+        {
+          "id": "message-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_block.message"
+        }
+      ]
+    },
+    {
+      "id": "test_instance_block_edit_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.inventory.TestInstanceBlockEditScreen",
+      "buttons": [
+        {
+          "id": "x-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.size.x"
+        },
+        {
+          "id": "y-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.size.y"
+        },
+        {
+          "id": "z-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "structure_block.size.z"
+        },
+        {
+          "id": "reset-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance.action.reset"
+        },
+        {
+          "id": "run-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance.action.run"
+        },
+        {
+          "id": "save-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance.action.save"
+        },
+        {
+          "id": "entities-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance_block.entities"
+        },
+        {
+          "id": "rotation-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance_block.rotation"
+        },
+        {
+          "id": "size-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance_block.size"
+        },
+        {
+          "id": "test_id-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance_block.test_id"
+        },
+        {
+          "id": "failed-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance.description.failed"
+        },
+        {
+          "id": "invalid_id-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "test_instance.description.invalid_id"
+        }
+      ]
+    },
+    {
+      "id": "waiting_for_response_screen",
+      "_classFqn": "net.minecraft.client.gui.screens.dialog.WaitingForResponseScreen",
+      "buttons": [
+        {
+          "id": "inactive-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.waitingForResponse.button.inactive"
+        },
+        {
+          "id": "title-vanilla",
+          "mode": "vanilla",
+          "matchTranslationKey": "gui.waitingForResponse.title"
         }
       ]
     }

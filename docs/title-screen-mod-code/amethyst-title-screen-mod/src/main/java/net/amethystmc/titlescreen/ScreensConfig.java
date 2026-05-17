@@ -183,6 +183,20 @@ public final class ScreensConfig {
         public Integer height;
         public Action action;
 
+        /**
+         * Passthrough mode: the rule is documentation-only. The applier logs it and
+         * moves on; the vanilla button is left untouched. Use this as a template
+         * entry in the shipped config so developers can see every screen's buttons
+         * and flip a single rule to {@code hide} / {@code replace} / {@code add}
+         * when they want to customize.
+         */
+        public boolean isVanilla() {
+            return "vanilla".equalsIgnoreCase(mode)
+                    || "passthrough".equalsIgnoreCase(mode)
+                    || "none".equalsIgnoreCase(mode)
+                    || "ignore".equalsIgnoreCase(mode);
+        }
+
         public boolean isAdd() {
             return "add".equalsIgnoreCase(mode);
         }
