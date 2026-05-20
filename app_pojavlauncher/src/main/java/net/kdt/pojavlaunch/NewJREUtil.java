@@ -13,7 +13,7 @@ import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.IOException;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 public class NewJREUtil {
@@ -60,8 +60,20 @@ public class NewJREUtil {
         return MathUtils.findNearestPositive(targetVersion, runtimes, (runtime)->runtime.javaVersion);
     }
 
-    private static MathUtils.RankedValue<InternalRuntime> getNearestInternalRuntime(int targetVersion) {
-        List<InternalRuntime> runtimeList = Arrays.asList(InternalRuntime.values());
+    private static boolean isInternalRuntimeBundled(AssetManager assetManager, InternalRuntime internalRuntime) {
+        try {
+            assetManager.open(internalRuntime.path + "/version").close();
+            return true;
+        } catch (IOException exc) {
+            return false;
+        }
+    }
+
+    private static MathUtils.RankedValue<InternalRuntime> getNearestInternalRuntime(AssetManager assetManager, int targetVersion) {
+        List<InternalRuntime> runtimeList = new ArrayList<>();
+        for(InternalRuntime internalRuntime : InternalRuntime.values()) {
+            if(isInternalRuntimeBundled(assetManager, internalRuntime)) runtimeList.add(internalRuntime);
+        }
         return MathUtils.findNearestPositive(targetVersion, runtimeList, (runtime)->runtime.majorVersion);
     }
 
@@ -86,15 +98,16 @@ public class NewJREUtil {
             // If it is, check if updates are available from the APK file
             if(internalRuntime != null) {
                 // Not calling showRuntimeFail on failure here because we did, technically, find the compatible runtime
-                return checkInternalRuntime(assetManager, internalRuntime);
+                if(checkInternalRuntime(assetManager, internalRuntime)) return true;
+            } else {
+                return true;
             }
-            return true;
         }
 
         // If the runtime version selected by the user is not appropriate for this version (which means the game won't run at all)
         // automatically pick from either an already installed runtime, or a runtime packed with the launcher
         MathUtils.RankedValue<?> nearestInstalledRuntime = getNearestInstalledRuntime(gameRequiredVersion);
-        MathUtils.RankedValue<?> nearestInternalRuntime = getNearestInternalRuntime(gameRequiredVersion);
+        MathUtils.RankedValue<?> nearestInternalRuntime = getNearestInternalRuntime(assetManager, gameRequiredVersion);
 
         MathUtils.RankedValue<?> selectedRankedRuntime = MathUtils.objectMin(
                 nearestInternalRuntime, nearestInstalledRuntime, (value)->value.rank

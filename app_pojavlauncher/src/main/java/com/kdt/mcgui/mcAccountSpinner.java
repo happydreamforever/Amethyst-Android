@@ -148,18 +148,21 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     };
 
 
-    /** Creates a default local account named "111" if it does not already exist */
+    /** Creates a default local account if it does not already exist. */
     private void ensureDefaultLocalAccount() {
-        File accountFile = new File(Tools.DIR_ACCOUNT_NEW, "111.json");
+        File accountFile = new File(Tools.DIR_ACCOUNT_NEW, "Player111.json");
         if (!accountFile.exists()) {
             MinecraftAccount account = new MinecraftAccount();
-            account.username = "111";
+            account.username = "Player111";
             try {
                 accountFile.getParentFile().mkdirs();
                 account.save();
             } catch (IOException e) {
                 Log.e("mcAccountSpinner", "Failed to create default local account: " + e);
             }
+        }
+        if (PojavProfile.getCurrentProfileName(getContext()).isEmpty()) {
+            PojavProfile.setCurrentProfile(getContext(), "Player111");
         }
     }
 
