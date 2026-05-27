@@ -1,13 +1,48 @@
-/.gradle
-/build
-/*/build
-app_pojavlauncher/src/main/assets/components/jre
-/app_pojavlauncher/src/main/assets/components/jre-new/
-/app_pojavlauncher/src/main/assets/components/jre-21/
+# Gradle / Android build output
+.gradle/
+build/
+**/build/
+**/.cxx/
+.externalNativeBuild/
+captures/
+
+# Local SDK, IDE, and machine files
 local.properties
-.idea/
-app_pojavlauncher/.cxx/
-.vs/
-/curseforge_key.txt
-/app_pojavlauncher/libs/ltw-release.aar
 settings.gradle
+.idea/
+.vscode/
+.vs/
+*.iml
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Generated Android packages and native build artifacts
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.hprof
+
+# Generated binary artifacts. Existing tracked dependency jars remain tracked,
+# but new jars must be force-added intentionally.
+*.jar
+*.aar
+!gradle/wrapper/gradle-wrapper.jar
+!docs/**/gradle/wrapper/gradle-wrapper.jar
+
+# Runtime bundles generated or copied locally
+app_pojavlauncher/src/main/assets/components/jre/
+app_pojavlauncher/src/main/assets/components/jre-new/
+app_pojavlauncher/src/main/assets/components/jre-21/
+app_pojavlauncher/src/main/assets/amethyst_screens_mod/mods/**/*.jar
+docs/**/files/app_pojavlauncher/src/main/assets/amethyst_screens_mod/mods/**/*.jar
+
+# Logs, caches, and secrets
+*.log
+*.tmp
+*.bak
+hs_err_pid*
+/curseforge_key.txt
