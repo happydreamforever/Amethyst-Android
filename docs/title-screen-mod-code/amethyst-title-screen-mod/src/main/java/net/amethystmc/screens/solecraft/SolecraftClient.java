@@ -30,7 +30,7 @@ public final class SolecraftClient {
         response.name = string(networkObject, "name", "Solecraft");
         response.host = string(networkObject, "host", "10.0.2.2");
         response.port = integer(networkObject, "port", 25565);
-        response.address = string(networkObject, "address", response.host + ":" + response.port);
+        response.address = connectAddress(string(networkObject, "address", ""), response.host, response.port);
 
         JsonArray serverArray = root.has("servers") && root.get("servers").isJsonArray()
                 ? root.getAsJsonArray("servers")
@@ -142,6 +142,46 @@ public final class SolecraftClient {
         String normalized = value == null ? "" : value.trim();
         while(normalized.endsWith("/")) normalized = normalized.substring(0, normalized.length() - 1);
         return normalized;
+    }
+
+    private String connectAddress(String rawAddress, String host, int port) {
+        String raw = rawAddress == null ? "" : rawAddress.trim();
+        if(raw.isBlank()) {
+            return connectHost(host) + ":" + port;
+        }
+        int colon = raw.lastIndexOf(':');
+        if(colon > 0 && colon < raw.length() - 1) {
+            String rawHost = raw.substring(0, colon);
+            String rawPort = raw.substring(colon + 1);
+            return connectHost(rawHost) + ":" + rawPort;
+        }
+        return connectHost(raw) + ":" + port;
+    }
+
+    private String connectHost(String host) {
+        String normalized = host == null ? "" : host.trim();
+        if(!isLocalAddress(normalized)) {
+            return normalized.isBlank() ? "10.0.2.2" : normalized;
+        }
+        try {
+            String apiHost = new URL(apiBase).getHost();
+            if(!isLocalAddress(apiHost)) {
+                return apiHost;
+            }
+        } catch (IOException ignored) {
+            // fall back below
+        }
+        return normalized.isBlank() ? "10.0.2.2" : normalized;
+    }
+
+    private static boolean isLocalAddress(String host) {
+        String value = host == null ? "" : host.trim().toLowerCase();
+        return value.isBlank()
+                || "localhost".equals(value)
+                || "0.0.0.0".equals(value)
+                || "127.0.0.1".equals(value)
+                || "::1".equals(value)
+                || "[::1]".equals(value);
     }
 
     public static final class NetworkResponse {

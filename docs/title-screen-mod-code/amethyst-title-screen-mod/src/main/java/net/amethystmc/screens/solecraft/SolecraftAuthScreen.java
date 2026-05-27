@@ -223,6 +223,7 @@ public final class SolecraftAuthScreen extends Screen {
             }
             SolecraftMinecraftUser.useOfflineUsername(response.username == null || response.username.isBlank() ? state.username : response.username);
             String address = network.address == null || network.address.isBlank() ? "10.0.2.2:25565" : network.address;
+            System.err.println("[amethyst-screens] connecting to Solecraft network address " + address + " target=" + selected.target);
             ServerData serverData = new ServerData(network.name + " - " + selected.name, address, ServerData.Type.OTHER);
             ConnectScreen.startConnecting(this, Minecraft.getInstance(), ServerAddress.parseString(address), serverData, false, null);
         }));
