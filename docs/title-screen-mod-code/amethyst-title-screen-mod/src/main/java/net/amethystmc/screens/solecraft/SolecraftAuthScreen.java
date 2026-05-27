@@ -22,6 +22,7 @@ public final class SolecraftAuthScreen extends Screen {
     private EditBox passwordInput;
     private Button joinButton;
     private String status = "Loading Solecraft servers...";
+    private boolean serverSelectionView;
     private SolecraftClient.NetworkResponse network;
     private final List<Button> serverButtons = new ArrayList<>();
     private int selectedServerIndex = 0;
@@ -35,10 +36,25 @@ public final class SolecraftAuthScreen extends Screen {
 
     @Override
     protected void init() {
+        if(state.token != null && !state.token.isBlank()) {
+            buildServerSelectionView("Logged in as " + state.username + ".");
+            refreshServers();
+        } else {
+            buildLoginView();
+        }
+    }
+
+    private void buildLoginView() {
+        clearWidgets();
+        serverButtons.clear();
+        joinButton = null;
+        serverSelectionView = false;
+        busy = false;
+
         int center = this.width / 2;
         int fieldWidth = 240;
         int left = center - fieldWidth / 2;
-        int y = 48;
+        int y = 54;
 
         apiBaseInput = new EditBox(this.font, left, y, fieldWidth, 20, Component.literal("Solecraft API URL"));
         apiBaseInput.setValue(state.apiBase);
@@ -53,25 +69,47 @@ public final class SolecraftAuthScreen extends Screen {
         passwordInput.setMaxLength(64);
         addRenderableWidget(passwordInput);
 
-        addRenderableWidget(Button.builder(Component.literal("Refresh"), button -> refreshServers())
-                .bounds(left, y + 102, 76, 20)
-                .build());
         addRenderableWidget(Button.builder(Component.literal("Register"), button -> authenticate(true))
-                .bounds(left + 82, y + 102, 76, 20)
+                .bounds(left, y + 104, 116, 20)
                 .build());
         addRenderableWidget(Button.builder(Component.literal("Login"), button -> authenticate(false))
-                .bounds(left + 164, y + 102, 76, 20)
+                .bounds(left + 124, y + 104, 116, 20)
                 .build());
 
-        joinButton = addRenderableWidget(Button.builder(Component.literal("Join Selected"), button -> joinSelected())
-                .bounds(left, this.height - 52, 116, 20)
+        addRenderableWidget(Button.builder(Component.literal("Back"), button -> onClose())
+                .bounds(left, this.height - 36, fieldWidth, 20)
+                .build());
+        setReady("Login or register to choose a server.");
+    }
+
+    private void buildServerSelectionView(String message) {
+        clearWidgets();
+        serverButtons.clear();
+        apiBaseInput = null;
+        usernameInput = null;
+        passwordInput = null;
+        serverSelectionView = true;
+        busy = false;
+
+        int fieldWidth = 240;
+        int left = this.width / 2 - fieldWidth / 2;
+        addRenderableWidget(Button.builder(Component.literal("Refresh"), button -> refreshServers())
+                .bounds(left, this.height - 60, 76, 20)
+                .build());
+        addRenderableWidget(Button.builder(Component.literal("Logout"), button -> {
+            state.token = "";
+            SolecraftAuthStore.save(state);
+            buildLoginView();
+        }).bounds(left + 82, this.height - 60, 76, 20).build());
+        joinButton = addRenderableWidget(Button.builder(Component.literal("Join"), button -> joinSelected())
+                .bounds(left + 164, this.height - 60, 76, 20)
                 .build());
         addRenderableWidget(Button.builder(Component.literal("Back"), button -> onClose())
-                .bounds(left + 124, this.height - 52, 116, 20)
+                .bounds(left, this.height - 34, fieldWidth, 20)
                 .build());
 
         rebuildServerButtons();
-        refreshServers();
+        setReady(message);
     }
 
     @Override
@@ -80,11 +118,16 @@ public final class SolecraftAuthScreen extends Screen {
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 18, 0xFFFFFF);
 
         int left = this.width / 2 - 120;
-        graphics.drawString(this.font, "API", left, 38, 0xBDBDBD);
-        graphics.drawString(this.font, "Username", left, 72, 0xBDBDBD);
-        graphics.drawString(this.font, "Password", left, 106, 0xBDBDBD);
-        graphics.drawString(this.font, "Available servers", left, 184, 0xFFFFFF);
-        graphics.drawString(this.font, status, left, this.height - 76, busy ? 0xFFD166 : 0xA8E6A3);
+        if(serverSelectionView) {
+            graphics.drawString(this.font, "Logged in as " + emptyFallback(state.username, "player"), left, 44, 0xA8E6A3);
+            graphics.drawString(this.font, "Choose where to play", left, 64, 0xFFFFFF);
+            graphics.drawString(this.font, status, left, this.height - 82, busy ? 0xFFD166 : 0xA8E6A3);
+        } else {
+            graphics.drawString(this.font, "API", left, 44, 0xBDBDBD);
+            graphics.drawString(this.font, "Username", left, 78, 0xBDBDBD);
+            graphics.drawString(this.font, "Password", left, 112, 0xBDBDBD);
+            graphics.drawString(this.font, status, left, this.height - 62, busy ? 0xFFD166 : 0xA8E6A3);
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -96,7 +139,7 @@ public final class SolecraftAuthScreen extends Screen {
     private void refreshServers() {
         if(busy) return;
         setBusy("Loading Solecraft servers...");
-        String apiBase = apiBaseInput.getValue().trim();
+        String apiBase = currentApiBase();
         CompletableFuture.supplyAsync(() -> {
             try {
                 return new SolecraftClient(apiBase).getNetwork();
@@ -112,8 +155,10 @@ public final class SolecraftAuthScreen extends Screen {
             state.apiBase = apiBase;
             SolecraftAuthStore.save(state);
             if(selectedServerIndex >= network.servers.size()) selectedServerIndex = 0;
-            rebuildServerButtons();
-            setReady(network.servers.isEmpty() ? "No public servers are available." : "Select a server, then login or join.");
+            if(serverSelectionView) {
+                rebuildServerButtons();
+            }
+            setReady(network.servers.isEmpty() ? "No public servers are available." : serverSelectionView ? "Select a server, then choose Join." : "Login or register to choose a server.");
         }));
     }
 
@@ -143,10 +188,12 @@ public final class SolecraftAuthScreen extends Screen {
             state.apiBase = apiBase;
             state.username = response.username;
             state.token = response.token;
-            usernameInput.setValue(response.username);
             SolecraftAuthStore.save(state);
             SolecraftMinecraftUser.useOfflineUsername(response.username);
-            setReady("Logged in as " + response.username + ". Choose Join Selected.");
+            buildServerSelectionView("Logged in as " + response.username + ". Select a server.");
+            if(network == null) {
+                refreshServers();
+            }
         }));
     }
 
@@ -161,7 +208,7 @@ public final class SolecraftAuthScreen extends Screen {
             return;
         }
         SolecraftClient.ServerInfo selected = network.servers.get(selectedServerIndex);
-        String apiBase = apiBaseInput.getValue().trim();
+        String apiBase = currentApiBase();
         setBusy("Preparing " + selected.name + "...");
         CompletableFuture.supplyAsync(() -> {
             try {
@@ -187,11 +234,11 @@ public final class SolecraftAuthScreen extends Screen {
         }
         serverButtons.clear();
         if(network == null || network.servers.isEmpty()) {
-            joinButton.active = false;
+            if(joinButton != null) joinButton.active = false;
             return;
         }
         int left = this.width / 2 - 120;
-        int y = 198;
+        int y = 84;
         for(int i = 0; i < Math.min(network.servers.size(), 5); i++) {
             SolecraftClient.ServerInfo server = network.servers.get(i);
             int index = i;
@@ -202,7 +249,7 @@ public final class SolecraftAuthScreen extends Screen {
             }).bounds(left, y + i * 24, 240, 20).build();
             serverButtons.add(addRenderableWidget(button));
         }
-        joinButton.active = true;
+        if(joinButton != null) joinButton.active = true;
     }
 
     private void setBusy(String message) {
@@ -215,6 +262,18 @@ public final class SolecraftAuthScreen extends Screen {
         busy = false;
         status = message;
         if(joinButton != null) joinButton.active = network != null && !network.servers.isEmpty();
+    }
+
+    private String currentApiBase() {
+        if(apiBaseInput != null) {
+            String value = apiBaseInput.getValue().trim();
+            if(!value.isBlank()) return value;
+        }
+        return state.apiBase == null || state.apiBase.isBlank() ? SolecraftClient.DEFAULT_API_BASE : state.apiBase;
+    }
+
+    private static String emptyFallback(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value;
     }
 
     private static String rootMessage(Throwable throwable) {
