@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SolecraftClient {
-    public static final String DEFAULT_API_BASE = "http://10.0.2.2:4000/api";
+    public static final String DEFAULT_API_BASE = "http://100.99.99.21:4000/api";
 
     private final String apiBase;
 
@@ -161,7 +161,7 @@ public final class SolecraftClient {
     private String connectHost(String host) {
         String normalized = host == null ? "" : host.trim();
         if(!isLocalAddress(normalized)) {
-            return normalized.isBlank() ? "10.0.2.2" : normalized;
+            return normalized.isBlank() ? defaultApiHost() : normalized;
         }
         try {
             String apiHost = new URL(apiBase).getHost();
@@ -171,7 +171,7 @@ public final class SolecraftClient {
         } catch (IOException ignored) {
             // fall back below
         }
-        return normalized.isBlank() ? "10.0.2.2" : normalized;
+        return normalized.isBlank() ? defaultApiHost() : normalized;
     }
 
     private static boolean isLocalAddress(String host) {
@@ -182,6 +182,14 @@ public final class SolecraftClient {
                 || "127.0.0.1".equals(value)
                 || "::1".equals(value)
                 || "[::1]".equals(value);
+    }
+
+    private static String defaultApiHost() {
+        try {
+            return new URL(DEFAULT_API_BASE).getHost();
+        } catch (IOException ignored) {
+            return "100.99.99.21";
+        }
     }
 
     public static final class NetworkResponse {

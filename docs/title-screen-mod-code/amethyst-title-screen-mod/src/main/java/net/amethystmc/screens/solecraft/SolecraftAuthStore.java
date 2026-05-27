@@ -21,7 +21,7 @@ final class SolecraftAuthStore {
         Properties properties = new Properties();
         try(InputStream input = Files.newInputStream(path)) {
             properties.load(input);
-            state.apiBase = properties.getProperty("apiBase", state.apiBase);
+            state.apiBase = normalizeApiBase(properties.getProperty("apiBase", state.apiBase));
             state.username = properties.getProperty("username", "");
             state.token = properties.getProperty("token", "");
         } catch (IOException error) {
@@ -54,5 +54,16 @@ final class SolecraftAuthStore {
         String apiBase = SolecraftClient.DEFAULT_API_BASE;
         String username = "";
         String token = "";
+    }
+
+    private static String normalizeApiBase(String value) {
+        String apiBase = value == null ? "" : value.trim();
+        if(apiBase.isBlank()
+                || "http://10.0.2.2:4000/api".equals(apiBase)
+                || "http://127.0.0.1:4000/api".equals(apiBase)
+                || "http://localhost:4000/api".equals(apiBase)) {
+            return SolecraftClient.DEFAULT_API_BASE;
+        }
+        return apiBase;
     }
 }
