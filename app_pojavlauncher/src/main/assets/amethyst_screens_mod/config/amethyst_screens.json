@@ -203,7 +203,7 @@
           "height": 20,
           "action": {
             "type": "minecraft",
-            "name": "multiplayer"
+            "name": "solecraft_servers"
           },
           "_kind": "button"
         },

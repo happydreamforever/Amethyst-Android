@@ -8,6 +8,7 @@
     "GuiGraphicsTextMixin",
     "LoadingOverlayMixin",
     "MinecraftMixin",
+    "MinecraftUserAccessor",
     "ScreenAccessor",
     "ScreenMixin",
     "TitleScreenMixin"

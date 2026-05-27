@@ -2,6 +2,7 @@ package net.amethystmc.screens;
 
 import com.mojang.realmsclient.RealmsMainScreen;
 import net.amethystmc.screens.mixin.ScreenAccessor;
+import net.amethystmc.screens.solecraft.SolecraftAuthScreen;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -238,6 +239,8 @@ public final class ScreenButtonApplier {
         Minecraft minecraft = Minecraft.getInstance();
         if ("singleplayer".equalsIgnoreCase(name)) {
             minecraft.setScreen(new SelectWorldScreen(screen));
+        } else if ("solecraft_servers".equalsIgnoreCase(name)) {
+            minecraft.setScreen(new SolecraftAuthScreen(screen));
         } else if ("multiplayer".equalsIgnoreCase(name)) {
             minecraft.setScreen(new JoinMultiplayerScreen(screen));
         } else if ("realms".equalsIgnoreCase(name)) {
