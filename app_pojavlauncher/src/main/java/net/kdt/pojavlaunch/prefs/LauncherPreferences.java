@@ -162,7 +162,13 @@ public class LauncherPreferences {
         if (deviceRam < 3064) return 936;
         if (deviceRam < 4096) return 1144;
         if (deviceRam < 6144) return 1536;
-        return 2048; //Default RAM allocation for 64 bits
+        // 2048 and below is unchanged. Bigger devices get bigger heaps: a starved client
+        // GC-thrashes, evicts loaded chunks and re-requests them from the server in a
+        // loop, which reads as a constant several-MB/s stream. Tools.launchMinecraft
+        // still clamps the requested heap to free RAM / contiguous address space.
+        if (deviceRam < 8192) return 2048; // previous cap for all 64-bit devices
+        if (deviceRam < 12288) return 3072;
+        return 4096;
     }
 
     /// Find a correct resolution for the device
