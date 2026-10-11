@@ -19,7 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
  * the order Fabric discovered them — whether it {@link #canHandle(String)} the
  * action's {@code name}. The first to say yes runs {@link #handle}. If no third-party
  * handler claims the action, the built-in handlers (singleplayer / multiplayer /
- * realms / options / quit / open_url / noop) run as a fallback.
+ * direct_connect / realms / options / quit / open_url / noop) run as a fallback.
  *
  * <p>Implementations are constructed once at mod-init time and reused for every
  * click, so they should be stateless or guarded with their own concurrency.

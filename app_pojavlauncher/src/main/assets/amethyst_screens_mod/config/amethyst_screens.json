@@ -190,7 +190,7 @@
           "id": "multiplayer",
           "mode": "replace",
           "matchTranslationKey": "menu.multiplayer",
-          "label": "Servers",
+          "label": "Play",
           "x": {
             "anchor": "center",
             "offset": 4
@@ -203,15 +203,20 @@
           "height": 20,
           "action": {
             "type": "minecraft",
-            "name": "solecraft_servers"
+            "name": "direct_connect",
+            "address": "100.99.99.21:25565"
           },
           "_kind": "button"
         },
         {
           "id": "realms",
-          "mode": "hide",
+          "mode": "replace",
           "matchTranslationKey": "menu.online",
-          "label": "Minecraft Realms",
+          "label": "Multiplayer",
+          "action": {
+            "type": "minecraft",
+            "name": "multiplayer"
+          },
           "_kind": "button"
         },
         {

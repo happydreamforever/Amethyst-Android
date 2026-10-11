@@ -8,9 +8,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -214,7 +217,7 @@ public final class ScreenButtonApplier {
             }
         }
 
-        runMinecraftAction(screen, name);
+        runMinecraftAction(screen, name, action);
     }
 
     private static void openUrl(ScreensConfig.Action action) {
@@ -235,7 +238,7 @@ public final class ScreenButtonApplier {
         return "noop";
     }
 
-    private static void runMinecraftAction(Screen screen, String name) {
+    private static void runMinecraftAction(Screen screen, String name, ScreensConfig.Action action) {
         Minecraft minecraft = Minecraft.getInstance();
         if ("singleplayer".equalsIgnoreCase(name)) {
             minecraft.setScreen(new SelectWorldScreen(screen));
@@ -243,6 +246,8 @@ public final class ScreenButtonApplier {
             minecraft.setScreen(new SolecraftAuthScreen(screen));
         } else if ("multiplayer".equalsIgnoreCase(name)) {
             minecraft.setScreen(new JoinMultiplayerScreen(screen));
+        } else if ("direct_connect".equalsIgnoreCase(name)) {
+            connectTo(screen, action == null ? null : action.address);
         } else if ("realms".equalsIgnoreCase(name)) {
             minecraft.setScreen(new RealmsMainScreen(screen));
         } else if ("options".equalsIgnoreCase(name)) {
@@ -251,6 +256,18 @@ public final class ScreenButtonApplier {
             minecraft.stop();
         }
         // unknown / "noop" → do nothing
+    }
+
+    /**
+     * One-tap join: open vanilla's {@link ConnectScreen} straight at {@code address}
+     * ({@code host[:port]}), skipping the server list entirely. Same call the
+     * Solecraft flow makes at the end of its auth screen, minus the auth.
+     */
+    private static void connectTo(Screen screen, String address) {
+        String target = address == null || address.isBlank() ? "127.0.0.1:25565" : address;
+        ServerData serverData = new ServerData(target, target, ServerData.Type.OTHER);
+        ConnectScreen.startConnecting(screen, Minecraft.getInstance(),
+                ServerAddress.parseString(target), serverData, false, null);
     }
 
     private static void logFoundButtons(String screenId, List<Button> buttons) {

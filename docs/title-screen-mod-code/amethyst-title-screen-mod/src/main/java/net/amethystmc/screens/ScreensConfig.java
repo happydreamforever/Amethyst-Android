@@ -215,5 +215,12 @@ public final class ScreensConfig {
         public String type = "minecraft";
         public String name;
         public String url;
+
+        /**
+         * Target {@code host[:port]} for the {@code direct_connect} action.
+         * Parsed by {@code ServerAddress.parseString}, so SRV-record syntax
+         * ({@code host:port}) is accepted. Ignored by every other action.
+         */
+        public String address;
     }
 }
