@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.solecraft.chunkcache.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ConnectionMixin",
+    "DiscardedPayloadMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

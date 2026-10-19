@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "solecraft_chunk_cache",
+  "version": "${version}",
+  "name": "Solecraft Chunk Cache",
+  "description": "Caches received chunk packets on disk and announces their hashes on login so the Solecraft server can send tiny reference packets instead of full chunks (~2MB -> ~KB on relogin).",
+  "authors": [
+    "Solecraft"
+  ],
+  "license": "UNLICENSED",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.solecraft.chunkcache.SolecraftChunkCacheClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "solecraft-chunk-cache.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  }
+}
