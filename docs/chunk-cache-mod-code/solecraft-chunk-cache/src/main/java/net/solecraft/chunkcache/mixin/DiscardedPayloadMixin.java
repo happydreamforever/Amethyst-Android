@@ -37,8 +37,13 @@ public abstract class DiscardedPayloadMixin implements SolecraftPayloadData {
 
     @Inject(method = "codec", at = @At("RETURN"), cancellable = true)
     private static <T extends FriendlyByteBuf> void solecraft$keepData(Identifier id, int maxSize, CallbackInfoReturnable<StreamCodec<T, DiscardedPayload>> cir) {
+        if (!id.toString().equals(net.solecraft.chunkcache.protocol.CacheProtocol.CHANNEL)) return;
         cir.setReturnValue(StreamCodec.of(
-            (output, value) -> output.writeBytes(((SolecraftPayloadData) (Object) value).solecraft$data()),
+            (output, value) -> {
+                byte[] bytes = ((SolecraftPayloadData) (Object) value).solecraft$data();
+                if (bytes.length > maxSize) throw new IllegalArgumentException("Cache payload too large");
+                output.writeBytes(bytes);
+            },
             buffer -> {
                 int size = buffer.readableBytes();
                 if (size < 0 || size > maxSize) {

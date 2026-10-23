@@ -3,7 +3,7 @@
   "id": "solecraft_chunk_cache",
   "version": "${version}",
   "name": "Solecraft Chunk Cache",
-  "description": "Caches received chunk packets on disk and announces their hashes on login so the Solecraft server can send tiny reference packets instead of full chunks (~2MB -> ~KB on relogin).",
+  "description": "Persistent compressed terrain snapshots, validated by the Solecraft server before reuse. Includes automatic recovery and bounded disk storage.",
   "authors": [
     "Solecraft"
   ],

@@ -33,3 +33,25 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
 }
+
+// Produces the exact companion jar that the launcher installs before starting Minecraft.
+tasks.register('bundleForLauncher', Copy) {
+    dependsOn tasks.named('remapJar')
+    from(tasks.named('remapJar').flatMap { it.archiveFile })
+    into('../../../app_pojavlauncher/src/main/assets/amethyst_screens_mod/mods/1.21.11')
+    rename { 'solecraft-chunk-cache.jar' }
+}
+
+repositories { mavenCentral() }
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform() }
+
+// Verify the real launcher installer on the JVM with a tiny Android API fixture.
+tasks.named('compileTestJava', JavaCompile) {
+    source '../../../app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/amethystscreens/AmethystScreensInstaller.java'
+    source '../../../app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/amethystscreens/NebModInstaller.java'
+}

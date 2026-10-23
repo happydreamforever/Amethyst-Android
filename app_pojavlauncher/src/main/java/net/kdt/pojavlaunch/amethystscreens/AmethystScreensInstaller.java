@@ -1,12 +1,12 @@
 package net.kdt.pojavlaunch.amethystscreens;
 
 import android.content.Context;
+import android.util.Log;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 
 /**
  * Copies the bundled Amethyst Screens mod jar + its config from the APK assets into
@@ -24,6 +24,7 @@ public final class AmethystScreensInstaller {
     private static final String LEGACY_CONFIG_TARGET_NAME = "config/amethyst-title-screen.json";
     private static final String VERSIONED_MOD_ASSET_PREFIX = "amethyst_screens_mod/mods/";
     private static final String MOD_FILE_NAME = "amethyst-screens.jar";
+    private static final String CACHE_MOD_FILE_NAME = "solecraft-chunk-cache.jar";
     private static final String LEGACY_MOD_FILE_NAME = "amethyst-title-screen.jar";
     private static final String[] SUPPORTED_MINECRAFT_VERSIONS = {
             "1.21.11"
@@ -54,24 +55,44 @@ public final class AmethystScreensInstaller {
         // Same cleanup for the previously-named jar so Fabric doesn't load two
         // copies (and conflicting mixins) from <gameDir>/mods/.
         deleteIfPresent(new File(gameDir, "mods/" + LEGACY_MOD_FILE_NAME));
+
+        if (NebModInstaller.installIfBundled(context, gameDir, minecraftVersion)) return;
+
+        // The cache is a separate Fabric mod. Install it from the same APK, without adb/manual copying.
+        File cacheTarget = new File(gameDir, "mods/" + CACHE_MOD_FILE_NAME);
+        if (copyAssetIfPresent(context, VERSIONED_MOD_ASSET_PREFIX + minecraftVersion + "/" + CACHE_MOD_FILE_NAME, cacheTarget)) {
+            File[] oldCaches = cacheTarget.getParentFile().listFiles((directory, name) ->
+                    name.startsWith("solecraft-chunk-cache-") && name.endsWith(".jar"));
+            if (oldCaches != null) {
+                for (File oldCache : oldCaches) deleteIfPresent(oldCache);
+            }
+        }
+
     }
 
     private static boolean copyAssetIfPresent(Context context, String assetPath, File target) {
+        File temporary = null;
         try (InputStream input = context.getAssets().open(assetPath)) {
             File parent = target.getParentFile();
-            if (parent != null && !parent.exists() && !parent.mkdirs()) {
-                return false;
+            if (parent == null || (!parent.isDirectory() && !parent.mkdirs())) {
+                throw new IOException("Cannot create mod/config directory");
             }
-            try (OutputStream output = new FileOutputStream(target)) {
+            temporary = File.createTempFile("amethyst-install-", ".tmp", parent);
+            try (FileOutputStream output = new FileOutputStream(temporary)) {
                 byte[] buffer = new byte[8192];
                 int read;
-                while ((read = input.read(buffer)) != -1) {
-                    output.write(buffer, 0, read);
-                }
+                while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                output.getFD().sync();
+            }
+            if (temporary.length() == 0 || !temporary.renameTo(target)) {
+                throw new IOException("Cannot replace " + target.getName());
             }
             return true;
-        } catch (IOException ignored) {
+        } catch (IOException failure) {
+            Log.w("AmethystMods", "Could not install " + assetPath + "; keeping existing file", failure);
             return false;
+        } finally {
+            if (temporary != null && temporary.exists()) temporary.delete();
         }
     }
 

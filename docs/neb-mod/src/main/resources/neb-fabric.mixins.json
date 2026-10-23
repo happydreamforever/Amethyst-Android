@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.ussshenzhou.notenoughbandwidth.mixin",
+  "plugin": "cn.ussshenzhou.notenoughbandwidth.mixin.NebMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ConnectionMixin",
+    "PacketEncoderMixin",
+    "PacketDecoderMixin",
+    "CustomPacketPayloadMixin",
+    "ChunkMapMixin",
+    "PlayerListMixin",
+    "ChunkDataSenderMixin",
+    "ChunkDataWriteMixin",
+    "LightDataWriteMixin"
+  ],
+  "client": [
+    "ClientChunkCacheMixin",
+    "ClientChunkLightRecomputeMixin",
+    "ClientPlayNetworkHandlerInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

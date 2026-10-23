@@ -474,7 +474,9 @@ public final class Tools {
         // logic that doesn't seem to appear in the main repository. I'm not gonna work with that.
         javaArgList.add("-Dimgui.library.name=imgui-java");
         // We use an abomination to support all DH versions with a single library.
-        javaArgList.add("-DZstdNativePath="+Tools.NATIVE_LIB_DIR+"/libzstd-jni-1.5.7-6-dhcompat.so");
+        File zstdNative = new File(Tools.NATIVE_LIB_DIR, "libzstd-jni-1.5.7-6-dhcompat.so");
+        if (!zstdNative.isFile()) zstdNative = new File(Tools.NATIVE_LIB_DIR, "libzstd-jni-1.5.7-6.so");
+        if (zstdNative.isFile()) javaArgList.add("-DZstdNativePath=" + zstdNative.getAbsolutePath());
 
         javaArgList.add(versionInfo.mainClass);
         javaArgList.addAll(Arrays.asList(launchArgs));

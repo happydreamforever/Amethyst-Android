@@ -1,0 +1,5 @@
+Not Enough Bandwidth (Fabric), modified Amethyst/Paper integration.
+Upstream: https://github.com/Conflux-Union/NotEnoughBandwidth
+Pinned source: 92edd82f24ec96ca1378c980538b8f6a94f820e3 (1.21.11 branch).
+License: GPL-3.0. Source and modification details: docs/neb-mod/ in this repository.
+Zstd JNI: https://github.com/luben/zstd-jni, version 1.5.7-6.
