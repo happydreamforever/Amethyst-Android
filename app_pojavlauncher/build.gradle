@@ -225,9 +225,12 @@ afterEvaluate {
     // Explicit dependencies for which the apk relies on
     tasks.mergeDebugAssets.dependsOn(jarDeps)
     tasks.mergeReleaseAssets.dependsOn(jarDeps)
-    // Ensure all lint tasks also depend on jar tasks that output into assets
+    // Ensure all lint tasks also depend on jar tasks that output into assets,
+    // and on bundleNeb whose jars land in src/main/assets (lint scans assets
+    // too; Gradle 8 strict validation flags the implicit dependency otherwise)
     tasks.matching { it.name.toLowerCase().contains("lint") }.configureEach {
         dependsOn(jarDeps)
+        dependsOn(bundleNeb)
     }
 }
 
