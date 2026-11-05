@@ -56,7 +56,13 @@ public class AggregatedDecodePacket {
         var entry = (PacketCodecDispatcher.PacketType) vanillaCodec.packetTypes.get(id);
         var codec = (PacketCodec<ByteBuf, Packet<?>>) entry.codec();
         try {
-            return codec.decode(data);
+            int start = data.readerIndex();
+            Packet<?> packet = codec.decode(data);
+            if (packet instanceof net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket chunk) {
+                cn.ussshenzhou.notenoughbandwidth.chunkcache.ExactChunkSnapshots.capture(
+                    chunk, data, start, data.readerIndex() - start);
+            }
+            return packet;
         } catch (Exception e) {
             throw new IllegalArgumentException("Failed to decode NEB packet " + type, e);
         }

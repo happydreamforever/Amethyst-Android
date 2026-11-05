@@ -57,4 +57,43 @@ class NebPersistenceTest {
         ChunkCacheManager.setGameDir(directory); ChunkCacheManager.onClientConnect("old-server");
         assertTrue(ChunkCacheManager.isClientEnabled()); ChunkCacheManager.resetConnection(); assertFalse(ChunkCacheManager.isClientEnabled());
     }
+
+    @Test void exactReceivedSnapshotBytesSurviveCachingWithoutHeightmapReencoding() throws Exception {
+        ChunkCacheManager.setGameDir(directory); ChunkCacheManager.onClientConnect("unmodified-paper");
+        byte[] fixture;
+        try (var input = getClass().getResourceAsStream("/neb-light-bearing-chunk.fixture")) { fixture = input.readAllBytes(); }
+        var buffer = new net.minecraft.network.RegistryByteBuf(io.netty.buffer.Unpooled.buffer(), net.minecraft.registry.DynamicRegistryManager.EMPTY);
+        try {
+            // Vanilla constructs HashMap order, while decoding creates an EnumMap.
+            // Send two heightmap entries deliberately in reverse enum order.
+            buffer.writeBytes(fixture, 0, 8);
+            buffer.writeVarInt(2);
+            var types = net.minecraft.world.Heightmap.Type.values();
+            for (var type : new net.minecraft.world.Heightmap.Type[]{types[types.length - 1], types[0]}) {
+                net.minecraft.world.Heightmap.Type.PACKET_CODEC.encode(buffer, type);
+                net.minecraft.network.codec.PacketCodecs.LONG_ARRAY.encode(buffer, new long[]{7, 8});
+            }
+            buffer.writeBytes(fixture, 9, fixture.length - 9); // Replace the empty original map.
+            byte[] received = new byte[buffer.readableBytes()]; buffer.getBytes(0, received);
+            var chunk = net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket.CODEC.decode(buffer);
+            assertFalse(Arrays.equals(Arrays.copyOfRange(received, 8, received.length),
+                ChunkHashUtil.snapshot(chunk, net.minecraft.registry.DynamicRegistryManager.EMPTY)));
+            ExactChunkSnapshots.capture(chunk, buffer, 0, received.length);
+            byte[] exact = ExactChunkSnapshots.take(chunk);
+            assertArrayEquals(Arrays.copyOfRange(received, 8, received.length), exact);
+            assertNull(ExactChunkSnapshots.take(chunk));
+            var framed = io.netty.buffer.Unpooled.buffer();
+            try {
+                framed.writeByte(99); // Non-zero reader offset and a multi-byte packet ID.
+                new net.minecraft.network.PacketByteBuf(framed).writeVarInt(300);
+                framed.writeBytes(received);
+                ExactChunkSnapshots.captureOrdinary(chunk, framed, 1, framed.writerIndex());
+                assertArrayEquals(exact, ExactChunkSnapshots.take(chunk));
+            } finally { framed.release(); }
+            long hash = CacheDigest.hash(exact);
+            assertTrue(ChunkCacheManager.cacheIfCurrent(ChunkCacheManager.generation(), hash, exact));
+            ChunkCacheManager.onClientDisconnect(); ChunkCacheManager.onClientConnect("unmodified-paper");
+            assertArrayEquals(exact, ChunkCacheManager.getClientCachedChunk(hash));
+        } finally { buffer.release(); }
+    }
 }

@@ -39,6 +39,7 @@ public abstract class ConnectionMixin {
             at = @At("HEAD"), cancellable = true)
     private void nebPacketAggregate(Packet<?> packet, @Nullable ChannelFutureListener callbacks,
                                     boolean flush, CallbackInfo ci) {
+        if (AggregationManager.isOrdinarySend()) return;
         // Capture volatile field once to avoid TOCTOU null-pointer race.
         var listener = this.packetListener;
         if (this.getAddress() instanceof LocalAddress

@@ -27,11 +27,13 @@ public abstract class PacketDecoderMixin {
 
     @Unique
     private int neb$capturedSize;
+    @Unique private int neb$capturedStart;
 
     @Inject(method = "decode(Lio/netty/channel/ChannelHandlerContext;Lio/netty/buffer/ByteBuf;Ljava/util/List;)V",
             at = @At("HEAD"))
     private void nebCaptureSize(ChannelHandlerContext ctx, ByteBuf input, List<Object> out, CallbackInfo ci) {
         neb$capturedSize = input.readableBytes();
+        neb$capturedStart = input.readerIndex();
     }
 
     @Inject(method = "decode(Lio/netty/channel/ChannelHandlerContext;Lio/netty/buffer/ByteBuf;Ljava/util/List;)V",
@@ -41,6 +43,10 @@ public abstract class PacketDecoderMixin {
         var last = out.getLast();
         if (last instanceof Packet<?> packet) {
             int consumed = neb$capturedSize - input.readableBytes();
+            if (packet instanceof net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket chunk) {
+                cn.ussshenzhou.notenoughbandwidth.chunkcache.ExactChunkSnapshots.captureOrdinary(
+                    chunk, input, neb$capturedStart, input.readerIndex());
+            }
             SimpleStatManager.inBaked(consumed);
             if (PacketUtil.getTruePacket(packet) instanceof PacketAggregationPacket aggregationPacket) {
                 aggregationPacket.setBakedSize(consumed);

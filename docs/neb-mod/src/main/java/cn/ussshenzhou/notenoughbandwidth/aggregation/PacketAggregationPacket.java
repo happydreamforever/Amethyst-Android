@@ -76,6 +76,10 @@ public class PacketAggregationPacket implements CustomPayload {
 
             int rawSize = rawBuf.readableBytes();
             if (rawSize > 1024 * 1024) throw new IllegalArgumentException("NEB outbound aggregate limit");
+            if (protocolInfo.side() == net.minecraft.network.NetworkSide.SERVERBOUND
+                && (rawSize > ClientAggregateBatcher.MAX_RAW_BYTES || packetsToEncode.size() > ClientAggregateBatcher.MAX_PACKETS)) {
+                throw new IllegalArgumentException("NEB C2S aggregate limit");
+            }
             if (DictionaryManager.isSampling()) {
                 byte[] sample = new byte[rawSize];
                 rawBuf.getBytes(rawBuf.readerIndex(), sample);
@@ -103,6 +107,7 @@ public class PacketAggregationPacket implements CustomPayload {
             }
             SimpleStatManager.outRaw(rawSize);
             this.innerBlobSize = buffer.writerIndex() - blobStartIdx;
+            cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.aggregateOut(connection, rawSize, this.innerBlobSize);
             recordPerTypeOut(subRawSizes, rawSize, this.innerBlobSize);
         } finally {
             rawBuf.release();
@@ -127,6 +132,7 @@ public class PacketAggregationPacket implements CustomPayload {
     }
 
     private void encodeSubPacket(RegistryByteBuf raw, AggregatedEncodePacket packet) {
+        if (packet.writePreparedFrame(raw)) return;
         CustomPacketPrefixHelper.write(packet.type, raw);
         var d = new RegistryByteBuf(ByteBufAllocator.DEFAULT.buffer(), raw.getRegistryManager());
         try {
@@ -167,6 +173,7 @@ public class PacketAggregationPacket implements CustomPayload {
             }
         } catch (RuntimeException failure) { data.release(); throw failure; }
         SimpleStatManager.inRaw(raw.readableBytes());
+        cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.aggregateIn(conn, raw.readableBytes(), this.innerBlobSize);
 
         var decoder = DefaultChannelPipelineHelper.getPacketDecoder(
                 (DefaultChannelPipeline) conn.channel.pipeline());

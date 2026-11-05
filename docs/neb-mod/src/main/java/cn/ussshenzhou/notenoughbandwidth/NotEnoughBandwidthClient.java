@@ -6,6 +6,7 @@ import cn.ussshenzhou.notenoughbandwidth.chunkcache.ChunkCacheManager;
 import cn.ussshenzhou.notenoughbandwidth.network.IndexSyncHandler;
 import cn.ussshenzhou.notenoughbandwidth.network.ModNetworking;
 import cn.ussshenzhou.notenoughbandwidth.network.NebConnectionRegistry;
+import cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog;
 import cn.ussshenzhou.notenoughbandwidth.stat.ModKey;
 import cn.ussshenzhou.notenoughbandwidth.stat.SystemTrafficMonitor;
 import cn.ussshenzhou.notenoughbandwidth.update.UpdateChecker;
@@ -42,6 +43,7 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(new java.util.function.Consumer<MinecraftClient>() {
             private int ticks;
             public void accept(MinecraftClient client) {
+                ClientSessionLog.tick();
                 if (++ticks % 20 != 0 || client.getNetworkHandler() == null) return;
                 byte[] manifest = ChunkCacheManager.takeManifestRefresh();
                 if (manifest != null) ClientPlayNetworking.send(new cn.ussshenzhou.notenoughbandwidth.network.ChunkCacheManifestPayload(manifest));
@@ -75,13 +77,16 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
         ClientPlayConnectionEvents.INIT.register((handler, client) -> {
             ChunkCacheManager.resetConnection();
             var conn = handler.getConnection();
+            ClientSessionLog.open(conn);
             NebConnectionRegistry.markDisabled(conn);
             AggregationManager.discardConnection(conn);
             ZstdHelper.evict(conn);
         });
 
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                ChunkCacheManager.onClientDisconnect());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            ChunkCacheManager.onClientDisconnect();
+            ClientSessionLog.close(handler.getConnection());
+        });
     }
 
     private static void maybeNotifyUpdate(MinecraftClient client) {

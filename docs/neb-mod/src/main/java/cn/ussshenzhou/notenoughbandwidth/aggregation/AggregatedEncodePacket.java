@@ -11,6 +11,9 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.util.Identifier;
+import cn.ussshenzhou.notenoughbandwidth.indextype.CustomPacketPrefixHelper;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.PacketByteBuf;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,8 +32,16 @@ public class AggregatedEncodePacket {
     private final boolean isCustomPayload;
     private final Packet<?> packet;
     private final CustomPayload payload;
+    private final Packet<?> originalPacket;
+    private final byte[] preparedFrame;
 
     public AggregatedEncodePacket(Packet<?> p, Identifier type) {
+        this(p, type, null);
+    }
+
+    private AggregatedEncodePacket(Packet<?> p, Identifier type, byte[] preparedFrame) {
+        this.originalPacket = p;
+        this.preparedFrame = preparedFrame;
         if (p instanceof CustomPayloadC2SPacket cp) {
             this.isCustomPayload = true;
             this.packet = null;
@@ -45,6 +56,40 @@ public class AggregatedEncodePacket {
             this.payload = null;
         }
         this.type = type;
+    }
+
+    /** Serialize once with the live vanilla codec, before selecting bounded batches. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public AggregatedEncodePacket prepare(NetworkState<?> protocolInfo) {
+        if (preparedFrame != null) return this;
+        var encoded = new PacketByteBuf(Unpooled.buffer());
+        var framed = new PacketByteBuf(Unpooled.buffer());
+        try {
+            ((PacketCodec) protocolInfo.codec()).encode(encoded, originalPacket);
+            encoded.readVarInt(); // The NEB indexed type replaces the vanilla packet ID.
+            if (isCustomPayload) encoded.readIdentifier(); // Replaced by the indexed payload type too.
+            CustomPacketPrefixHelper.write(type, framed);
+            framed.writeVarInt(encoded.readableBytes());
+            framed.writeBytes(encoded);
+            byte[] bytes = new byte[framed.readableBytes()];
+            framed.readBytes(bytes);
+            return new AggregatedEncodePacket(originalPacket, type, bytes);
+        } finally {
+            encoded.release();
+            framed.release();
+        }
+    }
+
+    public Packet<?> originalPacket() { return originalPacket; }
+    public boolean isPrepared() { return preparedFrame != null; }
+    public int preparedSize() {
+        if (preparedFrame == null) throw new IllegalStateException("Packet has not been prepared");
+        return preparedFrame.length;
+    }
+    public boolean writePreparedFrame(ByteBuf output) {
+        if (preparedFrame == null) return false;
+        output.writeBytes(preparedFrame);
+        return true;
     }
 
     public void encode(ByteBuf buf, NetworkState<?> protocolInfo, NetworkSide side) {

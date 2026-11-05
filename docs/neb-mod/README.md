@@ -2,7 +2,8 @@
 
 This is a source-vendored integration fork of Not Enough Bandwidth, pinned to upstream
 commit `92edd82f24ec96ca1378c980538b8f6a94f820e3` (branch `1.21.11`). See `UPSTREAM.md`
-and `LICENSE`. It pairs with the Paper repository's `feature/neb-integration` branch.
+and `LICENSE`. On `feature/network-compression`, it pairs with the consolidated Paper
+compression plugin. See [`../NETWORK_COMPRESSION_SETUP.md`](../NETWORK_COMPRESSION_SETUP.md).
 
 For Git checkout/update, Windows APK/server builds and the LDPlayer check, see
 [`../NEB_WINDOWS_TESTING.md`](../NEB_WINDOWS_TESTING.md). All required NEB source and

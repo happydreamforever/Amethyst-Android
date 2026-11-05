@@ -1,6 +1,7 @@
 package cn.ussshenzhou.notenoughbandwidth.chunkcache;
 
 import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog;
 import com.google.common.hash.BloomFilter;
 import com.google.common.hash.Funnels;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -53,6 +54,7 @@ public class ChunkCacheManager {
     public static synchronized long generation() { return generation; }
     public static synchronized void setPaperConnection(boolean value) { paperConnection = value; }
     public static synchronized void resetConnection() {
+        ExactChunkSnapshots.clear();
         generation++; paperConnection = false; updates.clear(); pendingNewChunks = 0;
         if (clientDb != null) { clientDb.close(); clientDb = null; }
         clientBloomFilter = null; activeServer = null;
@@ -118,6 +120,7 @@ public class ChunkCacheManager {
             clientBloomFilter = BloomFilter.create(Funnels.longFunnel(), BLOOM_EXPECTED_INSERTIONS, BLOOM_FPR);
             hashes.forEach((long h) -> clientBloomFilter.put(h));
             LOGGER.info("Chunk cache opened: {} entries in bloom filter for {}", hashes.size(), serverAddress);
+            ClientSessionLog.cacheOpened(serverAddress, hashes.size());
         } catch (IOException e) {
             LOGGER.error("Failed to open chunk cache for {}", serverAddress, e);
             clientDb = null;
@@ -162,6 +165,7 @@ public class ChunkCacheManager {
     public static synchronized void cacheChunk(long hash, byte[] data) {
         if (clientDb == null) return;
         clientDb.put(hash, data);
+        ClientSessionLog.persisted(data.length);
         if (paperConnection) {
             updates.add(hash);
             // At most the writer's bounded burst is waiting between the one-second update flushes.
@@ -210,7 +214,7 @@ public class ChunkCacheManager {
         LOGGER.info("Rebuilt bloom filter after eviction: {} entries", hashes.size());
     }
 
-    public static boolean isClientEnabled() {
+    public static synchronized boolean isClientEnabled() {
         return clientDb != null;
     }
 

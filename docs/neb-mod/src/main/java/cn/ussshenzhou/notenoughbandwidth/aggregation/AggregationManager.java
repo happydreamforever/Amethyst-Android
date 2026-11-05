@@ -28,6 +28,16 @@ public class AggregationManager {
             new ThreadFactoryBuilder().setNameFormat("NEB-Flush-thread").setDaemon(true).build());
     private static final ArrayList<ScheduledFuture<?>> TASKS = new ArrayList<>();
     private static volatile boolean initialized = false;
+    private static final ThreadLocal<Boolean> ORDINARY_SEND = ThreadLocal.withInitial(() -> false);
+
+    public static boolean isOrdinarySend() { return ORDINARY_SEND.get(); }
+
+    static void sendOrdinary(ClientConnection connection, Packet<?> packet) {
+        boolean previous = ORDINARY_SEND.get();
+        ORDINARY_SEND.set(true);
+        try { connection.send(packet); }
+        finally { ORDINARY_SEND.set(previous); }
+    }
 
     public static synchronized void init() {
         if (initialized) {
@@ -131,16 +141,34 @@ public class AggregationManager {
             }
             var sendPackets = new ArrayList<>(packets);
             packets.clear();
-            var aggregationPayload = new PacketAggregationPacket(
-                    sendPackets, encoder.state, connection);
-            // encoder.state.side() = outbound direction (CLIENTBOUND on server, SERVERBOUND on client)
-            Packet<?> wrapper = encoder.state.side() == NetworkSide.CLIENTBOUND
-                    ? new CustomPayloadS2CPacket(aggregationPayload)
-                    : new CustomPayloadC2SPacket(aggregationPayload);
-            connection.send(wrapper);
+            if (encoder.state.side() == NetworkSide.SERVERBOUND) {
+                // Preparing all originals first leaves Zstd history untouched until
+                // the final bounded frames have been selected.
+                var prepared = new ArrayList<AggregatedEncodePacket>();
+                for (var packet : sendPackets) {
+                    try { prepared.add(packet.prepare(encoder.state)); }
+                    catch (RuntimeException unsupported) {
+                        // The ordinary encoder remains authoritative for a packet
+                        // that cannot be prepared here; do not lose it or its neighbours.
+                        LOGGER.warn("NEB packet preparation failed; using ordinary packet {}", packet.type, unsupported);
+                        prepared.add(packet);
+                    }
+                }
+                for (var batch : ClientAggregateBatcher.split(prepared)) {
+                    if (batch.ordinary()) {
+                        sendOrdinary(connection, batch.packets().getFirst().originalPacket());
+                    } else {
+                        connection.send(new CustomPayloadC2SPacket(new PacketAggregationPacket(
+                            new ArrayList<>(batch.packets()), encoder.state, connection)));
+                    }
+                }
+            } else {
+                connection.send(new CustomPayloadS2CPacket(new PacketAggregationPacket(sendPackets, encoder.state, connection)));
+            }
             connection.flush();
         } catch (Exception e) {
-            LOGGER.error("Skipped: Failed to flush packets.", e);
+            LOGGER.error("NEB send failed; closing connection rather than dropping queued game actions", e);
+            connection.disconnect(net.minecraft.text.Text.literal("NEB sending failed; please reconnect"));
         }
     }
 }

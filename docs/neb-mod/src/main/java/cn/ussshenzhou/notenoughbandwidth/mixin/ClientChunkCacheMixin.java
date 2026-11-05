@@ -23,11 +23,13 @@ public class ClientChunkCacheMixin {
 
     @Inject(method = "onChunkData", at = @At("TAIL"))
     private void nebCacheChunk(ChunkDataS2CPacket packet, CallbackInfo callback) {
+        cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.fullChunk();
+        if (cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.isReplaying()) return;
+        byte[] body = ExactChunkSnapshots.take(packet);
         if (!NotEnoughBandwidthConfig.get().chunkCacheEnabled || !ChunkCacheManager.isClientEnabled()) return;
         long generation = ChunkCacheManager.generation();
-        byte[] body;
-        try { body = ChunkHashUtil.snapshot(packet, ((ClientPlayNetworkHandler) (Object) this).getRegistryManager()); }
-        catch (RuntimeException unsupported) { return; }
+        // A dropped optional capture must not become a differently ordered re-encoding.
+        if (body == null) return;
         if (QUEUED.addAndGet(body.length) > 16L * 1024 * 1024) { QUEUED.addAndGet(-body.length); return; }
         try {
             CACHE_WRITER.execute(() -> {

@@ -89,6 +89,7 @@ public class IndexSyncHandler {
             AggregationManager.init();
             var connection = context.player().networkHandler.connection;
             NebConnectionRegistry.markEnabled(connection);
+            ClientSessionLog.enabled(connection, payload.serverId());
 
             // Open chunk cache keyed by server UUID (reliable behind proxies).
             // Fall back to connection address if the server is an old NEB version without UUID.

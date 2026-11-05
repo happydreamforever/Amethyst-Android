@@ -122,6 +122,8 @@ public class ModNetworking {
 
         ClientPlayNetworking.registerGlobalReceiver(PaperHandshakePayload.TYPE, (payload, context) -> {
             if (payload.reply() || payload.version() != 1) return;
+            var connection = context.player().networkHandler.connection;
+            ClientSessionLog.offer(connection, payload.serverId(), payload.version());
             try {
                 byte[] probe = {1,2,3,4};
                 byte[] roundTrip = com.github.luben.zstd.Zstd.decompress(com.github.luben.zstd.Zstd.compress(probe), probe.length);
@@ -129,13 +131,16 @@ public class ModNetworking {
                 ChunkCacheManager.setPaperConnection(true);
                 if (!payload.serverId().isEmpty()) ChunkCacheManager.onClientConnect(payload.serverId());
                 ClientPlayNetworking.send(new PaperHandshakePayload(1, payload.nonce(), true));
+                ClientSessionLog.handshakeReply(connection);
             } catch (RuntimeException | LinkageError unavailable) {
+                ClientSessionLog.nativeUnavailable(connection);
                 LOGGER.warn("NEB native compression unavailable; using ordinary packets", unavailable);
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(ChunkHashPayload.TYPE, (payload, context) -> {
             byte[] cached = ChunkCacheManager.getClientCachedChunk(payload.contentHash());
             if (cached == null) {
+                ClientSessionLog.cacheMiss();
                 ClientPlayNetworking.send(new ChunkRequestPayload(payload.chunkX(), payload.chunkZ())); return;
             }
             var heap = Unpooled.buffer(cached.length + 8);
@@ -145,9 +150,11 @@ public class ModNetworking {
                 var chunk = ChunkDataS2CPacket.CODEC.decode(input);
                 if (input.isReadable()) throw new IllegalArgumentException("Trailing cache snapshot bytes");
                 // Use the normal vanilla handler now, preserving order, lighting and chunk-batch accounting.
-                chunk.apply(context.player().networkHandler);
+                ClientSessionLog.replay(() -> chunk.apply(context.player().networkHandler));
+                ClientSessionLog.cacheHit();
                 SimpleStatManager.inRaw(cached.length);
             } catch (RuntimeException failure) {
+                ClientSessionLog.cacheMiss();
                 ChunkCacheManager.deleteClientCachedChunk(payload.contentHash());
                 ClientPlayNetworking.send(new ChunkRequestPayload(payload.chunkX(), payload.chunkZ()));
                 LOGGER.warn("Invalid cached chunk; requested current server snapshot", failure);
