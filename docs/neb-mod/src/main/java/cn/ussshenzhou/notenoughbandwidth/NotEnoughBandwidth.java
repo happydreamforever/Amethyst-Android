@@ -33,7 +33,7 @@ public class NotEnoughBandwidth implements ModInitializer {
 
         ConfigHelper.loadConfig(new NotEnoughBandwidthConfig());
         ensureServerUUID();
-        DictionaryManager.loadFromDisk();
+        DictionaryManager.initializeForEnvironment(net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType());
         ModNetworking.registerCommon();
         IndexSyncHandler.registerServer();
         SystemTrafficMonitor.init();

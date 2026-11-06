@@ -34,11 +34,25 @@ public class DictionaryManager {
     private static int totalSampleBytes = 0;
     private static final AtomicBoolean training = new AtomicBoolean(false);
 
-    public static void loadFromDisk() {
+    /** Only a physical dedicated server owns/trains a dictionary. Clients use the server offer. */
+    public static void initializeForEnvironment(net.fabricmc.api.EnvType environment) {
+        initializeForEnvironment(environment, DICT_PATH);
+    }
+
+    static void initializeForEnvironment(net.fabricmc.api.EnvType environment, Path dictionaryPath) {
+        serverSide = false;
+        synchronized (samples) {
+            samples.clear();
+            totalSampleBytes = 0;
+        }
+        if (environment == net.fabricmc.api.EnvType.SERVER) loadFromDisk(dictionaryPath);
+    }
+
+    private static void loadFromDisk(Path dictionaryPath) {
         serverSide = true;
         try {
-            if (Files.exists(DICT_PATH)) {
-                currentDict = Files.readAllBytes(DICT_PATH);
+            if (Files.exists(dictionaryPath)) {
+                currentDict = Files.readAllBytes(dictionaryPath);
                 LOGGER.info("Loaded trained dictionary from disk ({} bytes)", currentDict.length);
             }
         } catch (IOException e) {
