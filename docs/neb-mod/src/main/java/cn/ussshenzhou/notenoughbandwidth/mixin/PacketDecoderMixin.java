@@ -50,7 +50,11 @@ public abstract class PacketDecoderMixin {
             SimpleStatManager.inBaked(consumed);
             if (PacketUtil.getTruePacket(packet) instanceof PacketAggregationPacket aggregationPacket) {
                 aggregationPacket.setBakedSize(consumed);
-                // Per-type accounting for sub-packets is handled in PacketAggregationPacket.handle().
+                var connection = ctx.pipeline().get(net.minecraft.network.ClientConnection.class);
+                if (connection == null) throw new IllegalStateException("NEB decoder has no ClientConnection");
+                // This output still flows through vanilla PacketBundler and then
+                // ClientConnection's ordinary listener/main-thread dispatch.
+                PacketAggregationPacket.expandDecodedPacket(packet, connection, state, out, out.size() - 1);
             } else {
                 SimpleStatManager.inRaw(consumed);
                 Identifier type = PacketUtil.getTrueType(packet);

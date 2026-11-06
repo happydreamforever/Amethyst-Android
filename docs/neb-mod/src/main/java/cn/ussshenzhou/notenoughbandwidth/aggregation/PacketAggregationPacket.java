@@ -6,11 +6,10 @@ import cn.ussshenzhou.notenoughbandwidth.config.ConfigHelper;
 import cn.ussshenzhou.notenoughbandwidth.indextype.CustomPacketPrefixHelper;
 import cn.ussshenzhou.notenoughbandwidth.stat.PacketTypeStatManager;
 import cn.ussshenzhou.notenoughbandwidth.stat.SimpleStatManager;
-import cn.ussshenzhou.notenoughbandwidth.util.DefaultChannelPipelineHelper;
+import cn.ussshenzhou.notenoughbandwidth.util.PacketUtil;
 import cn.ussshenzhou.notenoughbandwidth.zstd.DictionaryManager;
 import cn.ussshenzhou.notenoughbandwidth.zstd.ZstdHelper;
 import io.netty.buffer.ByteBufAllocator;
-import io.netty.channel.DefaultChannelPipeline;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.state.NetworkState;
 import net.minecraft.network.PacketByteBuf;
@@ -23,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class PacketAggregationPacket implements CustomPayload {
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-Aggregation");
@@ -155,9 +155,32 @@ public class PacketAggregationPacket implements CustomPayload {
         buffer.readerIndex(buffer.writerIndex());
     }
 
-    // ---- handle side ----
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    // ---- inbound pipeline ----
+    /**
+     * Expand before vanilla's PacketBundler. Structural packets such as bundle
+     * delimiters must reach that handler, never Packet.apply() on the render thread.
+     */
+    public static boolean expandDecodedPacket(Packet<?> packet, ClientConnection connection,
+                                              NetworkState<?> protocol, List<Object> output, int index) {
+        if (!(PacketUtil.getTruePacket(packet) instanceof PacketAggregationPacket aggregate)) return false;
+        if (index != output.size() - 1) throw new IllegalArgumentException("NEB expansion must replace the last decoder output");
+        List<Packet<?>> decoded = aggregate.decodePackets(connection, protocol);
+        output.remove(index);
+        // Netty's CodecOutputList does not support indexed insertion at size().
+        // The decoder has just appended this wrapper, so append its replacements.
+        output.addAll(decoded);
+        return true;
+    }
+
+    /** Local/custom delivery without the decoder cannot preserve the normal bundle stream. */
     public void handle(ClientConnection conn) {
+        if (data != null) { data.release(); data = null; }
+        LOGGER.error("NEB aggregate reached payload fallback outside the inbound decoder; closing {}", conn.getAddress());
+        conn.disconnect(net.minecraft.text.Text.literal("NEB inbound pipeline unavailable; please reconnect"));
+    }
+
+    public List<Packet<?>> decodePackets(ClientConnection conn, NetworkState<?> inboundProtocol) {
+        if (data == null) throw new IllegalStateException("NEB aggregate has already been consumed");
         this.connection = conn;
 
         RegistryByteBuf raw;
@@ -171,19 +194,10 @@ public class PacketAggregationPacket implements CustomPayload {
                 if (data.readableBytes() > 1024 * 1024) throw new IllegalArgumentException("NEB raw frame limit");
                 raw = new RegistryByteBuf(data.retain(), data.getRegistryManager());
             }
-        } catch (RuntimeException failure) { data.release(); throw failure; }
+        } catch (RuntimeException failure) { data.release(); data = null; throw failure; }
         SimpleStatManager.inRaw(raw.readableBytes());
         cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.aggregateIn(conn, raw.readableBytes(), this.innerBlobSize);
 
-        var decoder = DefaultChannelPipelineHelper.getPacketDecoder(
-                (DefaultChannelPipeline) conn.channel.pipeline());
-        if (decoder == null) {
-            LOGGER.error("Failed to get DecoderHandler for inbound protocol");
-            data.release();
-            raw.release();
-            return;
-        }
-        var inboundProtocol = decoder.state;
         var packetsToHandle = new ArrayList<AggregatedDecodePacket>();
         var subRawSizes = new ArrayList<Integer>();
         int totalSubRaw = 0;
@@ -211,28 +225,23 @@ public class PacketAggregationPacket implements CustomPayload {
             throw malformed;
         } finally {
             data.release();
+            data = null;
             raw.release();
         }
 
         recordPerTypeIn(inboundProtocol.side(), packetsToHandle, subRawSizes, totalSubRaw, this.innerBlobSize);
 
-        for (var sub : packetsToHandle) {
-            try {
+        List<Packet<?>> decodedPackets = new ArrayList<>(packetsToHandle.size());
+        try {
+            for (var sub : packetsToHandle) {
                 Packet<?> decoded = sub.decode(inboundProtocol);
                 if (decoded == null) throw new IllegalArgumentException("Unknown NEB sub-packet " + sub.getType());
-                if (decoded != null) {
-                    var listener = conn.getPacketListener();
-                    if (listener != null) {
-                        ((Packet) decoded).apply(listener);
-                    }
-                }
-            } catch (Exception e) {
-                LOGGER.error("Failed to handle decoded packet {}", sub.getType(), e);
-                conn.disconnect(net.minecraft.text.Text.literal("NEB packet decoding failed; please reconnect"));
-            } finally {
-                sub.getData().release();
+                decodedPackets.add(decoded);
             }
+        } finally {
+            for (var sub : packetsToHandle) sub.getData().release();
         }
+        return decodedPackets;
     }
 
     private static void recordPerTypeIn(net.minecraft.network.NetworkSide side,

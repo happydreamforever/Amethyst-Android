@@ -17,8 +17,8 @@ import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Wraps a single sub-packet extracted from an aggregated blob for decoding.
@@ -33,8 +33,7 @@ public class AggregatedDecodePacket {
 
     private final Identifier type;
     private final ByteBuf data;
-    private static volatile Object2IntArrayMap<Identifier> VANILLA_TO_ID;
-    private static final AtomicInteger LAST_KNOWN_SIZE = new AtomicInteger(-1);
+    private static final Map<PacketCodecDispatcher, Object2IntArrayMap<Identifier>> VANILLA_TO_ID = new WeakHashMap<>();
 
     public AggregatedDecodePacket(Identifier type, ByteBuf data) {
         this.type = type;
@@ -91,12 +90,9 @@ public class AggregatedDecodePacket {
         }
     }
 
-    private static Object2IntArrayMap<Identifier> getOrUpdateVanillaIdMap(PacketCodecDispatcher vanillaCodec) {
-        int currentSize = vanillaCodec.typeToIndex.size();
-        if (currentSize == LAST_KNOWN_SIZE.get()) {
-            var cached = VANILLA_TO_ID;
-            if (cached != null) return cached;
-        }
+    private static synchronized Object2IntArrayMap<Identifier> getOrUpdateVanillaIdMap(PacketCodecDispatcher vanillaCodec) {
+        var cached = VANILLA_TO_ID.get(vanillaCodec);
+        if (cached != null) return cached;
         // Build a fresh snapshot — no mutation of shared state.
         var fresh = new Object2IntArrayMap<Identifier>();
         fresh.defaultReturnValue(-1);
@@ -104,8 +100,7 @@ public class AggregatedDecodePacket {
         for (var entry : typeToIndex.object2IntEntrySet()) {
             fresh.put(entry.getKey().id(), entry.getIntValue());
         }
-        VANILLA_TO_ID = fresh;
-        LAST_KNOWN_SIZE.set(currentSize);
+        VANILLA_TO_ID.put(vanillaCodec, fresh);
         return fresh;
     }
 
