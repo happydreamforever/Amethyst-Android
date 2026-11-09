@@ -26,6 +26,7 @@ public abstract class PacketEncoderMixin {
             at = @At("TAIL"))
     private void nebRecordOut(ChannelHandlerContext ctx, Packet<?> packet, ByteBuf output, CallbackInfo ci) {
         int size = output.readableBytes();
+            cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(ctx.channel(), "ordinary_frame_with_id", "c2s", "vanilla_or_neb_wrapper", output);
         SimpleStatManager.outBaked(size);
         if (PacketUtil.getTruePacket(packet) instanceof PacketAggregationPacket aggregationPacket) {
             SimpleStatManager.outRaw(size - aggregationPacket.getBakedSize());

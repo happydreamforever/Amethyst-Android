@@ -43,6 +43,7 @@ public abstract class PacketDecoderMixin {
         var last = out.getLast();
         if (last instanceof Packet<?> packet) {
             int consumed = neb$capturedSize - input.readableBytes();
+            cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(ctx.channel(), "ordinary_frame_with_id", "s2c", "vanilla_or_neb_wrapper", input.slice(neb$capturedStart, consumed));
             if (packet instanceof net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket chunk) {
                 cn.ussshenzhou.notenoughbandwidth.chunkcache.ExactChunkSnapshots.captureOrdinary(
                     chunk, input, neb$capturedStart, input.readerIndex());

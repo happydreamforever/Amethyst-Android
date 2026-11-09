@@ -21,6 +21,7 @@ public class NotEnoughBandwidthConfig implements TConfig {
         add("minecraft:player_info_update");
         add("minecraft:player_info_remove");
     }};
+    public boolean packetRecordingEnabled = false;
     public boolean debugLog = false;
     public int compressionLevel = 3;
     public int contextLevel = 21;

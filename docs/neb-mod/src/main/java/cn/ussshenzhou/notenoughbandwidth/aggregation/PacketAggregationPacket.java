@@ -74,6 +74,7 @@ public class PacketAggregationPacket implements CustomPayload {
                 prevWriterIdx = newIdx;
             }
 
+            cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(connection.channel, "aggregate_raw", "c2s", "neb:aggregate", rawBuf);
             int rawSize = rawBuf.readableBytes();
             if (rawSize > 1024 * 1024) throw new IllegalArgumentException("NEB outbound aggregate limit");
             if (protocolInfo.side() == net.minecraft.network.NetworkSide.SERVERBOUND
@@ -195,6 +196,7 @@ public class PacketAggregationPacket implements CustomPayload {
                 raw = new RegistryByteBuf(data.retain(), data.getRegistryManager());
             }
         } catch (RuntimeException failure) { data.release(); data = null; throw failure; }
+        cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(conn.channel, "aggregate_raw", "s2c", "neb:aggregate", raw);
         SimpleStatManager.inRaw(raw.readableBytes());
         cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.aggregateIn(conn, raw.readableBytes(), this.innerBlobSize);
 
