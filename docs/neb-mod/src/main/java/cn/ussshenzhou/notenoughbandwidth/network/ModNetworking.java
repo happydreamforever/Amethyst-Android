@@ -37,6 +37,8 @@ public class ModNetworking {
         // Register payload types
         PayloadTypeRegistry.playS2C().register(PacketAggregationPacket.TYPE, PacketAggregationPacket.CODEC);
         PayloadTypeRegistry.playC2S().register(PacketAggregationPacket.TYPE, PacketAggregationPacket.CODEC);
+        PayloadTypeRegistry.playS2C().register(PacketAggregationPacket.COMPACT_TYPE, PacketAggregationPacket.COMPACT_CODEC);
+        PayloadTypeRegistry.playC2S().register(PacketAggregationPacket.COMPACT_TYPE, PacketAggregationPacket.COMPACT_CODEC);
         PayloadTypeRegistry.playC2S().register(StatQueryPayload.TYPE, StatQueryPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(StatRespondPayload.TYPE, StatRespondPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(NebAckPayload.TYPE, NebAckPayload.CODEC);
@@ -46,6 +48,9 @@ public class ModNetworking {
 
         // Server-side handlers
         ServerPlayNetworking.registerGlobalReceiver(PacketAggregationPacket.TYPE, (payload, context) -> {
+            payload.handle(context.player().networkHandler.connection);
+        });
+        ServerPlayNetworking.registerGlobalReceiver(PacketAggregationPacket.COMPACT_TYPE, (payload, context) -> {
             payload.handle(context.player().networkHandler.connection);
         });
 
@@ -119,10 +124,14 @@ public class ModNetworking {
         ClientPlayNetworking.registerGlobalReceiver(PacketAggregationPacket.TYPE, (payload, context) -> {
             payload.handle(context.player().networkHandler.connection);
         });
+        ClientPlayNetworking.registerGlobalReceiver(PacketAggregationPacket.COMPACT_TYPE, (payload, context) -> {
+            payload.handle(context.player().networkHandler.connection);
+        });
 
         ClientPlayNetworking.registerGlobalReceiver(PaperHandshakePayload.TYPE, (payload, context) -> {
-            if (payload.reply() || payload.version() != 1) return;
+            if (!payload.supportedOffer()) return;
             var connection = context.player().networkHandler.connection;
+            if (NebConnectionRegistry.isEnabled(connection)) return;
             ClientSessionLog.offer(connection, payload.serverId(), payload.version());
             try {
                 byte[] probe = {1,2,3,4};
@@ -130,7 +139,8 @@ public class ModNetworking {
                 if (!java.util.Arrays.equals(probe, roundTrip)) throw new IllegalStateException("Zstd self-test failed");
                 ChunkCacheManager.setPaperConnection(true);
                 if (!payload.serverId().isEmpty()) ChunkCacheManager.onClientConnect(payload.serverId());
-                ClientPlayNetworking.send(new PaperHandshakePayload(1, payload.nonce(), true));
+                NebConnectionRegistry.selectCompact(connection, payload.version() == 2);
+                ClientPlayNetworking.send(new PaperHandshakePayload(payload.version(), payload.nonce(), true));
                 ClientSessionLog.handshakeReply(connection);
             } catch (RuntimeException | LinkageError unavailable) {
                 ClientSessionLog.nativeUnavailable(connection);

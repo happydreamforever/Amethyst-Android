@@ -71,9 +71,34 @@ class NebInboundBundleTest {
         for (Packet<?> packet : packets) prepared.add(new AggregatedEncodePacket(packet, packet.getPacketType().id()).prepare(state));
         var encoded = new RegistryByteBuf(Unpooled.buffer(), DynamicRegistryManager.EMPTY);
         try {
-            new PacketAggregationPacket(prepared, state, connection).write(encoded);
-            return new CustomPayloadS2CPacket(new PacketAggregationPacket(encoded));
+            var payload = new PacketAggregationPacket(prepared, state, connection);
+            payload.write(encoded);
+            return new CustomPayloadS2CPacket(payload.getId().equals(PacketAggregationPacket.COMPACT_TYPE)
+                ? PacketAggregationPacket.COMPACT_CODEC.decode(encoded) : PacketAggregationPacket.CODEC.decode(encoded));
         } finally { encoded.release(); }
+    }
+
+    @Test void negotiatedCompactEnvelopeUsesTheSameDecoderAndVanillaBundler() {
+        var connection = new ClientConnection(NetworkSide.CLIENTBOUND);
+        cn.ussshenzhou.notenoughbandwidth.network.NebConnectionRegistry.selectCompact(connection, true);
+        var channel = pipeline(connection);
+        try {
+            var payload = aggregate(connection, DELIMITER, FIRST, SECOND, DELIMITER);
+            assertEquals(PacketAggregationPacket.COMPACT_TYPE, payload.payload().getId());
+            assertTrue(channel.writeInbound(payload)); assertBundle(channel);
+        } finally {
+            channel.finishAndReleaseAll(); ZstdHelper.evict(connection);
+            cn.ussshenzhou.notenoughbandwidth.network.NebConnectionRegistry.markDisabled(connection);
+        }
+    }
+
+    @Test void compactDecoderRejectsUnnegotiatedStreamAndReleasesItsBuffer() {
+        var connection = new ClientConnection(NetworkSide.CLIENTBOUND);
+        var raw = new RegistryByteBuf(Unpooled.buffer().writeBoolean(false).writeByte(1), DynamicRegistryManager.EMPTY);
+        var payload = PacketAggregationPacket.COMPACT_CODEC.decode(raw);
+        raw.release();
+        assertThrows(IllegalStateException.class, () -> payload.decodePackets(connection, protocol));
+        assertEquals(0, raw.refCnt());
     }
 
     private static void assertBundle(EmbeddedChannel channel) {

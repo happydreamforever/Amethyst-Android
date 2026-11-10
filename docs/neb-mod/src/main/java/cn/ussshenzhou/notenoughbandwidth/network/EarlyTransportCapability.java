@@ -12,11 +12,12 @@ import org.slf4j.LoggerFactory;
  * Paper preserves these channels in the game listener's connection cookie. */
 public final class EarlyTransportCapability {
     public static final Identifier CHANNEL = Identifier.of("neb", "early_transport_v1");
+    public static final Identifier COMPACT_CHANNEL = Identifier.of("neb", "compact_aggregate_v1");
 
     private EarlyTransportCapability() {}
 
     public static RegistrationPayload advertisement() {
-        return new RegistrationPayload(RegistrationPayload.REGISTER, List.of(CHANNEL));
+        return new RegistrationPayload(RegistrationPayload.REGISTER, List.of(CHANNEL, COMPACT_CHANNEL));
     }
 
     public static void register() {
@@ -32,8 +33,8 @@ public final class EarlyTransportCapability {
                 }
                 handler.sendPacket(ClientPlayNetworking.createC2SPacket(advertisement()));
                 LoggerFactory.getLogger("NEB-EarlyTransport").info(
-                    "[neb-early] early_transport_advertised phase=configuration channel={} native_probe_ms={}",
-                    CHANNEL, (System.nanoTime() - started) / 1_000_000.0);
+                    "[neb-early] early_transport_advertised phase=configuration channel={} compact_channel={} native_probe_ms={}",
+                    CHANNEL, COMPACT_CHANNEL, (System.nanoTime() - started) / 1_000_000.0);
             } catch (RuntimeException | LinkageError unavailable) {
                 LoggerFactory.getLogger("NEB-EarlyTransport").warn(
                     "Early transport unavailable; retaining ordinary login", unavailable);

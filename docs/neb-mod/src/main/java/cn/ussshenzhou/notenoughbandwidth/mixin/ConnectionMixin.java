@@ -53,7 +53,7 @@ public abstract class ConnectionMixin {
             return;
         }
         // Never aggregate the aggregation wrapper itself — would cause recursive nesting.
-        if (PacketAggregationPacket.TYPE.id().equals(PacketUtil.getTrueType(packet))) {
+        if (PacketAggregationPacket.isAggregate(PacketUtil.getTrueType(packet))) {
             return;
         }
         var trueType = PacketUtil.getTrueType(packet);

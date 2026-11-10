@@ -29,13 +29,22 @@ public class PacketAggregationPacket implements CustomPayload {
 
     public static final Id<PacketAggregationPacket> TYPE =
             new Id<>(Identifier.of(ModConstants.NETWORK_NAMESPACE, "packet_aggregation_packet"));
+    public static final Id<PacketAggregationPacket> COMPACT_TYPE =
+            new Id<>(Identifier.of(ModConstants.NETWORK_NAMESPACE, "a"));
 
     public static final PacketCodec<RegistryByteBuf, PacketAggregationPacket> CODEC =
             PacketCodec.of(PacketAggregationPacket::write, PacketAggregationPacket::new);
+    public static final PacketCodec<RegistryByteBuf, PacketAggregationPacket> COMPACT_CODEC =
+            PacketCodec.of(PacketAggregationPacket::write, buffer -> new PacketAggregationPacket(buffer, true));
+
+    public static boolean isAggregate(Identifier type) {
+        return TYPE.id().equals(type) || COMPACT_TYPE.id().equals(type);
+    }
+    private final boolean compact;
 
     @Override
     public Id<? extends CustomPayload> getId() {
-        return TYPE;
+        return compact ? COMPACT_TYPE : TYPE;
     }
 
     private int bakedSize;
@@ -59,6 +68,7 @@ public class PacketAggregationPacket implements CustomPayload {
         this.packetsToEncode = packetsToEncode;
         this.protocolInfo = protocolInfo;
         this.connection = connection;
+        this.compact = cn.ussshenzhou.notenoughbandwidth.network.NebConnectionRegistry.isCompact(connection);
     }
 
     public void write(RegistryByteBuf buffer) {
@@ -149,8 +159,13 @@ public class PacketAggregationPacket implements CustomPayload {
     private RegistryByteBuf data;
 
     public PacketAggregationPacket(RegistryByteBuf buffer) {
+        this(buffer, false);
+    }
+
+    private PacketAggregationPacket(RegistryByteBuf buffer, boolean compact) {
         this.protocolInfo = null;
         this.packetsToEncode = null;
+        this.compact = compact;
         this.innerBlobSize = buffer.readableBytes();
         this.data = new RegistryByteBuf(buffer.retainedDuplicate(), buffer.getRegistryManager());
         buffer.readerIndex(buffer.writerIndex());
@@ -182,6 +197,10 @@ public class PacketAggregationPacket implements CustomPayload {
 
     public List<Packet<?>> decodePackets(ClientConnection conn, NetworkState<?> inboundProtocol) {
         if (data == null) throw new IllegalStateException("NEB aggregate has already been consumed");
+        if (compact && !cn.ussshenzhou.notenoughbandwidth.network.NebConnectionRegistry.isCompact(conn)) {
+            data.release(); data = null;
+            throw new IllegalStateException("Compact aggregate before protocol negotiation");
+        }
         this.connection = conn;
 
         RegistryByteBuf raw;

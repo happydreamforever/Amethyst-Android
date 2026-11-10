@@ -41,6 +41,7 @@ public class NotEnoughBandwidthConfig implements TConfig {
         add(PaperHandshakePayload.TYPE.id().toString());
         add(ChunkCacheUpdatePayload.TYPE.id().toString());
         add(PacketAggregationPacket.TYPE.id().toString());
+        add(PacketAggregationPacket.COMPACT_TYPE.id().toString());
         add(DictionarySyncPayload.TYPE.id().toString());
         add(IndexSyncPayload.TYPE.id().toString());
         add(NebAckPayload.TYPE.id().toString());

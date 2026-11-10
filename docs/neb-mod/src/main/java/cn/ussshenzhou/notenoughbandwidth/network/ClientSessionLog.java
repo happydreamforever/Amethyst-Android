@@ -12,9 +12,10 @@ public final class ClientSessionLog {
     private static final ThreadLocal<Boolean> REPLAYING = ThreadLocal.withInitial(() -> false);
     private static ClientConnection active;
     private static String session, serverId;
-    private static boolean enabled;
+    private static boolean enabled, compact;
     private static long started, lastSummary;
     private static long txBody, rxBody, txRaw, rxRaw, previousTx, previousRx;
+    private static long txAggregates, rxAggregates;
     private static long fullChunks, cacheHits, cacheMisses, persistedChunks, persistedBytes, existingEntries;
 
     private ClientSessionLog() {}
@@ -23,8 +24,10 @@ public final class ClientSessionLog {
         if (active != null) close(active);
         active = connection;
         session = UUID.randomUUID().toString(); serverId = ""; enabled = false;
+        compact = false;
         started = lastSummary = System.nanoTime();
         txBody = rxBody = txRaw = rxRaw = previousTx = previousRx = 0;
+        txAggregates = rxAggregates = 0;
         fullChunks = cacheHits = cacheMisses = persistedChunks = persistedBytes = existingEntries = 0;
         emit("session_open");
     }
@@ -45,7 +48,8 @@ public final class ClientSessionLog {
 
     public static synchronized void enabled(ClientConnection connection, String id) {
         if (active != connection) return;
-        serverId = id; enabled = true; emit("transport_enabled");
+        serverId = id; enabled = true; compact = NebConnectionRegistry.isCompact(connection);
+        emit("transport_enabled");
     }
 
     public static synchronized void cacheOpened(String id, long entries) {
@@ -56,11 +60,13 @@ public final class ClientSessionLog {
     public static synchronized void aggregateOut(ClientConnection connection, long raw, long body) {
         if (active != connection) return;
         txRaw += raw; txBody += body;
+        txAggregates++;
     }
 
     public static synchronized void aggregateIn(ClientConnection connection, long raw, long body) {
         if (active != connection) return;
         rxRaw += raw; rxBody += body;
+        rxAggregates++;
     }
 
     public static synchronized void fullChunk() {
@@ -106,6 +112,10 @@ public final class ClientSessionLog {
         line.addProperty("session_seconds", (System.nanoTime() - started) / 1_000_000_000.0);
         line.addProperty("tx_aggregate_body_bytes", txBody); line.addProperty("rx_aggregate_body_bytes", rxBody);
         line.addProperty("tx_aggregate_raw_bytes", txRaw); line.addProperty("rx_aggregate_raw_bytes", rxRaw);
+        line.addProperty("compact_headers", compact);
+        line.addProperty("aggregate_channel", compact ? "neb:a" : "neb:packet_aggregation_packet");
+        line.addProperty("tx_aggregate_packets", txAggregates); line.addProperty("rx_aggregate_packets", rxAggregates);
+        line.addProperty("aggregate_identifier_bytes_avoided", compact ? 24 * (txAggregates + rxAggregates) : 0);
         line.addProperty("full_chunks_received", fullChunks); line.addProperty("cache_replays", cacheHits);
         line.addProperty("cache_misses", cacheMisses); line.addProperty("cache_entries_at_open", existingEntries);
         line.addProperty("cache_snapshots_persisted", persistedChunks);

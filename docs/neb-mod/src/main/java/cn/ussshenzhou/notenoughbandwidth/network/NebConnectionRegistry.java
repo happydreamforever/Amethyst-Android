@@ -17,6 +17,14 @@ import java.util.WeakHashMap;
 public class NebConnectionRegistry {
     private static final Set<ClientConnection> ENABLED =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+    private static final Set<ClientConnection> COMPACT =
+            Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+
+    public static void selectCompact(ClientConnection connection, boolean compact) {
+        if (compact) COMPACT.add(connection); else COMPACT.remove(connection);
+    }
+
+    public static boolean isCompact(ClientConnection connection) { return COMPACT.contains(connection); }
 
     public static void markEnabled(ClientConnection connection) {
         ENABLED.add(connection);
@@ -24,6 +32,7 @@ public class NebConnectionRegistry {
 
     public static void markDisabled(ClientConnection connection) {
         ENABLED.remove(connection);
+        COMPACT.remove(connection);
     }
 
     public static boolean isEnabled(ClientConnection connection) {

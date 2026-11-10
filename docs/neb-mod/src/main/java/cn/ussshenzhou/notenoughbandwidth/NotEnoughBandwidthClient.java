@@ -87,6 +87,9 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ChunkCacheManager.onClientDisconnect();
             ClientSessionLog.close(handler.getConnection());
+            NebConnectionRegistry.markDisabled(handler.getConnection());
+            AggregationManager.discardConnection(handler.getConnection());
+            ZstdHelper.evict(handler.getConnection());
         });
     }
 
