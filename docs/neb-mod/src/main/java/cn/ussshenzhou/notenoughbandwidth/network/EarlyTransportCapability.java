@@ -1,0 +1,43 @@
+package cn.ussshenzhou.notenoughbandwidth.network;
+
+import java.util.Arrays;
+import java.util.List;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.impl.networking.RegistrationPayload;
+import net.minecraft.util.Identifier;
+import org.slf4j.LoggerFactory;
+
+/** Standard minecraft:register capability, sent before the configuration ends.
+ * Paper preserves these channels in the game listener's connection cookie. */
+public final class EarlyTransportCapability {
+    public static final Identifier CHANNEL = Identifier.of("neb", "early_transport_v1");
+
+    private EarlyTransportCapability() {}
+
+    public static RegistrationPayload advertisement() {
+        return new RegistrationPayload(RegistrationPayload.REGISTER, List.of(CHANNEL));
+    }
+
+    public static void register() {
+        ClientConfigurationConnectionEvents.START.register((handler, client) -> {
+            // Pay the first native-library initialization cost before PLAY. Only
+            // advertise when the same native roundtrip required by PLAY works.
+            long started = System.nanoTime();
+            try {
+                byte[] probe = {1, 2, 3, 4};
+                if (!Arrays.equals(probe, com.github.luben.zstd.Zstd.decompress(
+                        com.github.luben.zstd.Zstd.compress(probe), probe.length))) {
+                    throw new IllegalStateException("Zstd native roundtrip failed");
+                }
+                handler.sendPacket(ClientPlayNetworking.createC2SPacket(advertisement()));
+                LoggerFactory.getLogger("NEB-EarlyTransport").info(
+                    "[neb-early] early_transport_advertised phase=configuration channel={} native_probe_ms={}",
+                    CHANNEL, (System.nanoTime() - started) / 1_000_000.0);
+            } catch (RuntimeException | LinkageError unavailable) {
+                LoggerFactory.getLogger("NEB-EarlyTransport").warn(
+                    "Early transport unavailable; retaining ordinary login", unavailable);
+            }
+        });
+    }
+}

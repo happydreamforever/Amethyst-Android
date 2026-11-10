@@ -53,6 +53,7 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
         }::accept);
         ModKey.register();
         ModNetworking.registerClient();
+        cn.ussshenzhou.notenoughbandwidth.network.EarlyTransportCapability.register();
         IndexSyncHandler.registerClient();
         SystemTrafficMonitor.init();
 

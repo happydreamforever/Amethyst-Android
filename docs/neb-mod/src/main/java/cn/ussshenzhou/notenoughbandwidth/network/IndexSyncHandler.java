@@ -88,8 +88,6 @@ public class IndexSyncHandler {
             NamespaceIndexManager.init(payload.types());
             AggregationManager.init();
             var connection = context.player().networkHandler.connection;
-            NebConnectionRegistry.markEnabled(connection);
-            ClientSessionLog.enabled(connection, payload.serverId());
 
             // Open chunk cache keyed by server UUID (reliable behind proxies).
             // Fall back to connection address if the server is an old NEB version without UUID.
@@ -104,6 +102,10 @@ public class IndexSyncHandler {
                 LOGGER.info("Sent chunk cache manifest ({} bytes)", bloomBytes.length);
             }
             ClientPlayNetworking.send(new NebAckPayload());
+            // Do not let the aggregation worker send C2S compressed packets
+            // ahead of the manifest/ACK while the cache is being opened.
+            NebConnectionRegistry.markEnabled(connection);
+            ClientSessionLog.enabled(connection, payload.serverId());
         });
     }
 
