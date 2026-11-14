@@ -83,6 +83,7 @@ public class IndexSyncHandler {
         });
 
         ClientPlayNetworking.registerGlobalReceiver(IndexSyncPayload.TYPE, (payload, context) -> {
+            ClientSessionLog.indexSyncStarted(context.player().networkHandler.connection);
             LOGGER.info("Received index sync from server ({} types, serverId={})",
                     payload.types().size(), payload.serverId());
             NamespaceIndexManager.init(payload.types());

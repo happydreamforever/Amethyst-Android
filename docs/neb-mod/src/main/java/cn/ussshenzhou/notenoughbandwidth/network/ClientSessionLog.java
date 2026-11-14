@@ -2,6 +2,9 @@ package cn.ussshenzhou.notenoughbandwidth.network;
 
 import com.google.gson.JsonObject;
 import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.WeakHashMap;
 import net.minecraft.network.ClientConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +20,7 @@ public final class ClientSessionLog {
     private static long txBody, rxBody, txRaw, rxRaw, previousTx, previousRx;
     private static long txAggregates, rxAggregates;
     private static long fullChunks, cacheHits, cacheMisses, persistedChunks, persistedBytes, existingEntries;
+    private static final Map<ClientConnection, Map<String, Long>> CONTROL_ARRIVALS = new WeakHashMap<>();
 
     private ClientSessionLog() {}
 
@@ -35,7 +39,26 @@ public final class ClientSessionLog {
     public static synchronized void offer(ClientConnection connection, String id, int version) {
         if (active != connection) return;
         serverId = id;
-        JsonObject line = snapshot("handshake_offer"); line.addProperty("version", version); log(line);
+        JsonObject line = snapshot("handshake_offer"); line.addProperty("version", version);
+        addCallbackDelay(line, connection, "handshake"); log(line);
+    }
+
+    /** Called on the network decoder before Fabric queues its render-thread callback. */
+    public static synchronized void controlDecoded(ClientConnection connection, String control) {
+        CONTROL_ARRIVALS.computeIfAbsent(connection, ignored -> new HashMap<>()).putIfAbsent(control, System.nanoTime());
+    }
+
+    public static synchronized void indexSyncStarted(ClientConnection connection) {
+        if (active != connection) return;
+        JsonObject line = snapshot("index_sync_callback");
+        addCallbackDelay(line, connection, "index"); log(line);
+    }
+
+    static void addCallbackDelay(JsonObject line, ClientConnection connection, String control) {
+        Map<String, Long> arrivals = CONTROL_ARRIVALS.get(connection);
+        Long arrived = arrivals == null ? null : arrivals.get(control);
+        line.addProperty("network_decode_checkpoint_available", arrived != null);
+        if (arrived != null) line.addProperty("network_decode_to_callback_ms", (System.nanoTime() - arrived) / 1_000_000.0);
     }
 
     public static synchronized void handshakeReply(ClientConnection connection) {
@@ -101,7 +124,7 @@ public final class ClientSessionLog {
 
     public static synchronized void close(ClientConnection connection) {
         if (active != connection) return;
-        emit("session_closed"); active = null;
+        emit("session_closed"); active = null; CONTROL_ARRIVALS.remove(connection);
     }
 
     static synchronized JsonObject snapshot(String event) {
@@ -113,6 +136,7 @@ public final class ClientSessionLog {
         line.addProperty("tx_aggregate_body_bytes", txBody); line.addProperty("rx_aggregate_body_bytes", rxBody);
         line.addProperty("tx_aggregate_raw_bytes", txRaw); line.addProperty("rx_aggregate_raw_bytes", rxRaw);
         line.addProperty("compact_headers", compact);
+        line.addProperty("field_codec", active != null && NebConnectionRegistry.isFieldCodec(active));
         line.addProperty("aggregate_channel", compact ? "neb:a" : "neb:packet_aggregation_packet");
         line.addProperty("tx_aggregate_packets", txAggregates); line.addProperty("rx_aggregate_packets", rxAggregates);
         line.addProperty("aggregate_identifier_bytes_avoided", compact ? 24 * (txAggregates + rxAggregates) : 0);

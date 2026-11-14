@@ -92,6 +92,20 @@ public class AggregatedEncodePacket {
         return true;
     }
 
+    public boolean writePreparedFrame(PacketByteBuf output, boolean fields) {
+        if (preparedFrame == null) return false;
+        if (fields && FieldPacketFrames.clientCandidate(type)) {
+            var prepared = new PacketByteBuf(Unpooled.wrappedBuffer(preparedFrame));
+            try {
+                CustomPacketPrefixHelper.read(prepared);
+                int size = prepared.readVarInt();
+                if (size != prepared.readableBytes()) throw new IllegalArgumentException("Invalid prepared frame");
+                if (FieldPacketFrames.writeClient(type, prepared, output)) return true;
+            } finally { prepared.release(); }
+        }
+        return writePreparedFrame(output);
+    }
+
     public void encode(ByteBuf buf, NetworkState<?> protocolInfo, NetworkSide side) {
         if (isCustomPayload) {
             encodeCustom(buf, side);

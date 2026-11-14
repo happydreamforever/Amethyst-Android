@@ -139,7 +139,8 @@ public class ModNetworking {
                 if (!java.util.Arrays.equals(probe, roundTrip)) throw new IllegalStateException("Zstd self-test failed");
                 ChunkCacheManager.setPaperConnection(true);
                 if (!payload.serverId().isEmpty()) ChunkCacheManager.onClientConnect(payload.serverId());
-                NebConnectionRegistry.selectCompact(connection, payload.version() == 2);
+                NebConnectionRegistry.selectCompact(connection, payload.version() >= 2);
+                NebConnectionRegistry.selectFieldCodec(connection, payload.version() == 3);
                 ClientPlayNetworking.send(new PaperHandshakePayload(payload.version(), payload.nonce(), true));
                 ClientSessionLog.handshakeReply(connection);
             } catch (RuntimeException | LinkageError unavailable) {

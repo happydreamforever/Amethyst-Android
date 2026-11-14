@@ -172,6 +172,10 @@ public class NamespaceIndexManager {
         if (namespaceIndex == 0) {
             throw new UnsupportedOperationException("namespaceIndex should not be 0");
         }
+        if (namespaceIndex < 1 || namespaceIndex >= NAMESPACES.size()
+            || pathIndex < 0 || pathIndex >= PATHS.get(namespaceIndex).size()) {
+            throw new IllegalArgumentException("Invalid NEB packet index");
+        }
         return Identifier.of(NAMESPACES.get(namespaceIndex), PATHS.get(namespaceIndex).get(pathIndex));
     }
 

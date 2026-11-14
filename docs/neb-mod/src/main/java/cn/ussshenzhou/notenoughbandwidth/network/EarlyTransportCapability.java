@@ -13,11 +13,12 @@ import org.slf4j.LoggerFactory;
 public final class EarlyTransportCapability {
     public static final Identifier CHANNEL = Identifier.of("neb", "early_transport_v1");
     public static final Identifier COMPACT_CHANNEL = Identifier.of("neb", "compact_aggregate_v1");
+    public static final Identifier FIELD_CHANNEL = Identifier.of("neb", "field_codec_v1");
 
     private EarlyTransportCapability() {}
 
     public static RegistrationPayload advertisement() {
-        return new RegistrationPayload(RegistrationPayload.REGISTER, List.of(CHANNEL, COMPACT_CHANNEL));
+        return new RegistrationPayload(RegistrationPayload.REGISTER, List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL));
     }
 
     public static void register() {

@@ -6,6 +6,19 @@ import net.minecraft.network.NetworkSide;
 import org.junit.jupiter.api.Test;
 
 class ClientSessionLogTest {
+    @Test void decodeCheckpointSurvivesTheRenderThreadSessionOpenAndClearsOnClose() {
+        var connection = new ClientConnection(NetworkSide.CLIENTBOUND);
+        ClientSessionLog.controlDecoded(connection, "handshake");
+        ClientSessionLog.open(connection);
+        var line = new com.google.gson.JsonObject();
+        ClientSessionLog.addCallbackDelay(line, connection, "handshake");
+        assertTrue(line.get("network_decode_checkpoint_available").getAsBoolean());
+        assertTrue(line.get("network_decode_to_callback_ms").getAsDouble() >= 0);
+        ClientSessionLog.close(connection);
+        var after = new com.google.gson.JsonObject();
+        ClientSessionLog.addCallbackDelay(after, connection, "handshake");
+        assertFalse(after.get("network_decode_checkpoint_available").getAsBoolean());
+    }
     @Test void countersDistinguishCacheReplayFromFullTransferAndResetForNextConnection() {
         var first = new ClientConnection(NetworkSide.CLIENTBOUND);
         var second = new ClientConnection(NetworkSide.CLIENTBOUND);

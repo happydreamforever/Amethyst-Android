@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class CompactNegotiationTest {
     @Test void versionOneAndTwoOffersAndRepliesKeepTheirExactWireShape() {
-        for (int version : new int[]{1, 2}) {
+        for (int version : new int[]{1, 2, 3}) {
             var buffer = new PacketByteBuf(Unpooled.buffer());
             try {
                 var offer = new PaperHandshakePayload(version, 42, false, "world-key");
@@ -27,7 +27,7 @@ class CompactNegotiationTest {
                 assertFalse(reply.supportedOffer()); assertFalse(buffer.isReadable());
             } finally { buffer.release(); }
         }
-        assertFalse(new PaperHandshakePayload(3, 42, false, "world").supportedOffer());
+        assertFalse(new PaperHandshakePayload(4, 42, false, "world").supportedOffer());
     }
 
     @Test void compactSelectionIsPerConnectionAndResetsBeforeLegacyReconnect() {
@@ -51,5 +51,20 @@ class CompactNegotiationTest {
         assertTrue(PacketAggregationPacket.isAggregate(PacketAggregationPacket.COMPACT_TYPE.id()));
         assertFalse(PacketAggregationPacket.isAggregate(Identifier.of("neb", "ack")));
         assertEquals(24, PacketAggregationPacket.TYPE.id().toString().length() - PacketAggregationPacket.COMPACT_TYPE.id().toString().length());
+    }
+
+    @Test void fieldStateIsConnectionLocalAndClearedBeforeLegacyReconnect() {
+        var first = new ClientConnection(NetworkSide.CLIENTBOUND);
+        var second = new ClientConnection(NetworkSide.CLIENTBOUND);
+        NebConnectionRegistry.selectFieldCodec(first, true);
+        var initial = NebConnectionRegistry.fieldDecoder(first);
+        assertTrue(NebConnectionRegistry.isFieldCodec(first));
+        assertFalse(NebConnectionRegistry.isFieldCodec(second));
+        assertThrows(IllegalStateException.class, () -> NebConnectionRegistry.fieldDecoder(second));
+        NebConnectionRegistry.markDisabled(first);
+        assertFalse(NebConnectionRegistry.isFieldCodec(first));
+        NebConnectionRegistry.selectFieldCodec(first, true);
+        assertNotSame(initial, NebConnectionRegistry.fieldDecoder(first));
+        NebConnectionRegistry.markDisabled(first);
     }
 }

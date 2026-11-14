@@ -10,6 +10,8 @@ import cn.ussshenzhou.notenoughbandwidth.util.PacketUtil;
 import cn.ussshenzhou.notenoughbandwidth.zstd.DictionaryManager;
 import cn.ussshenzhou.notenoughbandwidth.zstd.ZstdHelper;
 import io.netty.buffer.ByteBufAllocator;
+import io.netty.buffer.Unpooled;
+import cn.ussshenzhou.notenoughbandwidth.network.NebConnectionRegistry;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.state.NetworkState;
 import net.minecraft.network.PacketByteBuf;
@@ -84,7 +86,8 @@ public class PacketAggregationPacket implements CustomPayload {
                 prevWriterIdx = newIdx;
             }
 
-            cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(connection.channel, "aggregate_raw", "c2s", "neb:aggregate", rawBuf);
+            cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(connection.channel, "aggregate_raw", "c2s",
+                NebConnectionRegistry.isFieldCodec(connection) ? "neb:aggregate_fields_v1" : "neb:aggregate", rawBuf);
             int rawSize = rawBuf.readableBytes();
             if (rawSize > 1024 * 1024) throw new IllegalArgumentException("NEB outbound aggregate limit");
             if (protocolInfo.side() == net.minecraft.network.NetworkSide.SERVERBOUND
@@ -143,11 +146,14 @@ public class PacketAggregationPacket implements CustomPayload {
     }
 
     private void encodeSubPacket(RegistryByteBuf raw, AggregatedEncodePacket packet) {
-        if (packet.writePreparedFrame(raw)) return;
-        CustomPacketPrefixHelper.write(packet.type, raw);
+        boolean fields = NebConnectionRegistry.isFieldCodec(connection)
+            && protocolInfo.side() == net.minecraft.network.NetworkSide.SERVERBOUND;
+        if (packet.writePreparedFrame(raw, fields)) return;
         var d = new RegistryByteBuf(ByteBufAllocator.DEFAULT.buffer(), raw.getRegistryManager());
         try {
             packet.encode(d, protocolInfo, protocolInfo.side());
+            if (fields && FieldPacketFrames.writeClient(packet.type, d, raw)) return;
+            CustomPacketPrefixHelper.write(packet.type, raw);
             raw.writeVarInt(d.readableBytes());
             raw.writeBytes(d);
         } finally {
@@ -215,23 +221,56 @@ public class PacketAggregationPacket implements CustomPayload {
                 raw = new RegistryByteBuf(data.retain(), data.getRegistryManager());
             }
         } catch (RuntimeException failure) { data.release(); data = null; throw failure; }
-        cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(conn.channel, "aggregate_raw", "s2c", "neb:aggregate", raw);
+        cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(conn.channel, "aggregate_raw", "s2c",
+            NebConnectionRegistry.isFieldCodec(conn) ? "neb:aggregate_fields_v1" : "neb:aggregate", raw);
         SimpleStatManager.inRaw(raw.readableBytes());
         cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.aggregateIn(conn, raw.readableBytes(), this.innerBlobSize);
 
         var packetsToHandle = new ArrayList<AggregatedDecodePacket>();
         var subRawSizes = new ArrayList<Integer>();
         int totalSubRaw = 0;
+        long expandedSize = 0;
         try {
             int prevReaderIdx = raw.readerIndex();
             while (raw.readableBytes() > 0) {
-                var type = CustomPacketPrefixHelper.read(raw);
-                var size = raw.readVarInt();
+                raw.markReaderIndex();
+                int namespace = raw.readVarInt();
+                raw.resetReaderIndex();
+                Identifier type;
+                boolean delta = NebConnectionRegistry.isFieldCodec(conn) && namespace == FieldPacketFrames.NAMESPACE;
+                if (delta) {
+                    if (!NebConnectionRegistry.isFieldCodec(conn)
+                        || inboundProtocol.side() != net.minecraft.network.NetworkSide.CLIENTBOUND) {
+                        throw new IllegalArgumentException("Field frame without S2C protocol-3 negotiation");
+                    }
+                    raw.readVarInt();
+                    if (raw.readVarInt() != FieldPacketFrames.ENTITY_SYNC_DELTA) {
+                        throw new IllegalArgumentException("Unknown S2C field frame");
+                    }
+                    type = FieldPacketFrames.ENTITY_SYNC;
+                } else type = CustomPacketPrefixHelper.read(raw);
+                int size = raw.readVarInt();
                 if (size < 0 || size > raw.readableBytes() || packetsToHandle.size() >= 512) throw new IllegalArgumentException("Invalid NEB sub-packet size/count");
-                var subData = new RegistryByteBuf(raw.readRetainedSlice(size), data.getRegistryManager());
+                RegistryByteBuf subData;
+                if (delta) {
+                    byte[] encoded = new byte[size]; raw.readBytes(encoded);
+                    byte[] expanded = NebConnectionRegistry.fieldDecoder(conn).decode(encoded);
+                    subData = new RegistryByteBuf(Unpooled.wrappedBuffer(expanded), data.getRegistryManager());
+                } else {
+                    subData = new RegistryByteBuf(raw.readRetainedSlice(size), data.getRegistryManager());
+                    if (NebConnectionRegistry.isFieldCodec(conn) && FieldPacketFrames.ENTITY_SYNC.equals(type)) {
+                        byte[] full = new byte[size]; subData.getBytes(subData.readerIndex(), full);
+                        NebConnectionRegistry.fieldDecoder(conn).remember(full);
+                    }
+                }
                 int newIdx = raw.readerIndex();
                 int subRaw = newIdx - prevReaderIdx;
                 prevReaderIdx = newIdx;
+                expandedSize += subRaw - size + subData.readableBytes();
+                if (expandedSize > 1024 * 1024) {
+                    subData.release();
+                    throw new IllegalArgumentException("NEB expanded field aggregate exceeds 1 MiB");
+                }
                 if (type == null) {
                     LOGGER.error("Unknown packet type index in aggregated blob — skipping {} bytes", size);
                     subData.release();

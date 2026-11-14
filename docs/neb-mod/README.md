@@ -2,7 +2,7 @@
 
 This is a source-vendored integration fork of Not Enough Bandwidth, pinned to upstream
 commit `92edd82f24ec96ca1378c980538b8f6a94f820e3` (branch `1.21.11`). See `UPSTREAM.md`
-and `LICENSE`. On `feature/network-compression`, it pairs with the consolidated Paper
+and `LICENSE`. On `feature/network-bandwidth-optimization`, it pairs with the consolidated Paper
 compression plugin. See [`../NETWORK_COMPRESSION_SETUP.md`](../NETWORK_COMPRESSION_SETUP.md).
 
 For Git checkout/update, Windows APK/server builds and the LDPlayer check, see
@@ -45,3 +45,28 @@ server-switch isolation and the actual Android installer using JVM Android API f
 Android/LDPlayer behavior and real B/s still require a device run. The production mod
 contains none of the test fixtures. Keep `src/testFixtures/.../NebCompression.java` identical
 to the server source when changing compression.
+
+## Protocol 3 (solecraft.8)
+
+Pair with `SolecraftNetworkCompression` 1.0.6. The configuration advertisement adds
+`neb:field_codec_v1`; protocol 3 is selected only by a matching server. Older Paper
+and Fabric NEB peers retain their existing formats and index tables.
+
+The client reconstructs bounded, connection-local entity sync repeat frames before
+normal vanilla decoding. It preserves every original packet and field bit; no
+entity update is dropped. C2S keepalive aggregate input uses 11 rather than 31
+bytes, and tick-end input uses 3 rather than 4 bytes. Zstd and the terrain cache
+remain in use. Input-byte reductions are not whole-connection savings.
+
+`[neb-client]` records `field_codec: true` after selection. Handshake offers and
+`index_sync_callback` include `network_decode_checkpoint_available` and, when
+available, `network_decode_to_callback_ms`. These compare network decode time
+with the render-thread callback and help investigate delayed negotiation. They
+do not claim to fix the 67-second delay observed in 11.14.01.
+
+Protocol-3 recordings label actual transformed compressor input with
+`neb:aggregate_fields_v1`. Use the updated server repository's family inspector.
+The 11.14.01 recordings have dropped/missing completion records; retained-sample
+replays suggest upload-aggregate improvements but cannot establish live savings.
+Test APK/native rendering and fixed-duration framed game-byte rates on the device
+with the existing cache preserved after installing the new paired builds.

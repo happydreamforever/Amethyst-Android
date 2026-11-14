@@ -42,6 +42,13 @@ public abstract class PacketDecoderMixin {
         if (out.isEmpty()) return;
         var last = out.getLast();
         if (last instanceof Packet<?> packet) {
+            var decodedPayload = PacketUtil.getTruePacket(packet);
+            if (decodedPayload instanceof cn.ussshenzhou.notenoughbandwidth.network.PaperHandshakePayload
+                || decodedPayload instanceof cn.ussshenzhou.notenoughbandwidth.network.IndexSyncPayload) {
+                var connection = ctx.pipeline().get(net.minecraft.network.ClientConnection.class);
+                if (connection != null) cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.controlDecoded(connection,
+                    decodedPayload instanceof cn.ussshenzhou.notenoughbandwidth.network.PaperHandshakePayload ? "handshake" : "index");
+            }
             int consumed = neb$capturedSize - input.readableBytes();
             cn.ussshenzhou.notenoughbandwidth.recording.PacketRecording.client(ctx.channel(), "ordinary_frame_with_id", "s2c", "vanilla_or_neb_wrapper", input.slice(neb$capturedStart, consumed));
             if (packet instanceof net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket chunk) {

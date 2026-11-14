@@ -5,6 +5,8 @@ import net.minecraft.network.ClientConnection;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.Map;
+import cn.ussshenzhou.notenoughbandwidth.aggregation.EntitySyncDeltaCodec;
 
 /**
  * Tracks which ClientConnections have a NEB-capable peer on the other end.
@@ -19,6 +21,23 @@ public class NebConnectionRegistry {
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final Set<ClientConnection> COMPACT =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+    private static final Map<ClientConnection, EntitySyncDeltaCodec> FIELD_DECODERS = new WeakHashMap<>();
+
+    public static synchronized void selectFieldCodec(ClientConnection connection, boolean enabled) {
+        if (enabled) FIELD_DECODERS.computeIfAbsent(connection, ignored -> new EntitySyncDeltaCodec());
+        else FIELD_DECODERS.remove(connection);
+    }
+
+    public static synchronized boolean isFieldCodec(ClientConnection connection) {
+        return FIELD_DECODERS.containsKey(connection);
+    }
+
+    /** Only accessed by this connection's serial inbound decoder. */
+    public static synchronized EntitySyncDeltaCodec fieldDecoder(ClientConnection connection) {
+        var codec = FIELD_DECODERS.get(connection);
+        if (codec == null) throw new IllegalStateException("Field codec was not negotiated");
+        return codec;
+    }
 
     public static void selectCompact(ClientConnection connection, boolean compact) {
         if (compact) COMPACT.add(connection); else COMPACT.remove(connection);
@@ -33,6 +52,7 @@ public class NebConnectionRegistry {
     public static void markDisabled(ClientConnection connection) {
         ENABLED.remove(connection);
         COMPACT.remove(connection);
+        selectFieldCodec(connection, false);
     }
 
     public static boolean isEnabled(ClientConnection connection) {
