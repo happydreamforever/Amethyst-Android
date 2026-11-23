@@ -3,19 +3,25 @@
 This is a source-vendored integration fork of Not Enough Bandwidth, pinned to upstream
 commit `92edd82f24ec96ca1378c980538b8f6a94f820e3` (branch `1.21.11`). See `UPSTREAM.md`
 and `LICENSE`. On `feature/network-bandwidth-optimization`, it pairs with the consolidated Paper
-compression plugin. See [`../NETWORK_COMPRESSION_SETUP.md`](../NETWORK_COMPRESSION_SETUP.md).
+compression plugin. Usage: [`../NETWORK_COMPRESSION_GUIDE.md`](../NETWORK_COMPRESSION_GUIDE.md);
+debugging: [`../NETWORK_COMPRESSION_DEBUG.md`](../NETWORK_COMPRESSION_DEBUG.md).
 
 For Git checkout/update, Windows APK/server builds and the LDPlayer check, see
 [`../NEB_WINDOWS_TESTING.md`](../NEB_WINDOWS_TESTING.md). All required NEB source and
 build files are in these two repositories; the sibling upstream clone and transfer
-archives are not build dependencies. Generated NEB/Fabric API JARs stay out of Git.
+archives are not build dependencies. The generated NEB JAR stays out of Git.
 
 Run `build-neb.cmd` on Windows, or `./gradlew test bundleForLauncher` with Java 21.
-The normal APK build also runs `bundleForLauncher` automatically. It bundles the remapped
-NEB mod and Fabric API, and the APK dependency includes Android Zstd JNI 1.5.7-6 for
-arm64-v8a, armeabi-v7a, x86 and x86_64. Existing Fabric API installations are reused.
-Previous Solecraft cache jars and duplicate NEB jars are renamed with a disabled suffix
-only after NEB installs successfully; device cache data is retained for rollback.
+The normal APK build also runs `bundleForLauncher` automatically. Since solecraft.9 it
+bundles ONE remapped jar, `amethyst-neb.jar`, which nests (Jar-in-Jar) the Fabric API
+modules the mod calls (`fabric-api-base`, `fabric-networking-api-v1`,
+`fabric-lifecycle-events-v1`, `fabric-key-binding-api-v1`, `fabric-command-api-v2`),
+zstd-jni and LevelDB. If a full Fabric API is also installed, Fabric Loader keeps the
+newest copy of each module. The APK dependency includes Android Zstd JNI 1.5.7-6 for
+arm64-v8a, armeabi-v7a, x86 and x86_64. Previous Solecraft cache jars, duplicate NEB jars
+and the separate `fabric-api-neb.jar` installed by older APKs (unless another mod needs
+Fabric API) are renamed with a disabled suffix only after NEB installs successfully;
+device cache data is retained for rollback.
 
 The Paper extension offers its stable cache namespace before index negotiation, allowing
 early terrain packets to seed the cache. Only a successful native compression self-test
@@ -28,16 +34,22 @@ filter fits Paper's regular C2S payload limit. Cache writes use a bounded queue 
 a connection generation so a delayed save cannot reach another server's database.
 LevelDB writes are synced; malformed entries are dropped and requested again.
 
-Device files: `<gameDir>/neb_cache/<server-hash>/`; settings:
-`<gameDir>/config/NotEnoughBandwidthConfig.json`. Defaults: 256 MiB cache target,
+Device files: `<gameDir>/neb_cache/<server-hash>/`; the only settings file:
+`<gameDir>/config/solecraft-network-compression.json` (a pre-solecraft.9
+`NotEnoughBandwidthConfig.json` is migrated once). Defaults: 256 MiB cache target,
 16,384-entry eviction threshold, Zstd level 3, window log 21, light stripping disabled,
 and update checks disabled. LevelDB's file/compaction overhead makes the disk target a
 soft limit. Entry/disk eviction is checked periodically rather than scanning on every write.
 The old `chunk-cache/v2` files use a different format and are not imported automatically.
 
 The Paper adapter enables transport compression and persistent caching. It retains normal
-Paper/Moonrise chunk tracking; changing client `dcc*` or `lightStripEnabled` settings does
-not enable those server features. Keep light stripping disabled with this backend.
+Paper/Moonrise chunk tracking; changing client `advanced.dcc*` or `advanced.lightStripEnabled`
+settings does not enable those server features. Keep light stripping disabled with this backend.
+
+Logging (solecraft.9): the game log gets `[NEB] compression active (...)` and one
+`[NEB] session ...` summary per server session with whole-connection totals and peaks
+(`logging.sessionSummary`). The former `[neb-client]` JSON records now go only to
+`<gameDir>/neb-debug/neb-client-*.jsonl` when `debug.fileLogging` is true.
 
 Tests cover the real NEB Zstd context against a fixture copied from the Paper codec,
 matching indexed headers, a real light-bearing Minecraft chunk codec fixture, persistence,

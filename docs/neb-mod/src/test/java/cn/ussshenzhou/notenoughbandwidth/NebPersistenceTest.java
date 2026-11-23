@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class NebPersistenceTest {
     @TempDir Path directory;
-    @BeforeEach void init() throws Exception { NebInteropTest.config(); }
     @AfterEach void close() { ChunkCacheManager.onClientDisconnect(); }
     @Test void compressedLevelDbSurvivesCloseAndReopen() throws Exception {
         byte[] body = new byte[10000]; new Random(42).nextBytes(body); long hash = CacheDigest.hash(body);

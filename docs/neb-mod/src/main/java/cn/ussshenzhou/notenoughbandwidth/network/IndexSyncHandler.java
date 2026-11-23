@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.network;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.aggregation.AggregationManager;
 import cn.ussshenzhou.notenoughbandwidth.chunkcache.ChunkCacheManager;
 import cn.ussshenzhou.notenoughbandwidth.indextype.NamespaceIndexManager;
@@ -62,7 +62,7 @@ public class IndexSyncHandler {
             }
             // Do NOT init AggregationManager or mark connection here.
             // We wait for the client to send NebAckPayload before enabling the compression path.
-            String serverId = NotEnoughBandwidthConfig.get().serverUUID;
+            String serverId = NebConfig.get().advanced.serverUUID;
             sender.sendPacket(new IndexSyncPayload(types, serverId));
             LOGGER.info("Sent dictionary ({}) and index sync to {} ({} types, serverId={}), awaiting NEB ack",
                     dict != null ? dict.length + " bytes" : "none",

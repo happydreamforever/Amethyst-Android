@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.chunkcache;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog;
 import com.google.common.hash.BloomFilter;
 import com.google.common.hash.Funnels;
@@ -106,13 +106,13 @@ public class ChunkCacheManager {
         clientBloomFilter = null;
         pendingNewChunks = 0;
 
-        var cfg = NotEnoughBandwidthConfig.get();
-        if (!cfg.chunkCacheEnabled) return;
+        var cfg = NebConfig.get().cache;
+        if (!cfg.enabled) return;
 
         try {
             Path cacheDir = gameDir.resolve("neb_cache").resolve(addressHash(serverAddress));
             Files.createDirectories(cacheDir);
-            long maxBytes = (long) cfg.chunkCacheMaxSizeMB * 1024 * 1024;
+            long maxBytes = cfg.maxBytes();
             clientDb = new ChunkCacheDatabase(cacheDir, maxBytes);
 
             // Build bloom filter from all stored hashes.

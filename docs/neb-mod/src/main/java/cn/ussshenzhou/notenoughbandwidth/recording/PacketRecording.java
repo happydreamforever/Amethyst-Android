@@ -12,12 +12,16 @@ import java.util.concurrent.TimeUnit;
 public final class PacketRecording {
     private static final AttributeKey<PacketRecording> KEY = AttributeKey.valueOf("solecraft.packet-recording.v1");
     private static final int MAX_RECORD = 2 * 1024 * 1024;
-    private static final long LIMIT = 64L * 1024 * 1024;
+    /** Default per-connection limit (64 MiB), used when no explicit limit is configured. */
+    public static final long DEFAULT_LIMIT = 64L * 1024 * 1024;
     private final ArrayBlockingQueue<byte[]> queue = new ArrayBlockingQueue<>(16);
     private final long start = System.nanoTime();
+    private final long limit;
     private long accepted, dropped;
+    private boolean limitReached;
     private volatile boolean closed;
-    private PacketRecording(Channel channel, Path directory) {
+    private PacketRecording(Channel channel, Path directory, long limit) {
+        this.limit = limit;
         channel.closeFuture().addListener(f -> closed = true);
         Thread worker = new Thread(() -> write(directory, channel.id().asLongText()), "solecraft-packet-recording");
         worker.setDaemon(true);
@@ -25,11 +29,15 @@ public final class PacketRecording {
     }
     public static void capture(Channel channel, boolean enabled, Path directory,
                                String view, String direction, String type, ByteBuf bytes) {
+        capture(channel, enabled, directory, DEFAULT_LIMIT, view, direction, type, bytes);
+    }
+    public static void capture(Channel channel, boolean enabled, Path directory, long limit,
+                               String view, String direction, String type, ByteBuf bytes) {
         if (!enabled) return;
         try {
             PacketRecording recorder = channel.attr(KEY).get();
             if (recorder == null) {
-                recorder = new PacketRecording(channel, directory);
+                recorder = new PacketRecording(channel, directory, limit);
                 channel.attr(KEY).set(recorder); // Called only on the channel event loop.
             }
             recorder.offer(view, direction, type, bytes);
@@ -38,15 +46,16 @@ public final class PacketRecording {
         }
     }
     public static void client(Channel channel, String view, String direction, String type, ByteBuf bytes) {
-        var config = cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig.get();
-        if (config == null || !config.packetRecordingEnabled) return;
+        var debug = cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().debug;
+        if (!debug.packetRecording) return;
         capture(channel, true,
             net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("packet-recordings"),
-            view, direction, type, bytes);
+            debug.packetRecordingLimitBytes(), view, direction, type, bytes);
     }
     private synchronized void offer(String view, String direction, String type, ByteBuf bytes) {
         int size = bytes.readableBytes();
-        if (closed || size > MAX_RECORD || accepted + size + 1024 > LIMIT || queue.remainingCapacity() == 0) {
+        if (accepted + size + 1024 > limit) limitReached = true;
+        if (closed || size > MAX_RECORD || limitReached || queue.remainingCapacity() == 0) {
             dropped++; return;
         }
         try {
@@ -75,7 +84,8 @@ public final class PacketRecording {
                 }
             }
             synchronized (this) {
-                Files.writeString(Path.of(file + ".txt"), "format=1\naccepted_bytes=" + accepted + "\ndropped_records=" + dropped + "\n");
+                Files.writeString(Path.of(file + ".txt"), "format=1\naccepted_bytes=" + accepted + "\ndropped_records=" + dropped
+                    + "\nlimit_bytes=" + limit + "\nlimit_reached=" + limitReached + "\n");
             }
             System.out.println("[packet-recording] finished " + file + " dropped=" + dropped);
         } catch (Exception failure) {

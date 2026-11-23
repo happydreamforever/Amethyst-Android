@@ -1,8 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.aggregation;
 
 import static org.junit.jupiter.api.Assertions.*;
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
-import cn.ussshenzhou.notenoughbandwidth.config.ConfigHelper;
 import cn.ussshenzhou.notenoughbandwidth.indextype.CustomPacketPrefixHelper;
 import cn.ussshenzhou.notenoughbandwidth.indextype.NamespaceIndexManager;
 import cn.ussshenzhou.notenoughbandwidth.network.NebConnectionRegistry;
@@ -54,8 +52,6 @@ class FieldPacketIntegrationTest {
     }
 
     @BeforeAll static void setup() throws Exception {
-        var cache = ConfigHelper.class.getDeclaredField("CACHE"); cache.setAccessible(true);
-        ((Map) cache.get(null)).put(NotEnoughBandwidthConfig.class, new NotEnoughBandwidthConfig());
         DictionaryManager.setDict(null);
         var s2c = new NetworkStateBuilder<ClientPlayPacketListener, RegistryByteBuf, Unit>(NetworkPhase.PLAY, NetworkSide.CLIENTBOUND);
         s2c.add(ENTITY.getPacketType(), EntityPositionSyncS2CPacket.CODEC);

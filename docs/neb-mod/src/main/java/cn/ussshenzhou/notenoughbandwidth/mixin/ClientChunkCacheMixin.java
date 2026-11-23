@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.mixin;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.chunkcache.*;
 import cn.ussshenzhou.notenoughbandwidth.network.ChunkCacheManifestPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -26,7 +26,7 @@ public class ClientChunkCacheMixin {
         cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.fullChunk();
         if (cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.isReplaying()) return;
         byte[] body = ExactChunkSnapshots.take(packet);
-        if (!NotEnoughBandwidthConfig.get().chunkCacheEnabled || !ChunkCacheManager.isClientEnabled()) return;
+        if (!NebConfig.get().cache.enabled || !ChunkCacheManager.isClientEnabled()) return;
         long generation = ChunkCacheManager.generation();
         // A dropped optional capture must not become a differently ordered re-encoding.
         if (body == null) return;

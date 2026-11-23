@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.mixin;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.network.packet.s2c.play.LightData;
@@ -30,7 +30,7 @@ public class ClientChunkLightRecomputeMixin {
 
     @Inject(method = "readLightData", at = @At("TAIL"))
     private void nebRecomputeStrippedLight(int x, int z, LightData lightData, boolean bl, CallbackInfo ci) {
-        if (!NotEnoughBandwidthConfig.get().lightStripEnabled) return;
+        if (!NebConfig.get().advanced.lightStripEnabled) return;
 
         // Detect server-stripped light: no section indices set in any of the
         // four masks means zero nibble layers were shipped. Vanilla chunk

@@ -1,8 +1,7 @@
 package cn.ussshenzhou.notenoughbandwidth.aggregation;
 
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.ModConstants;
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
-import cn.ussshenzhou.notenoughbandwidth.config.ConfigHelper;
 import cn.ussshenzhou.notenoughbandwidth.indextype.CustomPacketPrefixHelper;
 import cn.ussshenzhou.notenoughbandwidth.stat.PacketTypeStatManager;
 import cn.ussshenzhou.notenoughbandwidth.stat.SimpleStatManager;
@@ -105,7 +104,7 @@ public class PacketAggregationPacket implements CustomPayload {
                 buffer.writeVarInt(rawSize);
                 var compressedBuf = new PacketByteBuf(ZstdHelper.compress(connection, rawBuf));
                 try {
-                    if (ConfigHelper.getConfigRead(NotEnoughBandwidthConfig.class).debugLog) {
+                    if (NebConfig.get().debug.verboseAggregation) {
                         LOGGER.debug("Aggregated and compressed: {} -> {} bytes ({} %)",
                                 rawSize, compressedBuf.readableBytes(),
                                 String.format("%.2f", 100f * compressedBuf.readableBytes() / rawSize));

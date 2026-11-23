@@ -1,7 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.chunk;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
-import cn.ussshenzhou.notenoughbandwidth.config.ConfigHelper;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import it.unimi.dsi.fastutil.longs.Long2LongLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongMaps;
@@ -81,7 +80,7 @@ public class CachedChunkTrackingView implements ChunkFilter {
 
     private void tick(ServerPlayerEntity player, ChunkFilter.Cylindrical next, Context context) {
         long now = System.currentTimeMillis();
-        var cfg = ConfigHelper.getConfigRead(NotEnoughBandwidthConfig.class);
+        var cfg = NebConfig.get().advanced;
         int chunkCacheBufferSize = cfg.dccSizeLimit;
         int chunkCacheDistance = cfg.dccDistance;
         int chunkCacheTimeout = cfg.dccTimeout;

@@ -1,8 +1,8 @@
 package cn.ussshenzhou.notenoughbandwidth;
 
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.bench.BenchmarkRunner;
 import cn.ussshenzhou.notenoughbandwidth.command.NebCommand;
-import cn.ussshenzhou.notenoughbandwidth.config.ConfigHelper;
 import cn.ussshenzhou.notenoughbandwidth.network.IndexSyncHandler;
 import cn.ussshenzhou.notenoughbandwidth.network.ModNetworking;
 import cn.ussshenzhou.notenoughbandwidth.stat.SystemTrafficMonitor;
@@ -31,7 +31,7 @@ public class NotEnoughBandwidth implements ModInitializer {
             return;
         }
 
-        ConfigHelper.loadConfig(new NotEnoughBandwidthConfig());
+        NebConfig.load(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
         ensureServerUUID();
         DictionaryManager.initializeForEnvironment(net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType());
         ModNetworking.registerCommon();
@@ -42,11 +42,10 @@ public class NotEnoughBandwidth implements ModInitializer {
     }
 
     private static void ensureServerUUID() {
-        var cfg = NotEnoughBandwidthConfig.get();
-        if (cfg.serverUUID == null || cfg.serverUUID.isEmpty()) {
-            ConfigHelper.getConfigWrite(NotEnoughBandwidthConfig.class,
-                    c -> c.serverUUID = UUID.randomUUID().toString());
-            LOGGER.info("Generated new server UUID: {}", NotEnoughBandwidthConfig.get().serverUUID);
+        var advanced = NebConfig.get().advanced;
+        if (advanced.serverUUID == null || advanced.serverUUID.isEmpty()) {
+            NebConfig.update(c -> c.advanced.serverUUID = UUID.randomUUID().toString());
+            LOGGER.info("Generated new server UUID: {}", NebConfig.get().advanced.serverUUID);
         }
     }
 }

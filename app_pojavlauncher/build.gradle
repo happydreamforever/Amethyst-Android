@@ -201,15 +201,15 @@ android {
     buildToolsVersion = '34.0.0'
 }
 
-// The NEB branch bundles the exact client fork and Fabric API matching the Paper adapter.
+// The NEB branch bundles the exact client fork matching the Paper adapter as ONE jar
+// (amethyst-neb.jar nests the Fabric API modules, Zstd and LevelDB it needs).
 def nebDirectory = rootProject.file('docs/neb-mod')
 def bundleNeb = tasks.register('bundleNeb', Exec) {
     workingDir nebDirectory
     inputs.dir(new File(nebDirectory, 'src'))
     inputs.files(['build.gradle', 'settings.gradle.kts', 'gradle.properties',
                   'gradle/wrapper/gradle-wrapper.properties'].collect { new File(nebDirectory, it) })
-    outputs.files(file('src/main/assets/amethyst_screens_mod/mods/1.21.11/amethyst-neb.jar'),
-                  file('src/main/assets/amethyst_screens_mod/mods/1.21.11/fabric-api-neb.jar'))
+    outputs.file(file('src/main/assets/amethyst_screens_mod/mods/1.21.11/amethyst-neb.jar'))
     if (System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')) {
         commandLine 'cmd', '/c', new File(nebDirectory, 'gradlew.bat').absolutePath, 'bundleForLauncher', '--no-daemon'
     } else {

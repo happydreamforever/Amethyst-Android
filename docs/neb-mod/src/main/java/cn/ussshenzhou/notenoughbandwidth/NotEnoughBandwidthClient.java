@@ -1,5 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth;
 
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.aggregation.AggregationManager;
 import cn.ussshenzhou.notenoughbandwidth.bench.BenchClientAutoJoin;
 import cn.ussshenzhou.notenoughbandwidth.chunkcache.ChunkCacheManager;
@@ -58,9 +59,10 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
         SystemTrafficMonitor.init();
 
         ChunkCacheManager.setGameDir(MinecraftClient.getInstance().runDirectory.toPath());
+        ClientSessionLog.configure(NebConfig.get().debug, MinecraftClient.getInstance().runDirectory.toPath());
 
         // Fire-and-forget: check GitHub releases for a newer version on every launch.
-        if (NotEnoughBandwidthConfig.get().checkUpdate) {
+        if (NebConfig.get().advanced.checkUpdate) {
             UpdateChecker.checkAsync();
         }
 
@@ -68,7 +70,7 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
         // Handles both the common case (check done before join) and the slow-network
         // case (check finishes after join — deferred to the client thread via execute()).
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-            if (!NotEnoughBandwidthConfig.get().checkUpdate) return;
+            if (!NebConfig.get().advanced.checkUpdate) return;
             maybeNotifyUpdate(client);
         });
 

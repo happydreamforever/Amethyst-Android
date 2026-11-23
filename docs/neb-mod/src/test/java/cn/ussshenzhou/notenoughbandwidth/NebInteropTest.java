@@ -1,6 +1,5 @@
 package cn.ussshenzhou.notenoughbandwidth;
 
-import cn.ussshenzhou.notenoughbandwidth.config.ConfigHelper;
 import cn.ussshenzhou.notenoughbandwidth.indextype.*;
 import cn.ussshenzhou.notenoughbandwidth.network.*;
 import cn.ussshenzhou.notenoughbandwidth.zstd.Context;
@@ -15,10 +14,6 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NebInteropTest {
-    @BeforeAll static void config() throws Exception {
-        var field = ConfigHelper.class.getDeclaredField("CACHE"); field.setAccessible(true);
-        ((Map) field.get(null)).put(NotEnoughBandwidthConfig.class, new NotEnoughBandwidthConfig());
-    }
     private static ByteBuffer direct(byte[] bytes) { ByteBuffer buffer = ByteBuffer.allocateDirect(bytes.length); buffer.put(bytes).flip(); return buffer; }
     private static byte[] bytes(ByteBuffer buffer) { byte[] bytes = new byte[buffer.remaining()]; buffer.get(bytes); return bytes; }
     @Test void actualUpstreamContextInteroperatesWithPaperInBothDirections() {

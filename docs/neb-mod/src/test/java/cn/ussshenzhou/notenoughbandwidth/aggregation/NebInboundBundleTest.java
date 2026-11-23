@@ -2,8 +2,6 @@ package cn.ussshenzhou.notenoughbandwidth.aggregation;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
-import cn.ussshenzhou.notenoughbandwidth.config.ConfigHelper;
 import cn.ussshenzhou.notenoughbandwidth.indextype.NamespaceIndexManager;
 import cn.ussshenzhou.notenoughbandwidth.zstd.DictionaryManager;
 import cn.ussshenzhou.notenoughbandwidth.zstd.ZstdHelper;
@@ -42,8 +40,6 @@ class NebInboundBundleTest {
     private static NetworkState<?> protocol;
 
     @BeforeAll static void setup() throws Exception {
-        var field = ConfigHelper.class.getDeclaredField("CACHE"); field.setAccessible(true);
-        ((Map) field.get(null)).put(NotEnoughBandwidthConfig.class, new NotEnoughBandwidthConfig());
         NamespaceIndexManager.init(List.of());
         DictionaryManager.setDict(null);
         var builder = new NetworkStateBuilder<ClientPlayPacketListener, RegistryByteBuf, Unit>(NetworkPhase.PLAY, NetworkSide.CLIENTBOUND);

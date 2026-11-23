@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.mixin;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.chunkcache.ChunkCacheManager;
 import cn.ussshenzhou.notenoughbandwidth.chunkcache.ChunkHashUtil;
 import cn.ussshenzhou.notenoughbandwidth.network.ChunkHashPayload;
@@ -28,10 +28,10 @@ public class ChunkDataSenderMixin {
      * Two orthogonal NEB transforms are applied here so we only build the
      * packet once:
      * <ul>
-     *     <li>{@code lightStripEnabled}: light nibble layers are omitted by
+     *     <li>{@code advanced.lightStripEnabled}: light nibble layers are omitted by
      *     passing empty BitSets for the sky/block section masks. The client
      *     recomputes full-chunk light after load.</li>
-     *     <li>{@code chunkCacheEnabled} (PCC): if the client's bloom filter
+     *     <li>{@code cache.enabled} (PCC): if the client's bloom filter
      *     reports a likely hit, ship a tiny {@link ChunkHashPayload} instead
      *     of the full packet.</li>
      * </ul>
@@ -44,18 +44,18 @@ public class ChunkDataSenderMixin {
                                                ServerWorld world,
                                                WorldChunk chunk,
                                                CallbackInfo ci) {
-        var cfg = NotEnoughBandwidthConfig.get();
+        var cfg = NebConfig.get();
         ClientConnection connection = handler.connection;
         if (!NebConnectionRegistry.isEnabled(connection)) return;
-        if (!cfg.chunkCacheEnabled && !cfg.lightStripEnabled) return;
+        if (!cfg.cache.enabled && !cfg.advanced.lightStripEnabled) return;
 
         // Empty BitSet -> LightData ctor writes zero nibble layers.
         // null -> vanilla "send all sections" behavior.
-        BitSet lightMask = cfg.lightStripEnabled ? new BitSet() : null;
+        BitSet lightMask = cfg.advanced.lightStripEnabled ? new BitSet() : null;
         ChunkDataS2CPacket packet = new ChunkDataS2CPacket(
                 chunk, world.getLightingProvider(), lightMask, lightMask);
 
-        if (cfg.chunkCacheEnabled) {
+        if (cfg.cache.enabled) {
             ChunkHashUtil.Result result = ChunkHashUtil.computePacket(packet, world.getRegistryManager());
 
             if (ChunkCacheManager.serverMightHaveChunk(connection, result.hash())) {

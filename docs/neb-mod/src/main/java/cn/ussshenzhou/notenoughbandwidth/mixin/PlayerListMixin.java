@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.mixin;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import net.minecraft.server.PlayerManager;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ public class PlayerListMixin {
     ), argsOnly = true)
     private int nebModifyViewDistance(int viewDistance) {
         try {
-            return viewDistance + NotEnoughBandwidthConfig.get().dccDistance;
+            return viewDistance + NebConfig.get().advanced.dccDistance;
         } catch (IllegalStateException ignored) {
             return viewDistance;
         }

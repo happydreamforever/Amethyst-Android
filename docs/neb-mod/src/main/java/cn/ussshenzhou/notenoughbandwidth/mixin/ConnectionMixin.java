@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.mixin;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.aggregation.AggregationManager;
 import cn.ussshenzhou.notenoughbandwidth.aggregation.PacketAggregationPacket;
 import cn.ussshenzhou.notenoughbandwidth.indextype.NamespaceIndexManager;
@@ -66,7 +66,7 @@ public abstract class ConnectionMixin {
         }
         // Packets with callbacks (disconnect, resource pack ack, etc.) must go through
         // the vanilla path so callbacks fire correctly. Flush first to preserve ordering.
-        if (callbacks != null || NotEnoughBandwidthConfig.skipType(PacketUtil.getTrueType(packet).toString())) {
+        if (callbacks != null || NebConfig.skipType(PacketUtil.getTrueType(packet).toString())) {
             AggregationManager.flushConnectionSync((ClientConnection) (Object) this);
             return;
         }

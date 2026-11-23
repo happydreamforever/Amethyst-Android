@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.zstd;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import com.github.luben.zstd.EndDirective;
 import com.github.luben.zstd.Zstd;
 import com.github.luben.zstd.ZstdCompressCtx;
@@ -17,10 +17,10 @@ public class Context implements Closeable {
 
     public Context(@Nullable byte[] dict) {
         compressCtx = new ZstdCompressCtx();
-        compressCtx.setLevel(NotEnoughBandwidthConfig.get().getCompressionLevel());
+        compressCtx.setLevel(NebConfig.get().transport.compressionLevel());
         compressCtx.setContentSize(false);
         compressCtx.setMagicless(true);
-        compressCtx.setWindowLog(NotEnoughBandwidthConfig.get().getContextLevel());
+        compressCtx.setWindowLog(NebConfig.get().transport.windowLog());
         if (dict != null) {
             compressCtx.loadDict(dict);
         }

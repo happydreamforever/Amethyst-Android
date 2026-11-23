@@ -2,8 +2,6 @@ package cn.ussshenzhou.notenoughbandwidth.aggregation;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
-import cn.ussshenzhou.notenoughbandwidth.config.ConfigHelper;
 import cn.ussshenzhou.notenoughbandwidth.indextype.NamespaceIndexManager;
 import cn.ussshenzhou.notenoughbandwidth.zstd.Context;
 import io.netty.buffer.Unpooled;
@@ -33,8 +31,6 @@ class ClientAggregateBatcherTest {
     private static NetworkState<?> protocol;
 
     @BeforeAll static void setup() throws Exception {
-        var field = ConfigHelper.class.getDeclaredField("CACHE"); field.setAccessible(true);
-        ((Map) field.get(null)).put(NotEnoughBandwidthConfig.class, new NotEnoughBandwidthConfig());
         NamespaceIndexManager.init(List.of());
         // Actual vanilla dispatcher and packet codecs, without bootstrapping a whole game world.
         var builder = new NetworkStateBuilder<ServerPlayPacketListener, RegistryByteBuf, Unit>(NetworkPhase.PLAY, NetworkSide.SERVERBOUND);

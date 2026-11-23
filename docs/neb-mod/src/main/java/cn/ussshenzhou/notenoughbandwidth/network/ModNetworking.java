@@ -1,6 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.network;
 
-import cn.ussshenzhou.notenoughbandwidth.NotEnoughBandwidthConfig;
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.aggregation.AggregationManager;
 import cn.ussshenzhou.notenoughbandwidth.aggregation.PacketAggregationPacket;
 import cn.ussshenzhou.notenoughbandwidth.chunkcache.ChunkCacheManager;
@@ -81,7 +81,7 @@ public class ModNetworking {
             world.getServer().execute(() -> {
                 var chunk = world.getChunkManager().getWorldChunk(pos.x, pos.z);
                 if (chunk != null) {
-                    BitSet lightMask = NotEnoughBandwidthConfig.get().lightStripEnabled ? new BitSet() : null;
+                    BitSet lightMask = NebConfig.get().advanced.lightStripEnabled ? new BitSet() : null;
                     player.networkHandler.sendPacket(
                             new ChunkDataS2CPacket(chunk, world.getLightingProvider(), lightMask, lightMask));
                     LOGGER.debug("Resent chunk ({},{}) after cache miss for {}",

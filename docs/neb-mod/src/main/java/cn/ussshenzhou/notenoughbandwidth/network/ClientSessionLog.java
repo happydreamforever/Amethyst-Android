@@ -1,6 +1,12 @@
 package cn.ussshenzhou.notenoughbandwidth.network;
 
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
+import cn.ussshenzhou.notenoughbandwidth.logging.DebugLog;
+import cn.ussshenzhou.notenoughbandwidth.metrics.ClientWireCounter;
+import cn.ussshenzhou.notenoughbandwidth.metrics.TrafficMeter;
+import cn.ussshenzhou.notenoughbandwidth.metrics.TrafficUnits;
 import com.google.gson.JsonObject;
+import java.nio.file.Path;
 import java.util.UUID;
 import java.util.Map;
 import java.util.HashMap;
@@ -9,11 +15,18 @@ import net.minecraft.network.ClientConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Client-only session diagnostics. Aggregate body counters are not total TCP traffic. */
+/**
+ * Client session reporting. Production output is a few readable lines in the game log
+ * (activation, missing natives, one summary per session); JSON events and periodic summaries go
+ * to the optional debug file ({@code debug.fileLogging}). Aggregate counters cover NEB bodies
+ * only; whole-connection bytes and peaks come from {@link ClientWireCounter}.
+ */
 public final class ClientSessionLog {
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-Session");
     private static final ThreadLocal<Boolean> REPLAYING = ThreadLocal.withInitial(() -> false);
+    private static volatile DebugLog debugLog = DebugLog.DISABLED;
     private static ClientConnection active;
+    private static ClientWireCounter wire;
     private static String session, serverId;
     private static boolean enabled, compact;
     private static long started, lastSummary;
@@ -24,9 +37,18 @@ public final class ClientSessionLog {
 
     private ClientSessionLog() {}
 
+    /** Opens {@code <gameDir>/neb-debug/neb-client-*.jsonl} when debug file logging is on. */
+    public static synchronized void configure(NebConfig.Debug debug, Path gameDir) {
+        debugLog.close();
+        debugLog = debug.fileLogging
+            ? DebugLog.files(gameDir.resolve("neb-debug"), "neb-client", debug.maxFileBytes()) : DebugLog.DISABLED;
+        if (debug.fileLogging) LOGGER.info("[NEB] debug file logging is on: {}", gameDir.resolve("neb-debug"));
+    }
+
     public static synchronized void open(ClientConnection connection) {
         if (active != null) close(active);
         active = connection;
+        wire = ClientWireCounter.install(connection.channel);
         session = UUID.randomUUID().toString(); serverId = ""; enabled = false;
         compact = false;
         started = lastSummary = System.nanoTime();
@@ -66,12 +88,16 @@ public final class ClientSessionLog {
     }
 
     public static synchronized void nativeUnavailable(ClientConnection connection) {
-        if (active == connection) emit("native_unavailable");
+        if (active != connection) return;
+        LOGGER.warn("[NEB] Zstd native library unavailable; this server connection stays uncompressed");
+        emit("native_unavailable");
     }
 
     public static synchronized void enabled(ClientConnection connection, String id) {
         if (active != connection) return;
         serverId = id; enabled = true; compact = NebConnectionRegistry.isCompact(connection);
+        LOGGER.info("[NEB] compression active (protocol {}{}{})", NebConnectionRegistry.isFieldCodec(connection) ? 3 : compact ? 2 : 1,
+            compact ? ", compact headers" : "", NebConnectionRegistry.isFieldCodec(connection) ? ", field codec" : "");
         emit("transport_enabled");
     }
 
@@ -110,10 +136,11 @@ public final class ClientSessionLog {
         finally { REPLAYING.set(previous); }
     }
 
+    /** Render-thread tick: periodic JSON summaries for the debug file. */
     public static synchronized void tick() {
-        if (active == null) return;
+        if (active == null || !debugLog.enabled()) return;
         long now = System.nanoTime();
-        if (now - lastSummary < 10_000_000_000L) return;
+        if (now - lastSummary < NebConfig.get().debug.summaryIntervalSeconds() * 1_000_000_000L) return;
         JsonObject line = snapshot("session_summary");
         double seconds = (now - lastSummary) / 1_000_000_000.0;
         line.addProperty("interval_seconds", seconds);
@@ -124,7 +151,22 @@ public final class ClientSessionLog {
 
     public static synchronized void close(ClientConnection connection) {
         if (active != connection) return;
-        emit("session_closed"); active = null; CONTROL_ARRIVALS.remove(connection);
+        emit("session_closed");
+        if (wire != null && wire.isInstalled() && NebConfig.get().logging.sessionSummary) LOGGER.info("[NEB] {}", summaryLine());
+        active = null; wire = null; CONTROL_ARRIVALS.remove(connection);
+    }
+
+    /** One readable line: whole-connection totals and peaks plus NEB cache counters. */
+    static String summaryLine() {
+        TrafficMeter.Snapshot traffic = wire.snapshot();
+        long since = wire.startedMillis();
+        return "session " + TrafficUnits.duration(traffic.sessionSeconds()) + ": down " + TrafficUnits.bytes(traffic.rxBytes())
+            + ", up " + TrafficUnits.bytes(traffic.txBytes()) + ", avg " + TrafficUnits.rate(traffic.averageBytesPerSecond())
+            + " | peak 1s " + TrafficUnits.peak(traffic, 1, since, false) + ", 10s " + TrafficUnits.peak(traffic, 10, since, true)
+            + ", 60s " + TrafficUnits.peak(traffic, 60, since, true)
+            + " | ~" + traffic.segments() + " TCP packets (+" + TrafficUnits.bytes(traffic.estimatedHeaderBytes()) + " headers est.)"
+            + " | " + (enabled ? "compression active" : "uncompressed") + ", cache replays " + cacheHits
+            + ", full chunks " + fullChunks + ", misses " + cacheMisses;
     }
 
     static synchronized JsonObject snapshot(String event) {
@@ -144,9 +186,18 @@ public final class ClientSessionLog {
         line.addProperty("cache_misses", cacheMisses); line.addProperty("cache_entries_at_open", existingEntries);
         line.addProperty("cache_snapshots_persisted", persistedChunks);
         line.addProperty("cache_snapshot_raw_bytes_persisted", persistedBytes);
+        if (wire != null) {
+            TrafficMeter.Snapshot traffic = wire.snapshot();
+            line.addProperty("wire_scope", "framed game bytes on this socket; tx = upload, rx = download");
+            line.addProperty("wire_tx_bytes", traffic.txBytes()); line.addProperty("wire_rx_bytes", traffic.rxBytes());
+            for (TrafficMeter.Peak peak : traffic.peaks()) {
+                line.addProperty("wire_peak_" + peak.seconds() + "s_Bps", peak.combinedBytesPerSecond());
+            }
+            line.addProperty("wire_tcp_segments_estimate", traffic.segments());
+        }
         return line;
     }
 
     private static void emit(String event) { log(snapshot(event)); }
-    private static void log(JsonObject line) { LOGGER.info("[neb-client] {}", line); }
+    private static void log(JsonObject line) { debugLog.write("neb-client", line); }
 }

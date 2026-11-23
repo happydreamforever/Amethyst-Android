@@ -1,8 +1,8 @@
 # Build and test the NEB integration on Windows
 
-For the consolidated client/server plugin on `feature/network-compression`, use
-[the current setup guide](NETWORK_COMPRESSION_SETUP.md). The instructions below
-describe the older patched-server deployment.
+For the consolidated client/server plugin on `feature/network-bandwidth-optimization`, use
+[the usage guide](NETWORK_COMPRESSION_GUIDE.md) and [the debug guide](NETWORK_COMPRESSION_DEBUG.md).
+The instructions below describe the older patched-server deployment.
 
 Use `feature/neb-integration` from both repositories:
 
