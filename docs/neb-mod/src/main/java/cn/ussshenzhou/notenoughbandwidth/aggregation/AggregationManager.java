@@ -1,5 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.aggregation;
 
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.network.NebConnectionRegistry;
 import cn.ussshenzhou.notenoughbandwidth.util.DefaultChannelPipelineHelper;
 import cn.ussshenzhou.notenoughbandwidth.util.PacketUtil;
@@ -18,17 +19,28 @@ import org.slf4j.LoggerFactory;
 import java.util.*;
 import java.util.concurrent.*;
 
+/**
+ * Queues packets per connection and sends them as one aggregate. On the game client, movement and
+ * tick packets wait up to {@code transport.uploadBatchMs} so several ticks share one network packet;
+ * any other packet sends the batch at once (see {@link UploadBatchPolicy}). A Fabric server keeps
+ * the short {@link AggregationFlushHelper} window for its outgoing batches.
+ */
 public class AggregationManager {
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-Aggregation");
-    private static final int MIN_BATCH_PACKETS = 4;
-    private static final int MAX_EXTRA_CYCLES = 2;
-    private static final ConcurrentHashMap<ClientConnection, ArrayList<AggregatedEncodePacket>> PACKET_BUFFER = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<ClientConnection, Integer> FLUSH_WAIT = new ConcurrentHashMap<>();
+    /** A batch is sent at this many packets regardless of its age. */
+    private static final int MAX_QUEUED = 128;
+    private static final ConcurrentHashMap<ClientConnection, Pending> PACKET_BUFFER = new ConcurrentHashMap<>();
     private static final ScheduledExecutorService TIMER = Executors.newSingleThreadScheduledExecutor(
             new ThreadFactoryBuilder().setNameFormat("NEB-Flush-thread").setDaemon(true).build());
     private static final ArrayList<ScheduledFuture<?>> TASKS = new ArrayList<>();
     private static volatile boolean initialized = false;
     private static final ThreadLocal<Boolean> ORDINARY_SEND = ThreadLocal.withInitial(() -> false);
+
+    /** One connection's queued packets and when the oldest of them was queued. */
+    private static final class Pending {
+        final ArrayList<AggregatedEncodePacket> packets = new ArrayList<>();
+        long firstQueuedNanos;
+    }
 
     public static boolean isOrdinarySend() { return ORDINARY_SEND.get(); }
 
@@ -53,38 +65,44 @@ public class AggregationManager {
 
     public static void takeOver(Packet<?> packet, ClientConnection connection) {
         var type = PacketUtil.getTrueType(packet);
-        var list = PACKET_BUFFER.computeIfAbsent(connection, k -> new ArrayList<>());
-        synchronized (list) {
-            if (list.size() >= 128) flushInternal(connection, list);
-            list.add(new AggregatedEncodePacket(packet, type));
+        var pending = PACKET_BUFFER.computeIfAbsent(connection, k -> new Pending());
+        synchronized (pending) {
+            if (pending.packets.size() >= MAX_QUEUED) flushInternal(connection, pending);
+            if (pending.packets.isEmpty()) pending.firstQueuedNanos = System.nanoTime();
+            pending.packets.add(new AggregatedEncodePacket(packet, type));
+            // An action must not wait behind the movement window; it also carries the queued movement.
+            if (isGameClient(connection) && !UploadBatchPolicy.waits(type)) flushInternal(connection, pending);
         }
     }
 
     private static void flush() {
-        // Purge dead connections without holding a global lock.
-        PACKET_BUFFER.keySet().removeIf(c -> !c.isOpen());
-        FLUSH_WAIT.keySet().removeIf(c -> !c.isOpen());
-        for (var entry : PACKET_BUFFER.entrySet()) {
-            var connection = entry.getKey();
-            var packets = entry.getValue();
-            if (packets == null) {
-                continue;
-            }
-            synchronized (packets) {
-                if (packets.isEmpty()) {
-                    continue;
+        try {
+            // Purge dead connections without holding a global lock.
+            PACKET_BUFFER.keySet().removeIf(c -> !c.isOpen());
+            long now = System.nanoTime();
+            for (var entry : PACKET_BUFFER.entrySet()) {
+                var connection = entry.getKey();
+                var pending = entry.getValue();
+                synchronized (pending) {
+                    if (pending.packets.isEmpty()) continue;
+                    if (!UploadBatchPolicy.due(pending.firstQueuedNanos, now, windowMillis(connection))) continue;
+                    flushInternal(connection, pending);
                 }
-                if (packets.size() < MIN_BATCH_PACKETS) {
-                    int waited = FLUSH_WAIT.getOrDefault(connection, 0);
-                    if (waited < MAX_EXTRA_CYCLES) {
-                        FLUSH_WAIT.put(connection, waited + 1);
-                        continue;
-                    }
-                }
-                FLUSH_WAIT.remove(connection);
-                flushInternal(connection, packets);
             }
+        } catch (RuntimeException failure) {
+            // An exception would cancel the fixed-rate timer and strand every queued packet.
+            LOGGER.error("NEB batch timer failed", failure);
         }
+    }
+
+    /** Upload window on the game client; a Fabric server keeps the short default. */
+    static int windowMillis(ClientConnection connection) {
+        return isGameClient(connection) ? NebConfig.get().transport.uploadBatchMs()
+            : AggregationFlushHelper.getFlushPeriodInMilliseconds();
+    }
+
+    private static boolean isGameClient(ClientConnection connection) {
+        return connection.getSide() == NetworkSide.CLIENTBOUND;
     }
 
     public static void flushConnection(ClientConnection connection) {
@@ -101,30 +119,29 @@ public class AggregationManager {
     }
 
     public static void discardConnection(ClientConnection connection) {
-        var packets = PACKET_BUFFER.remove(connection);
-        if (packets != null) {
-            synchronized (packets) {
-                packets.clear();
+        var pending = PACKET_BUFFER.remove(connection);
+        if (pending != null) {
+            synchronized (pending) {
+                pending.packets.clear();
             }
         }
-        FLUSH_WAIT.remove(connection);
     }
 
     private static void flushConnectionInternal(ClientConnection connection) {
         PACKET_BUFFER.keySet().removeIf(c -> !c.isOpen());
-        FLUSH_WAIT.remove(connection);
-        var packets = PACKET_BUFFER.get(connection);
-        if (packets == null) return;
-        synchronized (packets) {
-            flushInternal(connection, packets);
+        var pending = PACKET_BUFFER.get(connection);
+        if (pending == null) return;
+        synchronized (pending) {
+            flushInternal(connection, pending);
         }
     }
 
-    private static void flushInternal(ClientConnection connection, @Nullable ArrayList<AggregatedEncodePacket> packets) {
+    private static void flushInternal(ClientConnection connection, @Nullable Pending pending) {
         try {
-            if (packets == null || packets.isEmpty()) {
+            if (pending == null || pending.packets.isEmpty()) {
                 return;
             }
+            var packets = pending.packets;
             var listener = connection.getPacketListener();
             if (!connection.isOpen() || listener == null
                     || listener.getPhase() != NetworkPhase.PLAY

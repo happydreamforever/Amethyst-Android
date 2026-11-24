@@ -14,11 +14,13 @@ public final class EarlyTransportCapability {
     public static final Identifier CHANNEL = Identifier.of("neb", "early_transport_v1");
     public static final Identifier COMPACT_CHANNEL = Identifier.of("neb", "compact_aggregate_v1");
     public static final Identifier FIELD_CHANNEL = Identifier.of("neb", "field_codec_v1");
+    /** Accepts bundles, cache references and keep-alives inside aggregates (solecraft.10). */
+    public static final Identifier INLINE_CHANNEL = Identifier.of("neb", "inline_frames_v1");
 
     private EarlyTransportCapability() {}
 
     public static RegistrationPayload advertisement() {
-        return new RegistrationPayload(RegistrationPayload.REGISTER, List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL));
+        return new RegistrationPayload(RegistrationPayload.REGISTER, List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL, INLINE_CHANNEL));
     }
 
     public static void register() {

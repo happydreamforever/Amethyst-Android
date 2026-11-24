@@ -110,7 +110,7 @@ public final class DebugLog implements AutoCloseable {
             } catch (IOException | InterruptedException failure) {
                 closed = true;
                 queue.clear();
-                System.err.println("[NEB] debug log stopped: " + failure);
+                org.slf4j.LoggerFactory.getLogger("NEB-Debug").warn("[NEB] debug log stopped: {}", failure.toString());
             } finally {
                 if (out != null) {
                     try { out.close(); } catch (IOException ignored) { /* Best effort on shutdown. */ }

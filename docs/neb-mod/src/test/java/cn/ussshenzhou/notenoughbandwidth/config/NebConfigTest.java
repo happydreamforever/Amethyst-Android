@@ -26,6 +26,8 @@ class NebConfigTest {
         assertFalse(loaded.debug.packetRecording);
         assertTrue(loaded.logging.sessionSummary);
         assertTrue(loaded.cache.enabled);
+        assertEquals(200, loaded.transport.uploadBatchMs());
+        assertTrue(json.getAsJsonObject("transport").has("uploadBatchMs"), "new keys are written with their defaults");
         assertTrue(NebConfig.skipType("minecraft:chat"));
         assertFalse(NebConfig.skipType("minecraft:move_player_pos"));
     }
@@ -63,10 +65,11 @@ class NebConfigTest {
 
     @Test void missingSectionsGetDefaultsAndOutOfRangeValuesAreClamped() throws Exception {
         Files.writeString(config.resolve(NebConfig.FILE_NAME),
-            "{\"transport\":{\"compressionLevel\":99,\"windowLog\":5},\"debug\":{\"summaryIntervalSeconds\":0}}");
+            "{\"transport\":{\"compressionLevel\":99,\"windowLog\":5,\"uploadBatchMs\":5000},\"debug\":{\"summaryIntervalSeconds\":0}}");
         NebConfig loaded = NebConfig.load(config);
         assertEquals(19, loaded.transport.compressionLevel());
         assertEquals(21, loaded.transport.windowLog());
+        assertEquals(500, loaded.transport.uploadBatchMs());
         assertEquals(1, loaded.debug.summaryIntervalSeconds());
         assertTrue(loaded.cache.enabled);
         assertNotNull(loaded.advanced.blackList);

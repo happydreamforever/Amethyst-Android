@@ -60,9 +60,16 @@ public final class NebConfig {
         public int compressionLevel = 3;
         /** Zstd history window as a power of two, 21-25 (2-32 MiB). */
         public int windowLog = 21;
+        /**
+         * Longest time (ms) movement, tick and keep-alive packets wait to share one upload, 20-500.
+         * Attacks, block use, digging, inventory and chat are always sent immediately. Higher values
+         * mean fewer network packets; the server's ping display rises by up to this much.
+         */
+        public int uploadBatchMs = 200;
 
         public int compressionLevel() { return clamp(compressionLevel, 1, 19); }
         public int windowLog() { return clamp(windowLog, 21, 25); }
+        public int uploadBatchMs() { return clamp(uploadBatchMs, 20, 500); }
     }
 
     public static final class Cache {

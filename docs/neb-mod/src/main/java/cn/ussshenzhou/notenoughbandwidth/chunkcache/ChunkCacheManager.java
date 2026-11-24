@@ -4,6 +4,7 @@ import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog;
 import com.google.common.hash.BloomFilter;
 import com.google.common.hash.Funnels;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.network.ClientConnection;
 import org.jetbrains.annotations.Nullable;
@@ -30,12 +31,22 @@ import java.util.WeakHashMap;
  */
 public class ChunkCacheManager {
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-ChunkCache");
-    private static final int BLOOM_EXPECTED_INSERTIONS = 16384;
+    /**
+     * The manifest filter is sized to the hashes it actually holds, plus room for chunks cached
+     * later in the session (servers older than 1.2.0 add those to the same filter). A fixed
+     * 16,384-entry filter cost 19.6 KB (about 6.7 KB on the wire) on every join, whatever the
+     * cache size; 1.2.0 servers track session additions exactly instead.
+     */
+    static final int BLOOM_MIN_INSERTIONS = 512;
+    static final int BLOOM_SESSION_HEADROOM = 512;
+    /** The Paper plugin rejects filters over 3,071 longs (about 20,500 entries at 1%). */
+    static final int BLOOM_MAX_INSERTIONS = 20_000;
     private static final double BLOOM_FPR = 0.01;
 
     // --- Client state ---
     @Nullable private static ChunkCacheDatabase clientDb;
-    @Nullable private static BloomFilter<Long> clientBloomFilter;
+    /** Hashes stored in the client DB; the manifest filter is built from these when sent. */
+    @Nullable private static LongOpenHashSet clientHashes;
     @Nullable private static Path gameDir;
 
     // How many new chunks must be cached before we push an updated bloom filter to the server.
@@ -57,7 +68,7 @@ public class ChunkCacheManager {
         ExactChunkSnapshots.clear();
         generation++; paperConnection = false; updates.clear(); pendingNewChunks = 0;
         if (clientDb != null) { clientDb.close(); clientDb = null; }
-        clientBloomFilter = null; activeServer = null;
+        clientHashes = null; activeServer = null;
     }
     public static synchronized boolean cacheIfCurrent(long expected, long hash, byte[] bytes) {
         if (expected != generation || clientDb == null) return false;
@@ -103,7 +114,7 @@ public class ChunkCacheManager {
             clientDb.close();
             clientDb = null;
         }
-        clientBloomFilter = null;
+        clientHashes = null;
         pendingNewChunks = 0;
 
         var cfg = NebConfig.get().cache;
@@ -117,14 +128,13 @@ public class ChunkCacheManager {
 
             // Build bloom filter from all stored hashes.
             LongSet hashes = clientDb.getAllHashes();
-            clientBloomFilter = BloomFilter.create(Funnels.longFunnel(), BLOOM_EXPECTED_INSERTIONS, BLOOM_FPR);
-            hashes.forEach((long h) -> clientBloomFilter.put(h));
+            clientHashes = new LongOpenHashSet(hashes);
             LOGGER.info("Chunk cache opened: {} entries in bloom filter for {}", hashes.size(), serverAddress);
             ClientSessionLog.cacheOpened(serverAddress, hashes.size());
         } catch (IOException e) {
             LOGGER.error("Failed to open chunk cache for {}", serverAddress, e);
             clientDb = null;
-            clientBloomFilter = null;
+            clientHashes = null;
         }
     }
 
@@ -134,16 +144,16 @@ public class ChunkCacheManager {
             clientDb.close();
             clientDb = null;
         }
-        clientBloomFilter = null;
+        clientHashes = null;
     }
 
     /** Returns bloom filter bytes to send to the server, or null if cache is disabled/empty. */
     @Nullable
     public static synchronized byte[] getClientBloomFilterBytes() {
-        if (clientBloomFilter == null) return null;
+        if (clientHashes == null) return null;
         try {
             var out = new ByteArrayOutputStream();
-            clientBloomFilter.writeTo(out);
+            manifestFilter(clientHashes).writeTo(out);
             return out.toByteArray();
         } catch (IOException e) {
             LOGGER.error("Failed to serialize bloom filter", e);
@@ -151,15 +161,24 @@ public class ChunkCacheManager {
         }
     }
 
+    /** Bloom filter holding {@code hashes}, sized to them plus session headroom. */
+    static BloomFilter<Long> manifestFilter(LongSet hashes) {
+        int expected = Math.min(BLOOM_MAX_INSERTIONS, Math.max(BLOOM_MIN_INSERTIONS, hashes.size() + BLOOM_SESSION_HEADROOM));
+        BloomFilter<Long> filter = BloomFilter.create(Funnels.longFunnel(), expected, BLOOM_FPR);
+        hashes.forEach((long h) -> filter.put(h));
+        return filter;
+    }
+
     @Nullable
     public static synchronized byte[] getClientCachedChunk(long hash) {
         if (clientDb == null) return null;
         try { return clientDb.get(hash); }
-        catch (RuntimeException corrupt) { clientDb.delete(hash); return null; }
+        catch (RuntimeException corrupt) { clientDb.delete(hash); if (clientHashes != null) clientHashes.remove(hash); return null; }
     }
 
     public static synchronized void deleteClientCachedChunk(long hash) {
         if (clientDb != null) clientDb.delete(hash);
+        if (clientHashes != null) clientHashes.remove(hash);
     }
 
     public static synchronized void cacheChunk(long hash, byte[] data) {
@@ -171,8 +190,8 @@ public class ChunkCacheManager {
             // At most the writer's bounded burst is waiting between the one-second update flushes.
             if (updates.size() > 512) updates.remove(updates.iterator().next());
         }
-        if (clientBloomFilter != null) {
-            clientBloomFilter.put(hash);
+        if (clientHashes != null) {
+            clientHashes.add(hash);
             pendingNewChunks++;
         }
     }
@@ -203,15 +222,13 @@ public class ChunkCacheManager {
         boolean evicted = clientDb.evictIfNeeded();
 
         if (evicted) {
-            rebuildClientBloomFilter(); manifestRefresh = true;
+            refreshClientHashes(); manifestRefresh = true;
         }
     }
 
-    private static void rebuildClientBloomFilter() {
-        LongSet hashes = clientDb.getAllHashes();
-        clientBloomFilter = BloomFilter.create(Funnels.longFunnel(), BLOOM_EXPECTED_INSERTIONS, BLOOM_FPR);
-        hashes.forEach((long h) -> clientBloomFilter.put(h));
-        LOGGER.info("Rebuilt bloom filter after eviction: {} entries", hashes.size());
+    private static void refreshClientHashes() {
+        clientHashes = new LongOpenHashSet(clientDb.getAllHashes());
+        LOGGER.info("Refreshed cache manifest after eviction: {} entries", clientHashes.size());
     }
 
     public static synchronized boolean isClientEnabled() {

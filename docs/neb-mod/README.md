@@ -46,6 +46,16 @@ The Paper adapter enables transport compression and persistent caching. It retai
 Paper/Moonrise chunk tracking; changing client `advanced.dcc*` or `advanced.lightStripEnabled`
 settings does not enable those server features. Keep light stripping disabled with this backend.
 
+Batching (solecraft.10): the client advertises `neb:inline_frames_v1`, so a 1.2.0 server puts
+entity-spawn bundles, cache references (`neb:chunk_hash`) and keep-alives inside its aggregates
+instead of separate packets; the existing expansion before vanilla's `PacketBundler` handles them
+unchanged (`InlineFramesTest`). Uploads wait up to `transport.uploadBatchMs` (default 200, 20-500)
+for movement, tick-end, keep-alive, input, swing and hotbar packets only (`UploadBatchPolicy`);
+every other packet sends the queued batch immediately. The packet recorder now logs through SLF4J
+and bounds its queue by 16 MiB instead of 16 records. The join manifest (`neb:chunk_cache_manifest`)
+is a Bloom filter sized to the cached hashes plus 512 instead of a fixed 16,384 entries, about 1.8 KB
+instead of 19.6 KB for a 956-chunk cache (`ManifestFilterTest`).
+
 Logging (solecraft.9): the game log gets `[NEB] compression active (...)` and one
 `[NEB] session ...` summary per server session with whole-connection totals and peaks
 (`logging.sessionSummary`). The former `[neb-client]` JSON records now go only to
