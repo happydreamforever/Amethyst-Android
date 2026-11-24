@@ -45,6 +45,7 @@ public class ModNetworking {
         PayloadTypeRegistry.playC2S().register(ChunkCacheManifestPayload.TYPE, ChunkCacheManifestPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ChunkRequestPayload.TYPE, ChunkRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ChunkHashPayload.TYPE, ChunkHashPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ChunkCodecPayload.TYPE, ChunkCodecPayload.CODEC);
 
         // Server-side handlers
         ServerPlayNetworking.registerGlobalReceiver(PacketAggregationPacket.TYPE, (payload, context) -> {
@@ -170,6 +171,21 @@ public class ModNetworking {
                 ClientPlayNetworking.send(new ChunkRequestPayload(payload.chunkX(), payload.chunkZ()));
                 LOGGER.warn("Invalid cached chunk; requested current server snapshot", failure);
             } finally { heap.release(); }
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(ChunkCodecPayload.TYPE, (payload, context) -> {
+            if (payload.packet() == null) {
+                // Decoding already logged the reason; the server answers with the ordinary packet.
+                ClientSessionLog.chunkCodecFailed();
+                ClientPlayNetworking.send(new ChunkRequestPayload(payload.chunkX(), payload.chunkZ()));
+                return;
+            }
+            ClientSessionLog.chunkCodec(payload.body().length);
+            SimpleStatManager.inRaw(payload.body().length);
+            // The vanilla handler gets the exact packet it would have decoded itself.
+            ClientSessionLog.replay(() -> payload.packet().apply(context.player().networkHandler));
+            // Replays never re-cache, so save the rebuilt body here: the next visit is then a cache reference.
+            cn.ussshenzhou.notenoughbandwidth.chunkcache.ChunkCacheWriter.save(payload.body());
         });
 
         ClientPlayNetworking.registerGlobalReceiver(StatRespondPayload.TYPE, (payload, context) -> {

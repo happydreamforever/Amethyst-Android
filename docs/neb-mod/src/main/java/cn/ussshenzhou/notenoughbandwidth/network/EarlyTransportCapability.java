@@ -20,7 +20,11 @@ public final class EarlyTransportCapability {
     private EarlyTransportCapability() {}
 
     public static RegistrationPayload advertisement() {
-        return new RegistrationPayload(RegistrationPayload.REGISTER, List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL, INLINE_CHANNEL));
+        var channels = new java.util.ArrayList<>(List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL, INLINE_CHANNEL));
+        // Carries the digest of this client's terrain-codec model, so only an identical server model is used.
+        var codec = cn.ussshenzhou.notenoughbandwidth.chunkcodec.ChunkCodecSupport.get();
+        if (codec != null && cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().transport.chunkCodec) channels.add(codec.capability());
+        return new RegistrationPayload(RegistrationPayload.REGISTER, channels);
     }
 
     public static void register() {

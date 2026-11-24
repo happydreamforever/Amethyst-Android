@@ -92,3 +92,7 @@ The 11.14.01 recordings have dropped/missing completion records; retained-sample
 replays suggest upload-aggregate improvements but cannot establish live savings.
 Test APK/native rendering and fixed-duration framed game-byte rates on the device
 with the existing cache preserved after installing the new paired builds.
+
+## Terrain codec (solecraft.11)
+
+The client advertises `neb:chunk_codec_v1/<digest>` (config `transport.chunkCodec`, default true). Coded chunks are expanded and parsed on the network thread, verified against the server's content hash, saved to the terrain cache and handed to the vanilla handler; a failure falls back to `neb:chunk_request`.

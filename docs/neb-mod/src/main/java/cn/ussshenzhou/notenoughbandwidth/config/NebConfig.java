@@ -66,6 +66,11 @@ public final class NebConfig {
          * mean fewer network packets; the server's ping display rises by up to this much.
          */
         public int uploadBatchMs = 200;
+        /**
+         * Advertise the lossless terrain codec (solecraft.11). The server then sends new chunks in a
+         * compact coding that is rebuilt to the exact vanilla packet here; turn off to receive ordinary packets.
+         */
+        public boolean chunkCodec = true;
 
         public int compressionLevel() { return clamp(compressionLevel, 1, 19); }
         public int windowLog() { return clamp(windowLog, 21, 25); }

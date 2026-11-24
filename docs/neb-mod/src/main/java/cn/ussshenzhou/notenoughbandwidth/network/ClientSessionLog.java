@@ -33,6 +33,7 @@ public final class ClientSessionLog {
     private static long txBody, rxBody, txRaw, rxRaw, previousTx, previousRx;
     private static long txAggregates, rxAggregates;
     private static long fullChunks, cacheHits, cacheMisses, persistedChunks, persistedBytes, existingEntries;
+    private static long codecChunks, codecBodyBytes, codecFailures;
     private static final Map<ClientConnection, Map<String, Long>> CONTROL_ARRIVALS = new WeakHashMap<>();
 
     private ClientSessionLog() {}
@@ -125,6 +126,8 @@ public final class ClientSessionLog {
 
     public static synchronized void cacheHit() { if (active != null) cacheHits++; }
     public static synchronized void cacheMiss() { if (active != null) cacheMisses++; }
+    public static synchronized void chunkCodec(long bodyBytes) { if (active != null) { codecChunks++; codecBodyBytes += bodyBytes; } }
+    public static synchronized void chunkCodecFailed() { if (active != null) codecFailures++; }
     public static synchronized void persisted(long bytes) {
         if (active != null) { persistedChunks++; persistedBytes += bytes; }
     }
@@ -166,7 +169,8 @@ public final class ClientSessionLog {
             + ", 60s " + TrafficUnits.peak(traffic, 60, since, true)
             + " | ~" + traffic.segments() + " TCP packets (+" + TrafficUnits.bytes(traffic.estimatedHeaderBytes()) + " headers est.)"
             + " | " + (enabled ? "compression active" : "uncompressed") + ", cache replays " + cacheHits
-            + ", full chunks " + fullChunks + ", misses " + cacheMisses;
+            + ", full chunks " + fullChunks + ", misses " + cacheMisses
+            + (codecChunks + codecFailures > 0 ? ", coded chunks " + codecChunks + " (" + TrafficUnits.bytes(codecBodyBytes) + " rebuilt), codec failures " + codecFailures : "");
     }
 
     static synchronized JsonObject snapshot(String event) {
@@ -184,6 +188,8 @@ public final class ClientSessionLog {
         line.addProperty("aggregate_identifier_bytes_avoided", compact ? 24 * (txAggregates + rxAggregates) : 0);
         line.addProperty("full_chunks_received", fullChunks); line.addProperty("cache_replays", cacheHits);
         line.addProperty("cache_misses", cacheMisses); line.addProperty("cache_entries_at_open", existingEntries);
+        line.addProperty("coded_chunks", codecChunks); line.addProperty("coded_chunk_body_bytes", codecBodyBytes);
+        line.addProperty("coded_chunk_failures", codecFailures);
         line.addProperty("cache_snapshots_persisted", persistedChunks);
         line.addProperty("cache_snapshot_raw_bytes_persisted", persistedBytes);
         if (wire != null) {

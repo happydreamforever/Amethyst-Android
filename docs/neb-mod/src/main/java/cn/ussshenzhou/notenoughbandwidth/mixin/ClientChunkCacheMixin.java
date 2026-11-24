@@ -16,38 +16,11 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Mixin(ClientPlayNetworkHandler.class)
 public class ClientChunkCacheMixin {
-    private static final Logger LOGGER = LoggerFactory.getLogger("NEB-ChunkCacheWriter");
-    private static final AtomicLong QUEUED = new AtomicLong();
-    private static final ThreadPoolExecutor CACHE_WRITER = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
-        new ArrayBlockingQueue<>(64), runnable -> { Thread thread = new Thread(runnable, "NEB-ChunkCacheWriter"); thread.setDaemon(true); return thread; });
-
     @Inject(method = "onChunkData", at = @At("TAIL"))
     private void nebCacheChunk(ChunkDataS2CPacket packet, CallbackInfo callback) {
         cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.fullChunk();
         if (cn.ussshenzhou.notenoughbandwidth.network.ClientSessionLog.isReplaying()) return;
-        byte[] body = ExactChunkSnapshots.take(packet);
-        if (!NebConfig.get().cache.enabled || !ChunkCacheManager.isClientEnabled()) return;
-        long generation = ChunkCacheManager.generation();
         // A dropped optional capture must not become a differently ordered re-encoding.
-        if (body == null) return;
-        if (QUEUED.addAndGet(body.length) > 16L * 1024 * 1024) { QUEUED.addAndGet(-body.length); return; }
-        try {
-            CACHE_WRITER.execute(() -> {
-                try {
-                    long hash = CacheDigest.hash(body);
-                    if (generation != ChunkCacheManager.generation() || ChunkCacheManager.getClientCachedChunk(hash) != null) return;
-                    if (!ChunkCacheManager.cacheIfCurrent(generation, hash, body)) return;
-                    ChunkCacheManager.evictAndRebuildIfNeeded();
-                    if (ChunkCacheManager.drainAndShouldResend()) {
-                        MinecraftClient.getInstance().execute(() -> {
-                            if (generation != ChunkCacheManager.generation()) return;
-                            byte[] bloom = ChunkCacheManager.getClientBloomFilterBytes();
-                            if (bloom != null) ClientPlayNetworking.send(new ChunkCacheManifestPayload(bloom));
-                        });
-                    }
-                } catch (RuntimeException failure) { LOGGER.warn("Optional cache save skipped", failure); }
-                finally { QUEUED.addAndGet(-body.length); }
-            });
-        } catch (RejectedExecutionException full) { QUEUED.addAndGet(-body.length); }
+        ChunkCacheWriter.save(ExactChunkSnapshots.take(packet));
     }
 }

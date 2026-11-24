@@ -1,0 +1,69 @@
+package cn.ussshenzhou.notenoughbandwidth.chunkcodec;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.security.MessageDigest;
+import java.util.Arrays;
+import java.util.HexFormat;
+import net.minecraft.util.Identifier;
+
+/**
+ * Client side of the terrain codec: the shipped prior, this client's block registry and the channel
+ * name it advertises. The server only sends coded chunks to a client whose channel name equals its own,
+ * which means both ends hold the same prior file, codec version and block-state facts.
+ */
+public final class ChunkCodecSupport {
+    private static final String PRIOR_RESOURCE = "/cn/ussshenzhou/notenoughbandwidth/chunkcodec/prior-1.21.11.bin";
+    private static volatile ChunkCodecSupport instance;
+    private static volatile boolean failed;
+
+    private final ChunkBodyCodec codec;
+    private final Identifier capability;
+
+    private ChunkCodecSupport(ChunkBodyCodec codec, Identifier capability) {
+        this.codec = codec; this.capability = capability;
+    }
+
+    /** The shared instance, or null when the codec is unavailable (nothing is advertised then). */
+    public static ChunkCodecSupport get() {
+        ChunkCodecSupport current = instance;
+        if (current != null || failed) return current;
+        synchronized (ChunkCodecSupport.class) {
+            if (instance == null && !failed) {
+                try { instance = load(new YarnBlockInfo()); }
+                catch (IOException | RuntimeException | LinkageError unavailable) { failed = true; }
+            }
+            return instance;
+        }
+    }
+
+    static ChunkCodecSupport load(BlockInfo info) throws IOException {
+        byte[] priorBytes;
+        try (InputStream in = ChunkCodecSupport.class.getResourceAsStream(PRIOR_RESOURCE)) {
+            if (in == null) throw new IOException("Missing chunk prior");
+            priorBytes = in.readAllBytes();
+        }
+        Prior prior = Prior.read(new ByteArrayInputStream(priorBytes));
+        return new ChunkCodecSupport(new ChunkBodyCodec(prior, info), Identifier.of("neb", "chunk_codec_v1/" + digest(priorBytes, info)));
+    }
+
+    /** Must stay identical to the server's digest: format, prior file bytes, registry fingerprint. */
+    static String digest(byte[] priorBytes, BlockInfo info) {
+        try {
+            MessageDigest sha = MessageDigest.getInstance("SHA-256");
+            sha.update((byte) ChunkBodyCodec.FORMAT);
+            sha.update(priorBytes);
+            sha.update(ByteBuffer.allocate(8).putLong(info.fingerprint()).array());
+            return HexFormat.of().formatHex(Arrays.copyOf(sha.digest(), 8));
+        } catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
+    }
+
+    public Identifier capability() { return capability; }
+
+    /** Rebuilds the chunk body (everything after X/Z); throws when the data is malformed. */
+    public byte[] decode(byte[] encoded, int minY) { return codec.decode(encoded, minY); }
+
+    public ChunkBodyCodec codec() { return codec; }
+}
