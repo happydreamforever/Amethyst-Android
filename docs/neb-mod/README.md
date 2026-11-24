@@ -96,3 +96,11 @@ with the existing cache preserved after installing the new paired builds.
 ## Terrain codec (solecraft.11; palette-order fix in solecraft.12)
 
 The client advertises `neb:chunk_codec_v1/<digest>` (config `transport.chunkCodec`, default true). Coded chunks are expanded and parsed on the network thread, verified against the server's content hash, saved to the terrain cache and handed to the vanilla handler; a failure falls back to `neb:chunk_request`.
+
+## Generation probe (solecraft.13, Stage 2 feasibility)
+
+Does nothing unless `debug.genSpikeChunks` (config file `solecraft-network-compression.json`) is greater than 0, or the game is started with `-Dneb.genSpike=N`. When a server starts (open a singleplayer world; the integrated server counts) it generates a square of N fresh overworld chunks far from spawn and logs one line:
+
+`[NEB-GEN] seed=... chunks=64 (8x8 at chunk x,z) total=... ms (... ms/chunk) call-ms p50=... p95=... max=... | heap before=... MB after=... MB max=... MB | cpus=...`
+
+It changes no packets. Use it to compare chunk-generation speed and memory between devices before deciding whether the client can predict terrain from the world seed.

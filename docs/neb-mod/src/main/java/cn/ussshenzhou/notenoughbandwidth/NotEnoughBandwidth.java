@@ -38,6 +38,7 @@ public class NotEnoughBandwidth implements ModInitializer {
         IndexSyncHandler.registerServer();
         SystemTrafficMonitor.init();
         NebCommand.register();
+        cn.ussshenzhou.notenoughbandwidth.genspike.GenSpike.install();
         LOGGER.info("NEB initialized.");
     }
 

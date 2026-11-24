@@ -105,6 +105,8 @@ public final class NebConfig {
         public int packetRecordingLimitMB = 64;
         /** Log every aggregate's compression ratio at debug level. */
         public boolean verboseAggregation = false;
+        /** Stage 2 probe: generate this many fresh overworld chunks when a server starts and log the time (0 = off). */
+        public int genSpikeChunks = 0;
 
         public int summaryIntervalSeconds() { return clamp(summaryIntervalSeconds, 1, 60); }
         public long maxFileBytes() { return clamp(maxFileSizeMB, 1, 1024) * 1_000_000L; }
