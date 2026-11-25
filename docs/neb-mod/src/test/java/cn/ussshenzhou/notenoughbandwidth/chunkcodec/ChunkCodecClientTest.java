@@ -42,7 +42,7 @@ class ChunkCodecClientTest {
     @Test void capabilityMatchesTheServerNameForTheSameModelAndRegistry() {
         var support = ChunkCodecSupport.get();
         assertNotNull(support, "codec must load with a bootstrapped registry");
-        assertEquals("neb:chunk_codec_v1/0d775cf3523c9eed", support.capability().toString());
+        assertEquals("neb:chunk_codec_v1/c4d5d936ed0c072f", support.capability().toString());
     }
 
     @Test void serverEncodedChunksRebuildByteForByte() throws Exception {
