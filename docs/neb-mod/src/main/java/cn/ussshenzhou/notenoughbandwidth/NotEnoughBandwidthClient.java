@@ -45,6 +45,7 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
             private int ticks;
             public void accept(MinecraftClient client) {
                 ClientSessionLog.tick();
+                cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.tick(client);
                 if (++ticks % 20 != 0 || client.getNetworkHandler() == null) return;
                 byte[] manifest = ChunkCacheManager.takeManifestRefresh();
                 if (manifest != null) ClientPlayNetworking.send(new cn.ussshenzhou.notenoughbandwidth.network.ChunkCacheManifestPayload(manifest));
@@ -88,6 +89,7 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ChunkCacheManager.onClientDisconnect();
+            cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onDisconnect();
             ClientSessionLog.close(handler.getConnection());
             NebConnectionRegistry.markDisabled(handler.getConnection());
             AggregationManager.discardConnection(handler.getConnection());

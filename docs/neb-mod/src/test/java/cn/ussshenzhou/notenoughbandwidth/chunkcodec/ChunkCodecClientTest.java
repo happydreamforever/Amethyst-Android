@@ -6,6 +6,7 @@ import cn.ussshenzhou.notenoughbandwidth.chunkcache.CacheDigest;
 import cn.ussshenzhou.notenoughbandwidth.network.ChunkCodecPayload;
 import io.netty.buffer.Unpooled;
 import java.io.InputStream;
+import java.util.Random;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.DynamicRegistryManager;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -43,6 +44,27 @@ class ChunkCodecClientTest {
         var support = ChunkCodecSupport.get();
         assertNotNull(support, "codec must load with a bootstrapped registry");
         assertEquals("neb:chunk_codec_v1/c4d5d936ed0c072f", support.capability().toString());
+    }
+
+    /** Both repositories build the same baseline from a fixture, so the client can decode the server's golden file. */
+    static int[][] goldenBaseline(byte[] body) {
+        Random random = new Random(11);
+        ChunkBodyCodec.Parsed parsed = ChunkBodyCodec.parse(body);
+        int[][] baseline = new int[parsed.sections.size()][];
+        for (int i = 0; i < baseline.length; i++) {
+            int[] cells = parsed.sections.get(i).cells;
+            if (cells == null || i % 7 == 3) continue;
+            baseline[i] = cells.clone();
+            int[] set = ChunkBodyCodec.sortedDistinct(cells);
+            for (int k = 0; k < 40 && set.length > 1; k++) baseline[i][random.nextInt(4096)] = set[random.nextInt(set.length)];
+        }
+        return baseline;
+    }
+
+    @Test void serverBaselineEncodingRebuildsByteForByte() throws Exception {
+        var support = ChunkCodecSupport.get();
+        byte[] body = resource("chunk-0.bin");
+        assertArrayEquals(body, support.decode(resource("chunk-0.benc"), -64, goldenBaseline(body)));
     }
 
     @Test void serverEncodedChunksRebuildByteForByte() throws Exception {

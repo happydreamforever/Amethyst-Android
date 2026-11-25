@@ -57,7 +57,9 @@ public final class BaselineServer extends MinecraftServer {
     }
 
     /** Starts the server on its own thread for {@code seed}; the world lives in a fresh temporary directory. */
-    public static BaselineServer start(long seed) throws Exception {
+    public static BaselineServer start(long seed) throws Exception { return start(seed, true); }
+
+    public static BaselineServer start(long seed, boolean structures) throws Exception {
         Path dir = Files.createTempDirectory("neb-baseline");
         LevelStorage storage = LevelStorage.create(dir);
         LevelStorage.Session session = storage.createSession("baseline");
@@ -76,7 +78,7 @@ public final class BaselineServer extends MinecraftServer {
             DimensionOptionsRegistryHolder holder = WorldPresets.createDemoOptions(worldgen);
             DimensionOptionsRegistryHolder.DimensionsConfig dims = holder.toConfig(dimensions);
             Lifecycle lifecycle = dims.getLifecycle().add(worldgen.getLifecycle());
-            SaveProperties props = new LevelProperties(info, new GeneratorOptions(seed, true, false), dims.specialWorldProperty(), lifecycle);
+            SaveProperties props = new LevelProperties(info, new GeneratorOptions(seed, structures, false), dims.specialWorldProperty(), lifecycle);
             return new SaveLoading.LoadContext<>(props, dims.toDynamicRegistryManager());
         }, (resources, contents, registries, props) -> new SaveLoader(resources, contents, registries, props), Util.getMainWorkerExecutor(), Runnable::run).get();
         ApiServices services = ApiServices.create(new YggdrasilAuthenticationService(Proxy.NO_PROXY), dir.toFile());

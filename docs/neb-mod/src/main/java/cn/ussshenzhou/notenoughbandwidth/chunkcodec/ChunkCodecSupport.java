@@ -62,6 +62,22 @@ public final class ChunkCodecSupport {
 
     public Identifier capability() { return capability; }
 
+    /** Bump together with the server's value when generation order or region layout changes. */
+    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-ring1/v1";
+
+    /** Must equal the server's baselineCapability(): advertised only by clients that generate the identical baseline. */
+    public Identifier baselineCapability() {
+        try {
+            MessageDigest sha = MessageDigest.getInstance("SHA-256");
+            sha.update(capability.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            sha.update((byte) ChunkBodyCodec.BASELINE_FORMAT);
+            sha.update(BASELINE_GENERATOR.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return Identifier.of("neb", "baseline_v1/" + HexFormat.of().formatHex(Arrays.copyOf(sha.digest(), 8)));
+        } catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
+    }
+
+    public byte[] decode(byte[] encoded, int minY, int[][] baseline) { return codec.decode(encoded, minY, baseline); }
+
     /** Rebuilds the chunk body (everything after X/Z); throws when the data is malformed. */
     public byte[] decode(byte[] encoded, int minY) { return codec.decode(encoded, minY); }
 

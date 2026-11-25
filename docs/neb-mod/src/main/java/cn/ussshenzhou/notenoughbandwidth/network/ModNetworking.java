@@ -46,6 +46,8 @@ public class ModNetworking {
         PayloadTypeRegistry.playC2S().register(ChunkRequestPayload.TYPE, ChunkRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ChunkHashPayload.TYPE, ChunkHashPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ChunkCodecPayload.TYPE, ChunkCodecPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BaselineHelloPayload.TYPE, BaselineHelloPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(BaselineReadyPayload.TYPE, BaselineReadyPayload.CODEC);
 
         // Server-side handlers
         ServerPlayNetworking.registerGlobalReceiver(PacketAggregationPacket.TYPE, (payload, context) -> {
@@ -171,6 +173,11 @@ public class ModNetworking {
                 ClientPlayNetworking.send(new ChunkRequestPayload(payload.chunkX(), payload.chunkZ()));
                 LOGGER.warn("Invalid cached chunk; requested current server snapshot", failure);
             } finally { heap.release(); }
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(BaselineHelloPayload.TYPE, (payload, context) -> {
+            if (cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().transport.baseline)
+                cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onHello(payload.seed(), payload.structures());
         });
 
         ClientPlayNetworking.registerGlobalReceiver(ChunkCodecPayload.TYPE, (payload, context) -> {

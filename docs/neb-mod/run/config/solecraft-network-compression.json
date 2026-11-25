@@ -1,0 +1,45 @@
+{
+  "_readme": "Restart the game after editing. Every key is explained in docs/NETWORK_COMPRESSION_GUIDE.md.",
+  "configVersion": 2,
+  "transport": {
+    "compressionLevel": 3,
+    "windowLog": 21,
+    "uploadBatchMs": 200,
+    "chunkCodec": true,
+    "baseline": true
+  },
+  "cache": {
+    "enabled": true,
+    "maxSizeMB": 256
+  },
+  "logging": {
+    "sessionSummary": true
+  },
+  "debug": {
+    "fileLogging": false,
+    "summaryIntervalSeconds": 10,
+    "maxFileSizeMB": 64,
+    "packetRecording": false,
+    "packetRecordingLimitMB": 64,
+    "verboseAggregation": false,
+    "genSpikeChunks": 0,
+    "genSpikeDump": false,
+    "genSpikeBaselineSeed": ""
+  },
+  "advanced": {
+    "compatibleMode": false,
+    "blackList": [
+      "minecraft:command_suggestion",
+      "minecraft:command_suggestions",
+      "minecraft:commands",
+      "minecraft:player_info_update",
+      "minecraft:player_info_remove"
+    ],
+    "dccSizeLimit": 60,
+    "dccDistance": 5,
+    "dccTimeout": 60,
+    "lightStripEnabled": false,
+    "checkUpdate": false,
+    "serverUUID": "4ee3e443-4073-49bb-aa0a-1fd19a101216"
+  }
+}

@@ -71,6 +71,11 @@ public final class NebConfig {
          * compact coding that is rebuilt to the exact vanilla packet here; turn off to receive ordinary packets.
          */
         public boolean chunkCodec = true;
+        /**
+         * Stage 2 (experimental): generate the server's terrain around you in the background from its world
+         * seed, so new chunks arrive as differences. Needs a server with transport.baseline on; costs CPU and memory.
+         */
+        public boolean baseline = false;
 
         public int compressionLevel() { return clamp(compressionLevel, 1, 19); }
         public int windowLog() { return clamp(windowLog, 21, 25); }
