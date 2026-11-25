@@ -133,7 +133,11 @@ public final class BaselineClient {
             LOGGER.warn("[NEB-BASE] baseline generation unavailable: {}", failure.toString());
         } finally {
             if (server != null) {
-                try { server.stop(true); } catch (RuntimeException ignored) { }
+                try {
+                    // The world is throwaway: saving thousands of chunks only delays the next connection.
+                    for (var world : server.getWorlds()) world.savingDisabled = true;
+                    server.stop(true);
+                } catch (RuntimeException ignored) { }
                 deleteTree(server.directory().toFile());
             }
         }
