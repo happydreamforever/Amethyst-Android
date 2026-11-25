@@ -75,7 +75,7 @@ public final class NebConfig {
          * Stage 2 (experimental): generate the server's terrain around you in the background from its world
          * seed, so new chunks arrive as differences. Needs a server with transport.baseline on; costs CPU and memory.
          */
-        public boolean baseline = false;
+        public boolean baseline = true;
 
         public int compressionLevel() { return clamp(compressionLevel, 1, 19); }
         public int windowLog() { return clamp(windowLog, 21, 25); }
