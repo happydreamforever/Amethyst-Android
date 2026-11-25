@@ -109,6 +109,8 @@ public final class NebConfig {
         public int genSpikeChunks = 0;
         /** With genSpikeChunks: use a fixed origin and write every block state to neb-gen-dump.bin plus one hash per chunk. */
         public boolean genSpikeDump = false;
+        /** Stage 2 prototype: world seed (as text); when set, a hidden headless server generates 3 baseline regions per started server and logs time, heap and fps. */
+        public String genSpikeBaselineSeed = "";
 
         public int summaryIntervalSeconds() { return clamp(summaryIntervalSeconds, 1, 60); }
         public long maxFileBytes() { return clamp(maxFileSizeMB, 1, 1024) * 1_000_000L; }

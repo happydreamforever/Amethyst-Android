@@ -24,6 +24,7 @@ public final class GenSpike {
     private GenSpike() {}
 
     public static void install() {
+        if (baselineSeed() != null) ServerLifecycleEvents.SERVER_STARTED.register(GenSpike::baselineProbe);
         if (requested() <= 0) return;
         ServerLifecycleEvents.SERVER_STARTED.register(GenSpike::run);
         LOGGER.info("[NEB-GEN] generation probe armed for {} chunks", requested());
@@ -34,7 +35,50 @@ public final class GenSpike {
         return fromProperty > 0 ? fromProperty : Math.max(0, NebConfig.get().debug.genSpikeChunks);
     }
 
+    static String baselineSeed() {
+        String p = System.getProperty("neb.baselineProbe");
+        if (p != null && !p.isBlank()) return p.trim();
+        String c = NebConfig.get().debug.genSpikeBaselineSeed;
+        return c == null || c.isBlank() ? null : c.trim();
+    }
+
+    private static void baselineProbe(MinecraftServer outer) {
+        if (outer instanceof BaselineServer) return; // the hidden server fires the same lifecycle events
+        Thread t = new Thread(() -> {
+            try {
+                long seed = Long.parseLong(baselineSeed());
+                int origin = Integer.getInteger("neb.genSpikeOrigin", 200) - 4;
+                Runtime rt = Runtime.getRuntime();
+                long t0 = System.nanoTime();
+                BaselineServer server = BaselineServer.start(seed);
+                while (true) { try { if (server.getOverworld() != null && server.isRunning()) break; } catch (RuntimeException notYet) {} Thread.sleep(200); }
+                LOGGER.info("[NEB-BASE] hidden server up in {} ms, heap used {} MB", (System.nanoTime() - t0) / 1_000_000, (rt.totalMemory() - rt.freeMemory()) >> 20);
+                int regions = Integer.getInteger("neb.baselineRegions", 3);
+                BaselineFps fps = BaselineFps.create();
+                for (int k = 0; k < regions; k++) {
+                    java.util.concurrent.CompletableFuture<java.util.List<net.minecraft.world.chunk.Chunk>> done = new java.util.concurrent.CompletableFuture<>();
+                    final int ox = origin + 8 * k;
+                    long t1 = System.nanoTime();
+                    fps.reset();
+                    server.execute(() -> { try { done.complete(server.generateRegion(ox, origin)); } catch (Throwable e) { done.completeExceptionally(e); } });
+                    java.util.List<net.minecraft.world.chunk.Chunk> chunks = done.get();
+                    long ms = (System.nanoTime() - t1) / 1_000_000;
+                    LOGGER.info("[NEB-BASE] region {} at chunk {},{} generated in {} ms ({} ms/chunk of 100), heap used {} MB of {} MB, fps {}",
+                        k, ox, origin, ms, ms / 100, (rt.totalMemory() - rt.freeMemory()) >> 20, rt.maxMemory() >> 20, fps.summary());
+                    if (k == 0 && Boolean.getBoolean("neb.baselineDump")) {
+                        java.util.concurrent.CompletableFuture<Void> dumped = new java.util.concurrent.CompletableFuture<>();
+                        server.execute(() -> { try { dump(server.getOverworld(), chunks); dumped.complete(null); } catch (Throwable e) { dumped.completeExceptionally(e); } });
+                        dumped.get();
+                    }
+                }
+                server.stop(false);
+            } catch (Throwable e) { LOGGER.warn("[NEB-BASE] failed", e); }
+        }, "neb-baseline-probe");
+        t.setDaemon(true); t.start();
+    }
+
     private static void run(MinecraftServer server) {
+        if (server instanceof BaselineServer) return;
         int wanted = Math.min(requested(), 1024);
         // Run off the thread that started the server so the world finishes loading first.
         Thread worker = new Thread(() -> server.execute(() -> probe(server, wanted)), "neb-gen-probe");
@@ -48,14 +92,24 @@ public final class GenSpike {
         // A random far-away origin so a repeated run generates new chunks instead of reading saved ones.
         boolean dump = NebConfig.get().debug.genSpikeDump || Boolean.getBoolean("neb.genSpikeDump");
         // Dump mode uses a fixed origin so the chunks can be compared with a server-side regeneration.
-        int originX = dump ? -(side / 2) : 300 + (int) (System.nanoTime() % 4000);
-        int originZ = dump ? -(side / 2) : 300 + (int) ((System.nanoTime() >>> 7) % 4000);
+        int shift = Integer.getInteger("neb.genSpikeOrigin", 0);
+        int originX = dump ? shift - (side / 2) : 300 + (int) (System.nanoTime() % 4000);
+        int originZ = dump ? shift - (side / 2) : 300 + (int) ((System.nanoTime() >>> 7) % 4000);
         java.util.List<net.minecraft.world.chunk.Chunk> generated = new java.util.ArrayList<>();
         long[] callNanos = new long[side * side];
         Runtime runtime = Runtime.getRuntime();
         long heapBefore = runtime.totalMemory() - runtime.freeMemory();
         long started = System.nanoTime();
         int index = 0;
+        if (dump && !Boolean.getBoolean("neb.genSpikeSequential")) {
+            // Staged order: every chunk of a 10x10 block (the 8x8 under test plus a ring) to CARVERS first, then
+            // FEATURES one chunk at a time in row-major order, then FULL. Which chunk decorates first decides who
+            // wins where features overlap, so fixing the order makes the result repeatable.
+            for (int dz = -1; dz <= side; dz++) for (int dx = -1; dx <= side; dx++)
+                world.getChunkManager().getChunk(originX + dx, originZ + dz, ChunkStatus.CARVERS, true);
+            for (int dz = -1; dz <= side; dz++) for (int dx = -1; dx <= side; dx++)
+                world.getChunkManager().getChunk(originX + dx, originZ + dz, ChunkStatus.FEATURES, true);
+        }
         for (int dz = 0; dz < side; dz++) {
             for (int dx = 0; dx < side; dx++) {
                 long t0 = System.nanoTime();
