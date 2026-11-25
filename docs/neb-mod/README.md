@@ -107,4 +107,6 @@ Does nothing unless `debug.genSpikeChunks` (config file `solecraft-network-compr
 
 `[NEB-GEN] seed=... chunks=64 (8x8 at chunk x,z) total=... ms (... ms/chunk) call-ms p50=... p95=... max=... | heap before=... MB after=... MB max=... MB | cpus=...`
 
+solecraft.16 adds `debug.genSpikeDump` (or `-Dneb.genSpikeDump=true`): the probe then generates a fixed square around chunk 0,0 instead of a random far-away one, writes every block state to `<gameDir>/neb-gen-dump.bin` and logs one `[NEB-GEN-HASH] chunk x z <hash>` line per chunk plus an `all` line. Compare the dump with a server-side regeneration of the same seed to decide whether the phone's vanilla generation equals Paper's.
+
 It changes no packets. Use it to compare chunk-generation speed and memory between devices before deciding whether the client can predict terrain from the world seed.

@@ -46,7 +46,11 @@ public final class GenSpike {
         ServerWorld world = server.getOverworld();
         int side = gridSide(wanted);
         // A random far-away origin so a repeated run generates new chunks instead of reading saved ones.
-        int originX = 300 + (int) (System.nanoTime() % 4000), originZ = 300 + (int) ((System.nanoTime() >>> 7) % 4000);
+        boolean dump = NebConfig.get().debug.genSpikeDump || Boolean.getBoolean("neb.genSpikeDump");
+        // Dump mode uses a fixed origin so the chunks can be compared with a server-side regeneration.
+        int originX = dump ? -(side / 2) : 300 + (int) (System.nanoTime() % 4000);
+        int originZ = dump ? -(side / 2) : 300 + (int) ((System.nanoTime() >>> 7) % 4000);
+        java.util.List<net.minecraft.world.chunk.Chunk> generated = new java.util.ArrayList<>();
         long[] callNanos = new long[side * side];
         Runtime runtime = Runtime.getRuntime();
         long heapBefore = runtime.totalMemory() - runtime.freeMemory();
@@ -55,7 +59,7 @@ public final class GenSpike {
         for (int dz = 0; dz < side; dz++) {
             for (int dx = 0; dx < side; dx++) {
                 long t0 = System.nanoTime();
-                world.getChunkManager().getChunk(originX + dx, originZ + dz, ChunkStatus.FULL, true);
+                generated.add(world.getChunkManager().getChunk(originX + dx, originZ + dz, ChunkStatus.FULL, true));
                 callNanos[index++] = System.nanoTime() - t0;
             }
         }
@@ -67,6 +71,73 @@ public final class GenSpike {
             String.format("%.1f", percentile(callNanos, 0.50) / 1e6), String.format("%.1f", percentile(callNanos, 0.95) / 1e6),
             String.format("%.1f", percentile(callNanos, 1.0) / 1e6),
             heapBefore >> 20, heapAfter >> 20, runtime.maxMemory() >> 20, runtime.availableProcessors());
+        if (dump) dump(world, generated);
+    }
+
+    /** Writes every block state of the generated chunks to {@code <gameDir>/neb-gen-dump.bin} and logs one hash per chunk. */
+    private static void dump(ServerWorld world, java.util.List<net.minecraft.world.chunk.Chunk> chunks) {
+        java.nio.file.Path file = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("neb-gen-dump.bin");
+        try (java.io.DataOutputStream out = new java.io.DataOutputStream(new java.io.BufferedOutputStream(
+                new java.util.zip.DeflaterOutputStream(java.nio.file.Files.newOutputStream(file))))) {
+            out.writeInt(0x4e474431); // "NGD1"
+            out.writeLong(world.getSeed());
+            out.writeInt(world.getBottomY());
+            out.writeInt(chunks.size());
+            java.security.MessageDigest all = java.security.MessageDigest.getInstance("SHA-256");
+            for (net.minecraft.world.chunk.Chunk chunk : chunks) {
+                java.util.Map<String, Integer> palette = new java.util.LinkedHashMap<>();
+                int sections = chunk.getHeight() >> 4;
+                short[] cells = new short[sections * 4096];
+                java.util.Map<net.minecraft.block.BlockState, Integer> byState = new java.util.HashMap<>();
+                int n = 0;
+                net.minecraft.util.math.BlockPos.Mutable pos = new net.minecraft.util.math.BlockPos.Mutable();
+                for (int s = 0; s < sections; s++) {
+                    for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+                        net.minecraft.block.BlockState state = chunk.getBlockState(pos.set(x, world.getBottomY() + s * 16 + y, z));
+                        Integer id = byState.get(state);
+                        if (id == null) {
+                            String name = stateName(state);
+                            id = palette.computeIfAbsent(name, k -> palette.size());
+                            byState.put(state, id);
+                        }
+                        cells[n++] = (short) (int) id;
+                    }
+                }
+                out.writeInt(chunk.getPos().x); out.writeInt(chunk.getPos().z);
+                out.writeShort(palette.size());
+                for (String name : palette.keySet()) out.writeUTF(name);
+                for (short c : cells) out.writeShort(c);
+                // Hash of the cell names in order, independent of palette order.
+                java.security.MessageDigest content = java.security.MessageDigest.getInstance("SHA-256");
+                String[] names = palette.keySet().toArray(new String[0]);
+                for (short c : cells) { content.update(names[c].getBytes(java.nio.charset.StandardCharsets.UTF_8)); content.update((byte) 10); }
+                byte[] h = content.digest();
+                all.update(h);
+                LOGGER.info("[NEB-GEN-HASH] chunk {} {} {}", chunk.getPos().x, chunk.getPos().z, java.util.HexFormat.of().formatHex(h, 0, 6));
+            }
+            LOGGER.info("[NEB-GEN-HASH] all {} chunks {} dump={}", chunks.size(), java.util.HexFormat.of().formatHex(all.digest(), 0, 8), file);
+        } catch (Exception e) {
+            LOGGER.warn("[NEB-GEN] dump failed", e);
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static String stateName(net.minecraft.block.BlockState state) {
+        StringBuilder sb = new StringBuilder(net.minecraft.registry.Registries.BLOCK.getId(state.getBlock()).toString());
+        java.util.TreeMap<String, String> props = new java.util.TreeMap<>();
+        for (net.minecraft.state.property.Property property : state.getProperties()) {
+            props.put(property.getName(), property.name((Comparable) state.get(property)));
+        }
+        if (!props.isEmpty()) {
+            sb.append('|');
+            boolean first = true;
+            for (java.util.Map.Entry<String, String> e : props.entrySet()) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append(e.getKey()).append('=').append(e.getValue());
+            }
+        }
+        return sb.toString();
     }
 
     static int gridSide(int chunks) {

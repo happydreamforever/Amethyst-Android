@@ -107,6 +107,8 @@ public final class NebConfig {
         public boolean verboseAggregation = false;
         /** Stage 2 probe: generate this many fresh overworld chunks when a server starts and log the time (0 = off). */
         public int genSpikeChunks = 0;
+        /** With genSpikeChunks: use a fixed origin and write every block state to neb-gen-dump.bin plus one hash per chunk. */
+        public boolean genSpikeDump = false;
 
         public int summaryIntervalSeconds() { return clamp(summaryIntervalSeconds, 1, 60); }
         public long maxFileBytes() { return clamp(maxFileSizeMB, 1, 1024) * 1_000_000L; }
