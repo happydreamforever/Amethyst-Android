@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
 public final class BaselineClient {
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-Baseline");
     public static final int REGION = 8;
-    private static final int KEPT = 12, SPAWN_EXCLUSION = 2;
+    private static final int KEPT = 12, SPAWN_EXCLUSION = 1;
     private static volatile BaselineClient active;
     private static final AtomicInteger generations = new AtomicInteger();
 
@@ -34,7 +34,7 @@ public final class BaselineClient {
     private volatile int playerChunkX, playerChunkZ;
     private volatile boolean stopped;
     private Thread thread;
-    private long regionsDone, regionNanos;
+    private long regionsDone, regionNanos, lastIdleLog;
 
     private BaselineClient(long seed, boolean structures) { this.seed = seed; this.structures = structures; }
 
@@ -103,7 +103,13 @@ public final class BaselineClient {
             java.util.Set<Long> failed = new java.util.HashSet<>();
             while (!stopped) {
                 int[] next = nextRegion(spawnRx, spawnRz, failed);
-                if (next == null) { Thread.sleep(500); continue; }
+                if (next == null) {
+                    if (System.nanoTime() - lastIdleLog > 30_000_000_000L) {
+                        lastIdleLog = System.nanoTime();
+                        LOGGER.info("[NEB-BASE] nothing to generate near region {},{} (spawn region {},{}; {} regions held)", regionOf(playerChunkX), regionOf(playerChunkZ), spawnRx, spawnRz, store.size());
+                    }
+                    Thread.sleep(500); continue;
+                }
                 long started = System.nanoTime();
                 BaselineServer s = server;
                 try {
@@ -127,7 +133,7 @@ public final class BaselineClient {
             LOGGER.warn("[NEB-BASE] baseline generation unavailable: {}", failure.toString());
         } finally {
             if (server != null) {
-                try { server.stop(false); } catch (RuntimeException ignored) { }
+                try { server.stop(true); } catch (RuntimeException ignored) { }
                 deleteTree(server.directory().toFile());
             }
         }
@@ -136,7 +142,7 @@ public final class BaselineClient {
     private int[] nextRegion(int spawnRx, int spawnRz, java.util.Set<Long> failed) {
         int prx = regionOf(playerChunkX), prz = regionOf(playerChunkZ);
         int best = Integer.MAX_VALUE; int[] pick = null;
-        for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+        for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
             int rx = prx + dx, rz = prz + dz;
             if (Math.abs(rx - spawnRx) <= SPAWN_EXCLUSION && Math.abs(rz - spawnRz) <= SPAWN_EXCLUSION) continue;
             long k = key(rx, rz);

@@ -63,7 +63,7 @@ public final class ChunkCodecSupport {
     public Identifier capability() { return capability; }
 
     /** Bump together with the server's value when generation order or region layout changes. */
-    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-ring1/v1";
+    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-ring1/v2";
 
     /** Must equal the server's baselineCapability(): advertised only by clients that generate the identical baseline. */
     public Identifier baselineCapability() {
