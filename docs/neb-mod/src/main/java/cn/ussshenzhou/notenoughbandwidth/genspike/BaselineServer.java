@@ -90,20 +90,39 @@ public final class BaselineServer extends MinecraftServer {
 
     /** Generates the 10x10 block around the 8x8 region at chunk origin (ox, oz) in the staged order and returns the inner chunks. */
     public java.util.List<net.minecraft.world.chunk.Chunk> generateRegion(int ox, int oz) {
-        net.minecraft.server.world.ServerWorld world = getOverworld();
-        var cm = world.getChunkManager();
+        var requests = (cn.ussshenzhou.notenoughbandwidth.mixin.ServerChunkManagerInvoker) getOverworld().getChunkManager();
         // Noise, surface and carvers of a chunk depend on nothing generated here, so all of them may run at once
         // (the plugin does the same); from features on, the order decides the result.
         var terrain = new java.util.ArrayList<java.util.concurrent.CompletableFuture<?>>();
-        var requests = (cn.ussshenzhou.notenoughbandwidth.mixin.ServerChunkManagerInvoker) cm;
         for (int z = -1; z <= 8; z++) for (int x = -1; x <= 8; x++)
             terrain.add(requests.neb$getChunkFuture(ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.CARVERS, true));
-        var carved = java.util.concurrent.CompletableFuture.allOf(terrain.toArray(java.util.concurrent.CompletableFuture<?>[]::new));
-        this.runTasks(carved::isDone);
-        for (int z = -1; z <= 8; z++) for (int x = -1; x <= 8; x++) cm.getChunk(ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.FEATURES, true);
+        await(java.util.concurrent.CompletableFuture.allOf(terrain.toArray(java.util.concurrent.CompletableFuture<?>[]::new)));
+        for (int z = -1; z <= 8; z++) for (int x = -1; x <= 8; x++)
+            chunk(requests, ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.FEATURES);
         java.util.List<net.minecraft.world.chunk.Chunk> inner = new java.util.ArrayList<>();
-        for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++) inner.add(cm.getChunk(ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.FULL, true));
+        for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++)
+            inner.add(chunk(requests, ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.FULL));
         return inner;
+    }
+
+    private net.minecraft.world.chunk.Chunk chunk(cn.ussshenzhou.notenoughbandwidth.mixin.ServerChunkManagerInvoker requests,
+                                                  int x, int z, net.minecraft.world.chunk.ChunkStatus status) {
+        var result = await(requests.neb$getChunkFuture(x, z, status, true));
+        net.minecraft.world.chunk.Chunk chunk = result.orElse(null);
+        if (chunk == null) throw new IllegalStateException("chunk " + x + "," + z + " unavailable: " + result.getError());
+        return chunk;
+    }
+
+    /**
+     * Runs the server's tasks until the future is done, sleeping while there is none. Vanilla's own wait wakes
+     * ten thousand times a second, which costs a phone as much processor time as a good part of the generation.
+     * Server thread; a new task or half a millisecond ends each sleep.
+     */
+    private <T> T await(java.util.concurrent.CompletableFuture<T> future) {
+        while (!future.isDone()) {
+            if (!this.runTask()) java.util.concurrent.locks.LockSupport.parkNanos("neb: waiting for terrain", 500_000L);
+        }
+        return future.join();
     }
 
     /**

@@ -234,7 +234,9 @@ mixed pair falls back to ordinary compressed chunks.
   just before the handshake acknowledgment, so the first chunks can already be coded against them. The
   server accepts that report before the transport is active and reads its own copies at join.
 - **The game keeps its workers.** The hidden world has its own small low-priority pool (`HiddenWorkers`,
-  `HiddenWorkerMixin`) and asks for the noise stage of a whole region at once.
+  `HiddenWorkerMixin`) and asks for the noise stage of a whole region at once. While it waits, its server
+  thread sleeps up to half a millisecond at a time (`BaselineServer.await`) instead of vanilla's 0.1 ms
+  wait, which had cost 40% of a processor core during generation.
 - **One check per region** (`BaselineReport.Check`): a digest of the block terrain plus two bytes per
   chunk over light and block entities. The server disputes a region whose digest differs
   (`neb:baseline_dispute`); only then are its chunks reported one by one. Block entity data and an empty
