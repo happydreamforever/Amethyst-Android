@@ -92,7 +92,14 @@ public final class BaselineServer extends MinecraftServer {
     public java.util.List<net.minecraft.world.chunk.Chunk> generateRegion(int ox, int oz) {
         net.minecraft.server.world.ServerWorld world = getOverworld();
         var cm = world.getChunkManager();
-        for (int z = -1; z <= 8; z++) for (int x = -1; x <= 8; x++) cm.getChunk(ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.CARVERS, true);
+        // Noise, surface and carvers of a chunk depend on nothing generated here, so all of them may run at once
+        // (the plugin does the same); from features on, the order decides the result.
+        var terrain = new java.util.ArrayList<java.util.concurrent.CompletableFuture<?>>();
+        var requests = (cn.ussshenzhou.notenoughbandwidth.mixin.ServerChunkManagerInvoker) cm;
+        for (int z = -1; z <= 8; z++) for (int x = -1; x <= 8; x++)
+            terrain.add(requests.neb$getChunkFuture(ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.CARVERS, true));
+        var carved = java.util.concurrent.CompletableFuture.allOf(terrain.toArray(java.util.concurrent.CompletableFuture<?>[]::new));
+        this.runTasks(carved::isDone);
         for (int z = -1; z <= 8; z++) for (int x = -1; x <= 8; x++) cm.getChunk(ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.FEATURES, true);
         java.util.List<net.minecraft.world.chunk.Chunk> inner = new java.util.ArrayList<>();
         for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++) inner.add(cm.getChunk(ox + x, oz + z, net.minecraft.world.chunk.ChunkStatus.FULL, true));
@@ -120,7 +127,7 @@ public final class BaselineServer extends MinecraftServer {
         return chunks.getLoadedChunkCount();
     }
 
-    @Override protected boolean setupServer() { this.loadWorld(); return true; }
+    @Override protected boolean setupServer() { HiddenWorkers.mark(); this.loadWorld(); return true; }
     @Override public LeveledPermissionPredicate getOpPermissionLevel() { return LeveledPermissionPredicate.ALL; }
     @Override public PermissionPredicate getFunctionPermissions() { return PermissionPredicate.NONE; }
     @Override public boolean shouldBroadcastRconToOps() { return false; }

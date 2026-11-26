@@ -1,5 +1,6 @@
 package cn.ussshenzhou.notenoughbandwidth.genspike;
 
+import cn.ussshenzhou.notenoughbandwidth.config.NebConfig;
 import cn.ussshenzhou.notenoughbandwidth.network.BaselineReadyPayload;
 import java.io.File;
 import java.util.ArrayList;
@@ -47,12 +48,16 @@ public final class BaselineClient {
     private final Map<Long, byte[][]> store = new LinkedHashMap<>();
     /** The fingerprints of the held regions' chunks; guarded by {@link #store}. */
     private final Map<Long, byte[][]> prints = new java.util.HashMap<>();
+    /** What the server is told to compare each held region by; guarded by {@link #store}. */
+    private final Map<Long, BaselineReport.Check> regionChecks = new java.util.HashMap<>();
     /**
      * The held regions and the one being generated, in the order their generation started; guarded by
      * {@link #store}. The server generates in this order: light and blocks along region edges depend on it.
      */
     private final java.util.LinkedHashSet<Long> order = new java.util.LinkedHashSet<>();
-    /** Chunks of held regions already reported, and the region lists last sent. Client thread only. */
+    /** Regions whose check was sent, regions the server disputed and chunks of those already reported, and the
+     * region lists last sent. Client thread only. */
+    private final java.util.Set<Long> checked = new java.util.HashSet<>(), disputed = new java.util.HashSet<>();
     private final java.util.Set<Long> reported = new java.util.HashSet<>();
     private java.util.Set<Long> reportedWanted = java.util.Set.of(), reportedHeld = java.util.Set.of();
     private volatile int serverDistance = 8;
@@ -60,6 +65,8 @@ public final class BaselineClient {
     private volatile int playerChunkX, playerChunkZ, viewDistance = 8;
     /** The player is in another dimension: there is nothing to prepare, and positions mean nothing here. */
     private volatile boolean away;
+    /** The player's position in the overworld is known from the world itself. */
+    private volatile boolean located;
     private long lastMemoryLog;
     private boolean leftLogged;
     /** Chunks by which preparation is shifted towards where the player is heading. */
@@ -68,6 +75,15 @@ public final class BaselineClient {
     private volatile boolean stopped;
     private Thread thread;
     private long regionsDone, regionNanos, lastIdleLog;
+    /** Started from what was remembered; the server has not yet said that this is its terrain. */
+    private volatile boolean unconfirmed;
+    private int unconfirmedTicks;
+    /** The server this runs for, as the player entered it; null when unknown. */
+    private volatile String address;
+    private int ticks;
+    /** Ticks in the world after which a server that said nothing is taken not to predict terrain. */
+    private static final int CONFIRM_TICKS = 200, REMEMBER_TICKS = 1200;
+    private static volatile LastPlaces places;
 
     private BaselineClient(long seed, boolean structures) { this.seed = seed; this.structures = structures; }
 
@@ -77,46 +93,121 @@ public final class BaselineClient {
     /** Server hello: start generating. A second hello for the same seed only updates the send distance. */
     public static synchronized void onHello(long seed, boolean structures, int sendDistance, int random) {
         BaselineClient current = active;
-        if (current != null && current.seed == seed && !current.stopped && random == current.random) {
+        if (current != null && current.seed == seed && current.structures == structures && !current.stopped
+                && random == current.random) {
             current.serverDistance = sendDistance;
+            current.unconfirmed = false;
             // A new connection state on the server (it knows nothing yet): report everything again.
             current.forgetReports();
             return;
         }
-        onDisconnect();
-        ServerRandom.use(random); // before the hidden world builds its noise
-        BaselineClient created = new BaselineClient(seed, structures);
-        created.random = random;
-        created.serverDistance = sendDistance;
-        active = created;
-        created.thread = new Thread(created::run, "neb-baseline-client-" + generations.incrementAndGet());
-        created.thread.setDaemon(true);
-        created.thread.setPriority(Thread.MIN_PRIORITY);
-        created.thread.start();
+        String address = current == null ? null : current.address;
+        stop();
+        BaselineClient created = create(seed, structures, sendDistance, random);
+        created.address = address;
+        created.start();
+    }
+
+    /**
+     * Called while connecting: gets the terrain around where the player last was on this server ready, from the
+     * regions kept on this device, so that the first chunks can already be compared with it.
+     */
+    public static synchronized void prepare(String address) {
+        if (address == null || !NebConfig.get().transport.baseline || NebConfig.get().cache.predictionMaxBytes() <= 0) return;
+        LastPlaces.Place place = places().get(address);
+        if (place == null) return;
+        stop();
+        BaselineClient created = create(place.seed(), place.structures(), place.view(), place.random());
+        created.address = address;
+        created.unconfirmed = true;
+        created.playerChunkX = place.x();
+        created.playerChunkZ = place.z();
+        created.viewDistance = Math.max(2, Math.min(place.view(), MinecraftClient.getInstance().options.getViewDistance().getValue() + 1));
+        created.start();
+    }
+
+    /** Sends what is at hand already, ahead of the answer that makes the server send its first chunks. Client thread. */
+    public static void reportEarly() {
+        BaselineClient current = active;
+        if (current != null && current.unconfirmed) current.report();
     }
 
     public static synchronized void onDisconnect() {
+        BaselineClient current = active;
+        if (current != null) current.remember();
+        stop();
+    }
+
+    private static void stop() {
         BaselineClient current = active;
         active = null;
         if (current != null) current.stopped = true;
         ServerRandom.use(0);
     }
 
+    private static BaselineClient create(long seed, boolean structures, int sendDistance, int random) {
+        ServerRandom.use(random); // before the hidden world builds its noise
+        BaselineClient created = new BaselineClient(seed, structures);
+        created.random = random;
+        created.serverDistance = sendDistance;
+        return created;
+    }
+
+    private void start() {
+        active = this;
+        thread = new Thread(this::run, "neb-baseline-client-" + generations.incrementAndGet());
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        thread.start();
+    }
+
+    private static LastPlaces places() {
+        LastPlaces current = places;
+        if (current == null) {
+            current = new LastPlaces(MinecraftClient.getInstance().runDirectory.toPath().resolve("neb_prediction").resolve("last.json"));
+            places = current;
+        }
+        return current;
+    }
+
+    /** Keeps the place for the next connection to this server. */
+    private void remember() {
+        if (address == null || unconfirmed || away || !located) return;
+        places().put(address, new LastPlaces.Place(seed, structures, random, serverDistance, playerChunkX, playerChunkZ));
+    }
+
     /** Called every client tick so the generator follows the player. */
     public static void tick(MinecraftClient client) {
         BaselineClient current = active;
         if (current == null || client.player == null || client.world == null) return;
+        if (current.unconfirmed && ++current.unconfirmedTicks > CONFIRM_TICKS) {
+            // This server does not predict terrain (any more): nothing here is needed.
+            synchronized (BaselineClient.class) { if (active == current) stop(); }
+            return;
+        }
+        var server = client.getCurrentServerEntry();
+        if (server != null) current.address = server.address;
         current.away = !net.minecraft.world.World.OVERWORLD.equals(client.world.getRegistryKey());
         if (current.away) return;
+        current.located = true;
         current.playerChunkX = client.player.getChunkPos().x;
         current.playerChunkZ = client.player.getChunkPos().z;
         // What the server usually sends, not what it sends right now: it may hold far terrain back for a while.
         current.viewDistance = Math.max(2, Math.min(current.serverDistance, client.options.getViewDistance().getValue() + 1));
         current.follow(client.player.getX(), client.player.getZ());
         current.report();
+        if (++current.ticks % REMEMBER_TICKS == 0) current.remember();
+    }
+
+    /** The server's terrain for a region differs somewhere: report its chunks one by one. Client thread. */
+    public static void onDispute(int regionX, int regionZ) {
+        BaselineClient current = active;
+        if (current != null) current.disputed.add(key(regionX, regionZ));
     }
 
     private void forgetReports() {
+        checked.clear();
+        disputed.clear();
         reported.clear();
         reportedWanted = java.util.Set.of();
         reportedHeld = java.util.Set.of();
@@ -146,55 +237,78 @@ public final class BaselineClient {
     }
 
     private void run() {
+        HiddenWorkers.mark();
         BaselineServer server = null;
         try {
-            server = BaselineServer.start(seed, structures);
-            long deadline = System.nanoTime() + 120_000_000_000L;
-            while ((server.getOverworld() == null || !server.isRunning()) && !stopped && System.nanoTime() < deadline) Thread.sleep(100);
-            if (stopped || server.getOverworld() == null) return;
-            LOGGER.info("[NEB-BASE] hidden world ready (seed {})", seed);
+            // Regions kept from before need no generator; it is started for the first one that is missing.
+            RegionCache cache = openCache();
             java.util.Set<Long> failed = new java.util.HashSet<>();
             while (!stopped) {
-                Runtime runtime = Runtime.getRuntime();
-                if (runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory()) < MEMORY_RESERVE) {
-                    if (System.nanoTime() - lastMemoryLog > 60_000_000_000L) {
-                        lastMemoryLog = System.nanoTime();
-                        LOGGER.info("[NEB-BASE] waiting: little memory is free ({} MB heap limit)", runtime.maxMemory() >> 20);
-                    }
-                    Thread.sleep(1000); continue;
-                }
                 if (away) { Thread.sleep(500); continue; }
-                int[] next = nextRegion(failed);
+                // Until the server confirms its terrain, only what is kept already: nothing to slow the connection.
+                boolean keptOnly = unconfirmed;
+                if (keptOnly && cache == null) { Thread.sleep(100); continue; }
+                int[] next = nextRegion(failed, keptOnly ? cache : null);
                 if (next == null) {
                     if (System.nanoTime() - lastIdleLog > 30_000_000_000L) {
                         lastIdleLog = System.nanoTime();
                         LOGGER.info("[NEB-BASE] nothing to generate near region {},{} ({} regions held)", regionOf(playerChunkX), regionOf(playerChunkZ), store.size());
                     }
-                    Thread.sleep(500); continue;
+                    Thread.sleep(keptOnly ? 50 : 500); continue;
                 }
                 long started = System.nanoTime();
-                BaselineServer s = server;
                 synchronized (store) {
                     order.remove(key(next[0], next[1]));
                     order.add(key(next[0], next[1]));
                 }
                 try {
-                    byte[][] region = s.submit(() -> generate(s, next[0], next[1])).join();
+                    byte[][] kept = cache == null ? null : cache.load(key(next[0], next[1]));
+                    byte[][] generated = null;
+                    if (kept == null && keptOnly) { synchronized (store) { order.remove(key(next[0], next[1])); } continue; }
+                    if (kept == null) {
+                        Runtime runtime = Runtime.getRuntime();
+                        if (runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory()) < MEMORY_RESERVE) {
+                            if (System.nanoTime() - lastMemoryLog > 60_000_000_000L) {
+                                lastMemoryLog = System.nanoTime();
+                                LOGGER.info("[NEB-BASE] waiting: little memory is free ({} MB heap limit)", runtime.maxMemory() >> 20);
+                            }
+                            Thread.sleep(1000); continue;
+                        }
+                        if (server == null) {
+                            server = BaselineServer.start(seed, structures);
+                            long deadline = System.nanoTime() + 120_000_000_000L;
+                            while ((server.getOverworld() == null || !server.isRunning()) && !stopped && System.nanoTime() < deadline) Thread.sleep(100);
+                            if (stopped || server.getOverworld() == null) return;
+                            LOGGER.info("[NEB-BASE] hidden world ready (seed {})", seed);
+                        }
+                        BaselineServer s = server;
+                        generated = s.submit(() -> generate(s, next[0], next[1])).join();
+                    }
+                    byte[][] region = kept != null ? kept : generated;
                     byte[][] fingerprints = new byte[region.length][];
                     for (int i = 0; i < region.length; i++) fingerprints[i] = ChunkCodecSupport.fingerprint(region[i]);
+                    var check = new BaselineReport.Check(key(next[0], next[1]), ChunkCodecSupport.regionDigest(fingerprints),
+                        ChunkCodecSupport.regionParts(fingerprints));
                     synchronized (store) {
                         store.put(key(next[0], next[1]), region);
                         prints.put(key(next[0], next[1]), fingerprints);
+                        regionChecks.put(key(next[0], next[1]), check);
                         while (store.size() > KEPT) {
                             long evicted = farthest();
                             store.remove(evicted);
                             prints.remove(evicted);
+                            regionChecks.remove(evicted);
                             order.remove(evicted);
                         }
                     }
-                    regionsDone++; regionNanos += System.nanoTime() - started;
-                    LOGGER.info("[NEB-BASE] region {},{} ready in {} ms (avg {} ms, {} regions)", next[0], next[1],
-                        (System.nanoTime() - started) / 1_000_000, regionNanos / regionsDone / 1_000_000, regionsDone);
+                    if (kept != null) {
+                        LOGGER.info("[NEB-BASE] region {},{} read in {} ms", next[0], next[1], (System.nanoTime() - started) / 1_000_000);
+                    } else {
+                        regionsDone++; regionNanos += System.nanoTime() - started;
+                        LOGGER.info("[NEB-BASE] region {},{} ready in {} ms (avg {} ms, {} regions)", next[0], next[1],
+                            (System.nanoTime() - started) / 1_000_000, regionNanos / regionsDone / 1_000_000, regionsDone);
+                        if (cache != null) cache.save(key(next[0], next[1]), generated);
+                    }
                 } catch (RuntimeException failure) {
                     failed.add(key(next[0], next[1]));
                     synchronized (store) { order.remove(key(next[0], next[1])); }
@@ -217,6 +331,20 @@ public final class BaselineClient {
         }
     }
 
+    /** The regions kept on this device for this world, or null when none are to be kept. */
+    private RegionCache openCache() {
+        long limit = NebConfig.get().cache.predictionMaxBytes();
+        if (limit <= 0) return null;
+        try {
+            return RegionCache.open(MinecraftClient.getInstance().runDirectory.toPath().resolve("neb_prediction"),
+                RegionCache.identity(ChunkCodecSupport.baselineGenerator(), seed, structures,
+                    net.minecraft.SharedConstants.getGameVersion().name(), random), limit);
+        } catch (java.io.IOException | RuntimeException unavailable) {
+            LOGGER.warn("[NEB-BASE] generated terrain cannot be kept: {}", unavailable.toString());
+            return null;
+        }
+    }
+
     /**
      * The regions to hold, most urgent first: those that reach within the view distance plus {@link #AHEAD}
      * chunks of a point a little ahead of the player, nearest to that point first. Regions farther out would
@@ -236,13 +364,13 @@ public final class BaselineClient {
         return near.size() > KEPT ? near.subList(0, KEPT) : near;
     }
 
-    /** The first wanted region that is not held, or null. */
-    private int[] nextRegion(java.util.Set<Long> failed) {
+    /** The first wanted region that is not held, or null; with {@code only}, the first one kept there. */
+    private int[] nextRegion(java.util.Set<Long> failed, RegionCache only) {
         List<int[]> near = wanted();
         synchronized (store) {
             for (int[] region : near) {
                 long key = key(region[0], region[1]);
-                if (!store.containsKey(key) && !failed.contains(key)) return region;
+                if (!store.containsKey(key) && !failed.contains(key) && (only == null || only.has(key))) return region;
             }
         }
         return null;
@@ -294,23 +422,33 @@ public final class BaselineClient {
     }
 
     /**
-     * Tells the server what changed: the regions to generate (in order) and those held, and fingerprints of the held chunks that
-     * came within reach, one chunk beyond the view distance, which is as far as the server sends. Client
-     * thread, every tick; the packet goes out ahead of the movement that brings those chunks into view.
+     * Tells the server what changed: the regions to generate (in order) and those held, with one check for each
+     * newly held region. For a region the server disputed, also the fingerprints of its chunks that came within
+     * reach, one chunk beyond the view distance, which is as far as the server sends. Client thread, every tick;
+     * the packet goes out ahead of the movement that brings those chunks into view.
      */
     private void report() {
         if (!ClientPlayNetworking.canSend(BaselineReadyPayload.TYPE)) return;
         java.util.Set<Long> wantedNow, heldNow;
         List<BaselineReport.Chunk> fresh = new ArrayList<>();
+        List<BaselineReport.Check> checks = new ArrayList<>();
         synchronized (store) {
             heldNow = new java.util.LinkedHashSet<>(store.keySet());
             wantedNow = new java.util.LinkedHashSet<>(order);
-            // The server forgets a region's fingerprints when it leaves the held list.
+            // The server forgets all about a region when it leaves the held list.
+            checked.retainAll(heldNow);
+            disputed.retainAll(heldNow);
             reported.removeIf(chunk -> !heldNow.contains(key(regionOf((int) (long) chunk), regionOf((int) (chunk >> 32)))));
+            for (long region : heldNow) {
+                if (checks.size() < BaselineReport.MAX_REGIONS && checked.add(region)) {
+                    checks.add(regionChecks.get(region));
+                }
+            }
             int reach = viewDistance + 1, px = playerChunkX, pz = playerChunkZ;
             for (int x = px - reach; x <= px + reach; x++) {
                 for (int z = pz - reach; z <= pz + reach && fresh.size() < BaselineReport.MAX_CHUNKS; z++) {
-                    byte[][] region = prints.get(key(regionOf(x), regionOf(z)));
+                    long wholeRegion = key(regionOf(x), regionOf(z));
+                    byte[][] region = disputed.contains(wholeRegion) ? prints.get(wholeRegion) : null;
                     if (region != null && reported.add(((long) z << 32) | (x & 0xffffffffL))) {
                         fresh.add(new BaselineReport.Chunk(x, z, region[Math.floorMod(z, REGION) * REGION + Math.floorMod(x, REGION)]));
                     }
@@ -323,7 +461,7 @@ public final class BaselineClient {
             wantedNow = java.util.Set.of(key(first[0], first[1]));
         }
         boolean lists = !wantedNow.equals(reportedWanted) || !heldNow.equals(reportedHeld);
-        if (!lists && fresh.isEmpty()) return;
+        if (!lists && fresh.isEmpty() && checks.isEmpty()) return;
         long[] wantedList = null, heldList = null;
         if (lists) {
             wantedList = wantedNow.stream().mapToLong(Long::longValue).toArray();
@@ -331,7 +469,7 @@ public final class BaselineClient {
             reportedWanted = wantedNow;
             reportedHeld = heldNow;
         }
-        ClientPlayNetworking.send(new BaselineReadyPayload(new BaselineReport(wantedList, heldList, fresh).write()));
+        ClientPlayNetworking.send(new BaselineReadyPayload(new BaselineReport(wantedList, heldList, checks, fresh).write()));
     }
 
     private static void deleteTree(File file) {

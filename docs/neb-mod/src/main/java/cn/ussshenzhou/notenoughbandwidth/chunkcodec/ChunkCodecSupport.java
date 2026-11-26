@@ -63,7 +63,7 @@ public final class ChunkCodecSupport {
     public Identifier capability() { return capability; }
 
     /** Bump together with the server's value when generation order or region layout changes. */
-    static final String BASELINE_GENERATOR = "1.21.11/fresh-8x8-canonical-mixed/v14";
+    static final String BASELINE_GENERATOR = "1.21.11/fresh-8x8-canonical-mixed/v15";
 
     /** Must equal the server's baselineCapability(): advertised only by clients that generate the identical baseline. */
     public Identifier baselineCapability() {
@@ -72,11 +72,40 @@ public final class ChunkCodecSupport {
             sha.update(capability.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             sha.update((byte) ChunkBodyCodec.BASELINE_FORMAT);
             sha.update(BASELINE_GENERATOR.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return Identifier.of("neb", "baseline_v1/" + HexFormat.of().formatHex(Arrays.copyOf(sha.digest(), 8)));
+            return Identifier.of("neb", "baseline_v2/" + HexFormat.of().formatHex(Arrays.copyOf(sha.digest(), 8)));
         } catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
     }
 
     public byte[] decode(byte[] encoded, int minY, byte[] baseline) { return codec.decode(encoded, minY, baseline); }
+
+    public static String baselineGenerator() { return BASELINE_GENERATOR; }
+
+    /** Bytes at the front of a fingerprint that are checked chunk by chunk: those over light and block entities. */
+    public static final int CHECKED_BY_CHUNK = 2;
+
+    /**
+     * One value for the block terrain of a whole region: its chunks' fingerprints without their first
+     * {@link #CHECKED_BY_CHUNK} bytes, row by row, each preceded by its length. Blocks and biomes come out the
+     * same on both ends; light and block entities differ in some chunks, so those are told one by one
+     * ({@link #regionParts}).
+     */
+    public static long regionDigest(byte[][] fingerprints) {
+        try {
+            MessageDigest sha = MessageDigest.getInstance("SHA-256");
+            for (byte[] fingerprint : fingerprints) {
+                sha.update((byte) fingerprint.length);
+                sha.update(fingerprint, CHECKED_BY_CHUNK, fingerprint.length - CHECKED_BY_CHUNK);
+            }
+            return ByteBuffer.wrap(sha.digest()).getLong();
+        } catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
+    }
+
+    /** The first {@link #CHECKED_BY_CHUNK} bytes of each fingerprint, row by row. */
+    public static byte[] regionParts(byte[][] fingerprints) {
+        byte[] parts = new byte[fingerprints.length * CHECKED_BY_CHUNK];
+        for (int i = 0; i < fingerprints.length; i++) System.arraycopy(fingerprints[i], 0, parts, i * CHECKED_BY_CHUNK, CHECKED_BY_CHUNK);
+        return parts;
+    }
 
     /**
      * Fixed part of a chunk fingerprint: one byte over the light arrays, one over the block entities and light

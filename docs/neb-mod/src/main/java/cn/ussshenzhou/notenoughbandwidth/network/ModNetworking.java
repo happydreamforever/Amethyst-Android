@@ -47,8 +47,10 @@ public class ModNetworking {
         PayloadTypeRegistry.playS2C().register(ChunkHashPayload.TYPE, ChunkHashPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ChunkCodecPayload.TYPE, ChunkCodecPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(LightBatchPayload.TYPE, LightBatchPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BlockBatchPayload.TYPE, BlockBatchPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(LightRequestPayload.TYPE, LightRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BaselineHelloPayload.TYPE, BaselineHelloPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BaselineDisputePayload.TYPE, BaselineDisputePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(BaselineReadyPayload.TYPE, BaselineReadyPayload.CODEC);
 
         // Server-side handlers
@@ -185,6 +187,9 @@ public class ModNetworking {
                 cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onHello(payload.seed(), payload.structures(), payload.sendDistance(), payload.random());
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(BaselineDisputePayload.TYPE, (payload, context) ->
+            cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onDispute(payload.regionX(), payload.regionZ()));
+
         ClientPlayNetworking.registerGlobalReceiver(LightBatchPayload.TYPE, (payload, context) -> {
             java.util.List<cn.ussshenzhou.notenoughbandwidth.chunkcodec.LightFrame.Entry> entries;
             try {
@@ -213,6 +218,19 @@ public class ModNetworking {
                     LOGGER.warn("Could not apply a light update for chunk ({}, {}); requesting the chunk: {}", entry.x(), entry.z(), failure.toString());
                     ClientPlayNetworking.send(new LightRequestPayload(entry.x(), entry.z()));
                 } finally { heap.release(); }
+            }
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(BlockBatchPayload.TYPE, (payload, context) -> {
+            var world = context.client().world;
+            if (world == null) return;
+            try {
+                // What the vanilla handlers of the single update packets do with each block.
+                cn.ussshenzhou.notenoughbandwidth.chunkcodec.BlockBatch.read(payload.frame(), (x, y, z, place, state) ->
+                    world.handleBlockUpdate(new net.minecraft.util.math.BlockPos(x * 16 + (place >> 8), y * 16 + (place & 15),
+                        z * 16 + (place >> 4 & 15)), net.minecraft.block.Block.getStateFromRawId(state), 19));
+            } catch (IllegalArgumentException damaged) {
+                LOGGER.warn("Unreadable block batch: {}", damaged.toString());
             }
         });
 

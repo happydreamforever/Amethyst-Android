@@ -102,6 +102,8 @@ public class IndexSyncHandler {
                 ClientPlayNetworking.send(new ChunkCacheManifestPayload(bloomBytes));
                 LOGGER.info("Sent chunk cache manifest ({} bytes)", bloomBytes.length);
             }
+            // Ahead of the answer: the server sends its first chunks as soon as that arrives.
+            cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.reportEarly();
             ClientPlayNetworking.send(new NebAckPayload());
             // Do not let the aggregation worker send C2S compressed packets
             // ahead of the manifest/ACK while the cache is being opened.

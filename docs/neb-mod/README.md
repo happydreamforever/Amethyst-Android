@@ -224,3 +224,20 @@ mixed pair falls back to ordinary compressed chunks.
   probabilities carried from batch to batch (`LightFrame.Sender`/`Receiver`). About half the updates of a
   recorded walk changed nothing the client did not hold; they now cost a few bytes. A batch that cannot
   be followed is refused, its chunks are requested again and the server starts the probabilities afresh.
+
+## Kept terrain, region checks and block batches (solecraft.31, server plugin 1.17.0)
+
+- **Generated regions are kept** in `<gameDir>/neb_prediction/` (`cache.predictionMaxSizeMB`, `RegionCache`)
+  and read instead of generated. The hidden server starts only for the first region that is missing.
+- **Rejoining.** The last place on each server is remembered (`LastPlaces`). While connecting, the kept
+  regions around it are read (nothing is generated before the server confirms its terrain) and reported
+  just before the handshake acknowledgment, so the first chunks can already be coded against them. The
+  server accepts that report before the transport is active and reads its own copies at join.
+- **The game keeps its workers.** The hidden world has its own small low-priority pool (`HiddenWorkers`,
+  `HiddenWorkerMixin`) and asks for the noise stage of a whole region at once.
+- **One check per region** (`BaselineReport.Check`): a digest of the block terrain plus two bytes per
+  chunk over light and block entities. The server disputes a region whose digest differs
+  (`neb:baseline_dispute`); only then are its chunks reported one by one. Block entity data and an empty
+  compound are written the same way (generator `v15`, capability `neb:baseline_v2/`).
+- **Block batches** (`neb:block_batch`, capability `neb:block_batch_v1`, server `transport.block-batch-ms`):
+  changes of blocks more than 16 blocks from the player, gathered for up to 500 ms (`BlockBatch`).

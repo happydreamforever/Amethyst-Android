@@ -17,13 +17,16 @@
     "PlayerListMixin",
     "ChunkDataSenderMixin",
     "ChunkDataWriteMixin",
-    "LightDataWriteMixin"
+    "LightDataWriteMixin",
+    "HiddenWorkerMixin",
+    "ServerChunkManagerInvoker"
   ],
   "client": [
     "ClientChunkCacheMixin",
     "ClientChunkLightRecomputeMixin",
     "ClientLightStoreMixin",
-    "ClientPlayNetworkHandlerInvoker"
+    "ClientPlayNetworkHandlerInvoker",
+    "ClientServerInfoAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

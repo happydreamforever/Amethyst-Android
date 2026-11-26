@@ -89,7 +89,12 @@ public final class NebConfig {
         /** Cache size limit in MiB, at least 16. */
         public int maxSizeMB = 256;
 
+        /** Terrain the device generated for prediction, under {@code <gameDir>/neb_prediction/}, kept so that returning
+         * to a place needs no new generation. Limit in MiB; 0 keeps none. */
+        public int predictionMaxSizeMB = 256;
+
         public long maxBytes() { return (long) Math.max(16, maxSizeMB) * 1024 * 1024; }
+        public long predictionMaxBytes() { return (long) Math.max(0, predictionMaxSizeMB) * 1024 * 1024; }
     }
 
     public static final class Logging {

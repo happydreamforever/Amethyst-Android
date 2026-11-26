@@ -17,10 +17,10 @@ class EarlyTransportCapabilityTest {
             var decoded = RegistrationPayload.REGISTER_CODEC.decode(bytes);
             assertEquals(java.util.List.of(EarlyTransportCapability.CHANNEL, EarlyTransportCapability.COMPACT_CHANNEL,
                 EarlyTransportCapability.FIELD_CHANNEL, EarlyTransportCapability.INLINE_CHANNEL, EarlyTransportCapability.LIGHT_CHANNEL,
-                EarlyTransportCapability.MOVE_CHANNEL, EarlyTransportCapability.IMPLICIT_CACHE_CHANNEL),
-                decoded.channels().subList(0, 7), "the cache is enabled by default, so it is relied on");
+                EarlyTransportCapability.MOVE_CHANNEL, EarlyTransportCapability.BLOCK_CHANNEL, EarlyTransportCapability.IMPLICIT_CACHE_CHANNEL),
+                decoded.channels().subList(0, 8), "the cache is enabled by default, so it is relied on");
             // The terrain codec adds one more channel carrying its model digest, when the registry is available.
-            if (decoded.channels().size() > 7) assertTrue(decoded.channels().get(7).toString().startsWith("neb:chunk_codec_v1/"));
+            if (decoded.channels().size() > 8) assertTrue(decoded.channels().get(8).toString().startsWith("neb:chunk_codec_v1/"));
             assertFalse(bytes.isReadable());
         } finally { bytes.release(); }
     }
