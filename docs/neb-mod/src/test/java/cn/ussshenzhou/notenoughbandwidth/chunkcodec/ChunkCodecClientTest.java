@@ -46,25 +46,34 @@ class ChunkCodecClientTest {
         assertEquals("neb:chunk_codec_v1/c4d5d936ed0c072f", support.capability().toString());
     }
 
-    /** Both repositories build the same baseline from a fixture, so the client can decode the server's golden file. */
-    static int[][] goldenBaseline(byte[] body) {
+    /**
+     * Both repositories derive the same baseline body from a fixture: every other section has some of its
+     * blocks moved and every third light array some nibbles changed.
+     */
+    static byte[] goldenBaseline(byte[] body) {
         Random random = new Random(11);
+        byte[] out = body.clone();
         ChunkBodyCodec.Parsed parsed = ChunkBodyCodec.parse(body);
-        int[][] baseline = new int[parsed.sections.size()][];
-        for (int i = 0; i < baseline.length; i++) {
-            int[] cells = parsed.sections.get(i).cells;
-            if (cells == null || i % 7 == 3) continue;
-            baseline[i] = cells.clone();
-            int[] set = ChunkBodyCodec.sortedDistinct(cells);
-            for (int k = 0; k < 40 && set.length > 1; k++) baseline[i][random.nextInt(4096)] = set[random.nextInt(set.length)];
+        for (int i = 0; i < parsed.sections.size(); i += 2) {
+            var section = parsed.sections.get(i);
+            if (section.cells == null || section.block.bits == 0) continue;
+            int per = 64 / section.block.bits, longs = (4096 + per - 1) / per;
+            for (int k = 0; k < 3; k++) {
+                int from = random.nextInt(longs - 1), to = random.nextInt(longs - 1);
+                System.arraycopy(body, section.block.dataStart + from * 8, out, section.block.dataStart + to * 8, 8);
+            }
         }
-        return baseline;
+        var tail = LightModel.parse(body, parsed.tailStart, parsed.end);
+        for (int a = 0; a < tail.arrayStart.length; a += 3) {
+            for (int k = 0; k < 5; k++) out[tail.arrayStart[a] + random.nextInt(2048)] ^= 0x11;
+        }
+        return out;
     }
 
     @Test void serverBaselineEncodingRebuildsByteForByte() throws Exception {
         var support = ChunkCodecSupport.get();
         byte[] body = resource("chunk-0.bin");
-        assertArrayEquals(body, support.decode(resource("chunk-0.benc"), -64, goldenBaseline(body)));
+        assertArrayEquals(body, support.decode(resource("chunk-0.benc"), serverMinY(), goldenBaseline(body)));
     }
 
     @Test void serverEncodedChunksRebuildByteForByte() throws Exception {

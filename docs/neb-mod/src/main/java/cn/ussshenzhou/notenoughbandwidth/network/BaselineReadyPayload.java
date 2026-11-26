@@ -8,9 +8,9 @@ import net.minecraft.util.Identifier;
 
 /**
  * Client to server: every 8x8-chunk region whose baseline terrain this client holds right now (keys are
- * z in the high and x in the low 32 bits), plus the 64 chunk fingerprints of the newly generated one.
+ * z in the high and x in the low 32 bits), plus the fingerprints of the 64 chunks of the newly generated one.
  */
-public record BaselineReadyPayload(long[] regions, long added, int[] hashes) implements CustomPayload {
+public record BaselineReadyPayload(long[] regions, long added, byte[] hashes) implements CustomPayload {
     public static final Id<BaselineReadyPayload> TYPE = new Id<>(Identifier.of(ModConstants.NETWORK_NAMESPACE, "baseline_ready"));
     public static final PacketCodec<PacketByteBuf, BaselineReadyPayload> CODEC = PacketCodec.of(BaselineReadyPayload::write, BaselineReadyPayload::read);
     private void write(PacketByteBuf buf) {
@@ -19,7 +19,7 @@ public record BaselineReadyPayload(long[] regions, long added, int[] hashes) imp
             buf.writeInt((int) region);
             buf.writeInt((int) (region >> 32));
             buf.writeBoolean(region == added);
-            if (region == added) for (int hash : hashes) buf.writeInt(hash);
+            if (region == added) buf.writeBytes(hashes);
         }
     }
     private static BaselineReadyPayload read(PacketByteBuf buf) {

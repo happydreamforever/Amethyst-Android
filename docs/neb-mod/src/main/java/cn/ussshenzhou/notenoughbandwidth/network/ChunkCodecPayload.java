@@ -42,8 +42,8 @@ public record ChunkCodecPayload(int chunkX, int chunkZ, long contentHash, byte[]
             ChunkCodecSupport support = ChunkCodecSupport.get();
             if (support == null) throw new IllegalStateException("terrain codec unavailable");
             byte[] body;
-            if (usesBaseline(encoded)) {
-                int[][] baseline = cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.cells(x, z);
+            if (cn.ussshenzhou.notenoughbandwidth.chunkcodec.ChunkBodyCodec.usesBaseline(encoded)) {
+                byte[] baseline = cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.body(x, z);
                 if (baseline == null) throw new IllegalStateException("baseline region not held");
                 body = support.decode(encoded, minY, baseline);
             } else body = support.decode(encoded, minY);
@@ -60,13 +60,6 @@ public record ChunkCodecPayload(int chunkX, int chunkZ, long contentHash, byte[]
             LOGGER.warn("Coded chunk ({}, {}) could not be rebuilt; requesting the ordinary packet: {}", x, z, failure.toString());
             return new ChunkCodecPayload(x, z, hash, null, null);
         }
-    }
-
-    /** The coded stream starts with a varint length of its verbatim part, then the format byte. */
-    private static boolean usesBaseline(byte[] encoded) {
-        int p = 0;
-        while (p < encoded.length && (encoded[p++] & 0x80) != 0) { /* skip varint */ }
-        return p < encoded.length && (encoded[p] & 0xFF) == cn.ussshenzhou.notenoughbandwidth.chunkcodec.ChunkBodyCodec.BASELINE_FORMAT;
     }
 
     @Override public Id<? extends CustomPayload> getId() { return TYPE; }

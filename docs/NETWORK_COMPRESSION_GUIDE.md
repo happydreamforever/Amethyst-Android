@@ -92,11 +92,13 @@ One file: `plugins/SolecraftNetworkCompression/config.yml`. Restart the server a
 | `transport.enabled` | `true` | Offer compressed transport to capable clients. |
 | `transport.batch-wait-ms` | `100` | Longest time server-to-client packets wait to be batched (1-250). Larger means fewer network packets but up to this much extra delay on entity and world updates; chat, teleports and chunk batches never wait. Files from 1.1.x keep their old value (usually 20). |
 | `transport.early-terrain-gate` | `true` | Hold the first terrain until the client's transport is ready, so it is compressed and can use cache references. |
-| `transport.initial-terrain-wait-ms` | `15000` | Give up waiting and send the held terrain after this long (1000-60000). |
+| `transport.initial-terrain-wait-ms` | `45000` | Give up waiting and send the held terrain after this long (1000-60000). |
 | `transport.compact-headers` | `true` | Protocol 2: 5-byte aggregate channel name. |
 | `transport.field-codec` | `true` | Protocol 3: compact keep-alive/tick frames and entity repeats (needs compact-headers). |
 | `transport.inline-frames` | `true` | Put entity-spawn bundles, terrain cache references and keep-alives inside the batches instead of separate packets. Only used with clients that advertise it (solecraft.10+). |
 | `transport.chunk-codec` | `true` | Send uncached terrain in the lossless block-state coding (about 60% smaller before stream compression). Needs `inline-frames` and a solecraft.11+ client with the same model. |
+| `transport.baseline` | `true` | Predict terrain from the world seed on both ends (solecraft.24+). Creates the `neb_baseline` world, sends the seed to the client, and turns itself off when anti-xray is enabled. |
+| `transport.terrain-chunks-per-second` | `0` | Cap on chunks sent to each player per second (Paper's own limit, minimum 1; `0` keeps it). Bounds join, teleport and exploring traffic; terrain appears later. Applies to every player. |
 | `console.enabled` | `true` | Live traffic lines on the console. |
 | `console.interval-seconds` | `10` | One line per player every N seconds; `0` = only connect/disconnect lines. |
 | `console.quiet-below-bytes-per-second` | `0` | Skip a player's line while below this rate; `0` = always print. |

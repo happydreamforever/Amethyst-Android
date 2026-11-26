@@ -63,7 +63,7 @@ public final class ChunkCodecSupport {
     public Identifier capability() { return capability; }
 
     /** Bump together with the server's value when generation order or region layout changes. */
-    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-ring1/v3";
+    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-canonical-sections/v7";
 
     /** Must equal the server's baselineCapability(): advertised only by clients that generate the identical baseline. */
     public Identifier baselineCapability() {
@@ -76,7 +76,30 @@ public final class ChunkCodecSupport {
         } catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
     }
 
-    public byte[] decode(byte[] encoded, int minY, int[][] baseline) { return codec.decode(encoded, minY, baseline); }
+    public byte[] decode(byte[] encoded, int minY, byte[] baseline) { return codec.decode(encoded, minY, baseline); }
+
+    /** Bytes of a chunk fingerprint: two over everything after the sections, then one per section. */
+    public static final int FINGERPRINT_BYTES = 2 + 24;
+
+    /** Same bytes as the server's, compared there before it relies on a baseline chunk. */
+    public static byte[] fingerprint(byte[] baseline) {
+        ChunkBodyCodec.Parsed parsed = ChunkBodyCodec.parse(baseline);
+        byte[] out = new byte[FINGERPRINT_BYTES];
+        int tail = fold(baseline, parsed.tailStart, parsed.end);
+        out[0] = (byte) (tail >>> 8);
+        out[1] = (byte) tail;
+        for (int i = 0; i < parsed.sections.size() && i + 2 < out.length; i++) {
+            int hash = fold(baseline, parsed.sections.get(i).start, parsed.sections.get(i).end);
+            out[i + 2] = (byte) (hash ^ (hash >>> 8));
+        }
+        return out;
+    }
+
+    private static int fold(byte[] bytes, int from, int to) {
+        int hash = 0x811c9dc5;
+        for (int i = from; i < to; i++) hash = (hash ^ (bytes[i] & 0xff)) * 0x01000193;
+        return (hash ^ (hash >>> 16)) & 0xffff;
+    }
 
     /** Rebuilds the chunk body (everything after X/Z); throws when the data is malformed. */
     public byte[] decode(byte[] encoded, int minY) { return codec.decode(encoded, minY); }
