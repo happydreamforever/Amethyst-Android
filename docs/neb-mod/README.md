@@ -113,12 +113,21 @@ solecraft.17 adds a Stage 2 prototype, `debug.genSpikeBaselineSeed` (world seed 
 
 It changes no packets. Use it to compare chunk-generation speed and memory between devices before deciding whether the client can predict terrain from the world seed.
 
-## Stage 2 baseline coding (solecraft.24, server plugin 1.10.0)
+## Stage 2 baseline coding (solecraft.25, server plugin 1.11.0)
 
-On by default (`transport.baseline` in the client config and the plugin's config.yml; the plugin switches it off when anti-xray is on). The server sends its world seed (`neb:baseline_hello`) and a hidden vanilla world on the device generates the 16 8x8-chunk regions nearest the player in a fixed staged order. The server keeps a second overworld, `neb_baseline`, with the same seed, generated the same way.
+On by default (`transport.baseline` in the client config and the plugin's config.yml; the plugin switches it off when anti-xray is on). The server sends its world seed (`neb:baseline_hello`) and a hidden vanilla world on the device generates, in a fixed staged order, up to 16 8x8-chunk regions that reach within the view distance plus 4 chunks of a point 4 chunks ahead of the moving player. The server keeps a second overworld, `neb_baseline`, with the same seed, generated the same way.
 
 Both ends serialize each baseline chunk as a chunk packet body in one canonical form (heightmaps by type, palettes in order of first appearance, recomputed block count). The server writes the chunks it sends to such a client in the same form; the content is unchanged. A Paper server and a vanilla client otherwise serialize identical blocks differently: only 58% of sections matched byte for byte, against 97% in canonical form.
 
-The phone reports the regions it holds (`neb:baseline_ready`) with 26 bytes per chunk of a new region: 2 over the light and 1 per section. Format 6 of the terrain codec then codes a chunk as differences from the server's baseline chunk, using only the parts the client holds identically: one adaptive bit for an identical section, light array, biome container, block-entity list or light mask; changed sections use the block model with a hit/miss bit per cell; changed light arrays a differs bit per nibble. The content-hash check and `neb:chunk_request` remain as the safety net.
+The phone reports the regions it holds (`neb:baseline_ready`) with, per chunk of a new region, 2 bytes over the light, a 3-byte mask of the sections holding more than one block state and 1 byte per such section; single-state sections are assumed equal and remain covered by the content hash. Format 6 of the terrain codec then codes a chunk as differences from the server's baseline chunk, using only the parts the client holds identically: one adaptive bit for an identical section, light array, biome container, block-entity list or light mask; changed sections use the block model with a hit/miss bit per cell; changed light arrays a differs bit per nibble. The content-hash check and `neb:chunk_request` remain as the safety net.
 
 Measured on a desktop client (4 vCPU VM running server and client, view distance 6, 4.3 blocks/s): predicted chunks average 222 B against about 2.1 KB for the rest; walking into new terrain fell from 6.9 KB/s (format 5) to 3.7 KB/s; 1 of 608 predicted chunks failed its check. Not yet measured on a phone, where regions generate far more slowly.
+
+## Light reuse (solecraft.25, server plugin 1.11.0)
+
+A client advertising `neb:light_reuse_v1` keeps the server's last light arrays of each loaded chunk
+(`LightStore`, filled by `ClientLightStoreMixin`). In a light update the server writes an array the
+client already holds as length zero (`neb:light`, inside the aggregates); the client restores it and
+passes the complete vanilla packet to the normal handler. In a test run 3.2 MB of unchanged arrays were
+left out in under five minutes; stream compression already removed much of that, so the measured
+traffic fell only modestly.

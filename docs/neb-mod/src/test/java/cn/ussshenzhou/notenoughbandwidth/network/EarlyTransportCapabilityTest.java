@@ -16,10 +16,10 @@ class EarlyTransportCapabilityTest {
                 "neb:early_transport_v1\0neb:compact_aggregate_v1\0neb:field_codec_v1\0neb:inline_frames_v1"));
             var decoded = RegistrationPayload.REGISTER_CODEC.decode(bytes);
             assertEquals(java.util.List.of(EarlyTransportCapability.CHANNEL, EarlyTransportCapability.COMPACT_CHANNEL,
-                EarlyTransportCapability.FIELD_CHANNEL, EarlyTransportCapability.INLINE_CHANNEL),
-                decoded.channels().subList(0, 4));
+                EarlyTransportCapability.FIELD_CHANNEL, EarlyTransportCapability.INLINE_CHANNEL, EarlyTransportCapability.LIGHT_CHANNEL),
+                decoded.channels().subList(0, 5));
             // The terrain codec adds one more channel carrying its model digest, when the registry is available.
-            if (decoded.channels().size() > 4) assertTrue(decoded.channels().get(4).toString().startsWith("neb:chunk_codec_v1/"));
+            if (decoded.channels().size() > 5) assertTrue(decoded.channels().get(5).toString().startsWith("neb:chunk_codec_v1/"));
             assertFalse(bytes.isReadable());
         } finally { bytes.release(); }
     }

@@ -18,6 +18,7 @@
   "client": [
     "ClientChunkCacheMixin",
     "ClientChunkLightRecomputeMixin",
+    "ClientLightStoreMixin",
     "ClientPlayNetworkHandlerInvoker"
   ],
   "injectors": {

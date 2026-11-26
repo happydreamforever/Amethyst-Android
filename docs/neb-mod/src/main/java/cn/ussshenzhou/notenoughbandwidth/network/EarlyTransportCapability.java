@@ -16,11 +16,13 @@ public final class EarlyTransportCapability {
     public static final Identifier FIELD_CHANNEL = Identifier.of("neb", "field_codec_v1");
     /** Accepts bundles, cache references and keep-alives inside aggregates (solecraft.10). */
     public static final Identifier INLINE_CHANNEL = Identifier.of("neb", "inline_frames_v1");
+    /** Restores light arrays a neb:light frame leaves out (solecraft.25). */
+    public static final Identifier LIGHT_CHANNEL = Identifier.of("neb", "light_reuse_v1");
 
     private EarlyTransportCapability() {}
 
     public static RegistrationPayload advertisement() {
-        var channels = new java.util.ArrayList<>(List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL, INLINE_CHANNEL));
+        var channels = new java.util.ArrayList<>(List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL, INLINE_CHANNEL, LIGHT_CHANNEL));
         // Carries the digest of this client's terrain-codec model, so only an identical server model is used.
         var codec = cn.ussshenzhou.notenoughbandwidth.chunkcodec.ChunkCodecSupport.get();
         if (codec != null && cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().transport.chunkCodec) {

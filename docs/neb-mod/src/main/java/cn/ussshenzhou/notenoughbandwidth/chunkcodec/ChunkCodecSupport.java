@@ -63,7 +63,7 @@ public final class ChunkCodecSupport {
     public Identifier capability() { return capability; }
 
     /** Bump together with the server's value when generation order or region layout changes. */
-    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-canonical-sections/v7";
+    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-canonical-mixed/v8";
 
     /** Must equal the server's baselineCapability(): advertised only by clients that generate the identical baseline. */
     public Identifier baselineCapability() {
@@ -78,21 +78,33 @@ public final class ChunkCodecSupport {
 
     public byte[] decode(byte[] encoded, int minY, byte[] baseline) { return codec.decode(encoded, minY, baseline); }
 
-    /** Bytes of a chunk fingerprint: two over everything after the sections, then one per section. */
-    public static final int FINGERPRINT_BYTES = 2 + 24;
+    /** Fixed part of a chunk fingerprint: two bytes over the light and a 24-bit mask of mixed sections. */
+    public static final int FINGERPRINT_HEAD = 5;
+    private static final int FINGERPRINT_SECTIONS = 24;
 
-    /** Same bytes as the server's, compared there before it relies on a baseline chunk. */
+    /**
+     * What both ends compare before relying on a baseline chunk: two bytes over everything after the
+     * sections (mostly light), a mask of the sections holding more than one block state, and one byte over
+     * each of those. Sections of a single state, mostly sky, are assumed equal when both ends see them so;
+     * the content hash of the rebuilt chunk still covers them.
+     */
     public static byte[] fingerprint(byte[] baseline) {
         ChunkBodyCodec.Parsed parsed = ChunkBodyCodec.parse(baseline);
-        byte[] out = new byte[FINGERPRINT_BYTES];
-        int tail = fold(baseline, parsed.tailStart, parsed.end);
+        byte[] out = new byte[FINGERPRINT_HEAD + FINGERPRINT_SECTIONS];
+        int tail = fold(baseline, parsed.tailStart, parsed.end), mask = 0, length = FINGERPRINT_HEAD;
+        for (int i = 0; i < parsed.sections.size() && i < FINGERPRINT_SECTIONS; i++) {
+            var section = parsed.sections.get(i);
+            if (section.block.bits == 0) continue;
+            mask |= 1 << i;
+            int hash = fold(baseline, section.start, section.end);
+            out[length++] = (byte) (hash ^ (hash >>> 8));
+        }
         out[0] = (byte) (tail >>> 8);
         out[1] = (byte) tail;
-        for (int i = 0; i < parsed.sections.size() && i + 2 < out.length; i++) {
-            int hash = fold(baseline, parsed.sections.get(i).start, parsed.sections.get(i).end);
-            out[i + 2] = (byte) (hash ^ (hash >>> 8));
-        }
-        return out;
+        out[2] = (byte) (mask >>> 16);
+        out[3] = (byte) (mask >>> 8);
+        out[4] = (byte) mask;
+        return Arrays.copyOf(out, length);
     }
 
     private static int fold(byte[] bytes, int from, int to) {

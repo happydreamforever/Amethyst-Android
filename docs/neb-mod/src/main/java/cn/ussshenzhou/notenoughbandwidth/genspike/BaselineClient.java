@@ -30,13 +30,18 @@ public final class BaselineClient {
     public static final int REGION = 8;
     /** Only the nearest KEPT regions are generated and held, so a finished region is never evicted and rebuilt in a loop. */
     private static final int KEPT = 16;
+    /** How far beyond the view distance, and how far towards the direction of travel, terrain is prepared (chunks). */
+    private static final int AHEAD = 4;
     private static volatile BaselineClient active;
     private static final AtomicInteger generations = new AtomicInteger();
 
     private final long seed;
     private final boolean structures;
     private final Map<Long, byte[][]> store = new LinkedHashMap<>();
-    private volatile int playerChunkX, playerChunkZ;
+    private volatile int playerChunkX, playerChunkZ, viewDistance = 8;
+    /** Chunks by which preparation is shifted towards where the player is heading. */
+    private volatile int aheadX, aheadZ;
+    private double lastX = Double.NaN, lastZ, speedX, speedZ;
     private volatile boolean stopped;
     private Thread thread;
     private long regionsDone, regionNanos, lastIdleLog;
@@ -71,6 +76,21 @@ public final class BaselineClient {
         if (current == null || client.player == null) return;
         current.playerChunkX = client.player.getChunkPos().x;
         current.playerChunkZ = client.player.getChunkPos().z;
+        current.viewDistance = client.options.getClampedViewDistance();
+        current.follow(client.player.getX(), client.player.getZ());
+    }
+
+    /** Smooths the movement over a few seconds (called once per tick); a teleport starts afresh. */
+    private void follow(double x, double z) {
+        double dx = x - lastX, dz = z - lastZ;
+        if (!(Math.abs(dx) + Math.abs(dz) < 32)) { dx = 0; dz = 0; speedX = 0; speedZ = 0; }
+        lastX = x; lastZ = z;
+        speedX += (dx - speedX) * 0.02;
+        speedZ += (dz - speedZ) * 0.02;
+        double speed = Math.hypot(speedX, speedZ);
+        // Slower than one block per second counts as standing.
+        aheadX = speed < 0.05 ? 0 : (int) Math.round(AHEAD * speedX / speed);
+        aheadZ = speed < 0.05 ? 0 : (int) Math.round(AHEAD * speedZ / speed);
     }
 
     /** The baseline chunk body for this chunk, or null when its region is not held. */
@@ -134,13 +154,20 @@ public final class BaselineClient {
         }
     }
 
-    /** The first missing region among the KEPT nearest usable ones around the player, or null. */
+    /**
+     * The first missing region among those that reach within the view distance plus {@link #AHEAD} chunks of
+     * a point a little ahead of the player, nearest to that point first, or null. Regions farther out would
+     * mostly never be asked for, and each one costs generation work and an upload of fingerprints.
+     */
     private int[] nextRegion(java.util.Set<Long> failed) {
-        int prx = regionOf(playerChunkX), prz = regionOf(playerChunkZ);
+        int px = playerChunkX + aheadX, pz = playerChunkZ + aheadZ, reach = viewDistance + AHEAD;
         List<int[]> near = new ArrayList<>();
-        for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
-            int rx = prx + dx, rz = prz + dz;
-            if (!failed.contains(key(rx, rz))) near.add(new int[] {rx, rz, dx * dx + dz * dz});
+        for (int rz = regionOf(pz - reach); rz <= regionOf(pz + reach); rz++) {
+            for (int rx = regionOf(px - reach); rx <= regionOf(px + reach); rx++) {
+                // Distance in chunks from that point to the region's centre.
+                int dx = rx * REGION + REGION / 2 - px, dz = rz * REGION + REGION / 2 - pz;
+                if (!failed.contains(key(rx, rz))) near.add(new int[] {rx, rz, dx * dx + dz * dz});
+            }
         }
         near.sort(java.util.Comparator.comparingInt(region -> region[2]));
         synchronized (store) {
@@ -188,11 +215,12 @@ public final class BaselineClient {
 
     /** Tells the server which regions are held now, with chunk fingerprints for the new one. */
     private void report(long added, byte[][] region) {
-        byte[] hashes = new byte[region.length * ChunkCodecSupport.FINGERPRINT_BYTES];
-        for (int slot = 0; slot < region.length; slot++) {
-            System.arraycopy(ChunkCodecSupport.fingerprint(region[slot]), 0, hashes,
-                slot * ChunkCodecSupport.FINGERPRINT_BYTES, ChunkCodecSupport.FINGERPRINT_BYTES);
+        var out = new java.io.ByteArrayOutputStream();
+        for (byte[] body : region) {
+            byte[] fingerprint = ChunkCodecSupport.fingerprint(body);
+            out.write(fingerprint, 0, fingerprint.length);
         }
+        byte[] hashes = out.toByteArray();
         List<Long> held;
         synchronized (store) { held = new ArrayList<>(store.keySet()); }
         long[] regions = held.stream().mapToLong(Long::longValue).toArray();

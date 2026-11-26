@@ -46,6 +46,7 @@ public class ModNetworking {
         PayloadTypeRegistry.playC2S().register(ChunkRequestPayload.TYPE, ChunkRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ChunkHashPayload.TYPE, ChunkHashPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ChunkCodecPayload.TYPE, ChunkCodecPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(LightReusePayload.TYPE, LightReusePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BaselineHelloPayload.TYPE, BaselineHelloPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(BaselineReadyPayload.TYPE, BaselineReadyPayload.CODEC);
 
@@ -178,6 +179,22 @@ public class ModNetworking {
         ClientPlayNetworking.registerGlobalReceiver(BaselineHelloPayload.TYPE, (payload, context) -> {
             if (cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().transport.baseline)
                 cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onHello(payload.seed(), payload.structures());
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(LightReusePayload.TYPE, (payload, context) -> {
+            var heap = Unpooled.buffer(payload.data().length + 16);
+            try {
+                var input = new net.minecraft.network.PacketByteBuf(heap);
+                input.writeVarInt(payload.chunkX());
+                input.writeVarInt(payload.chunkZ());
+                input.writeBytes(cn.ussshenzhou.notenoughbandwidth.chunkcache.LightStore.restore(payload.chunkX(), payload.chunkZ(), payload.data()));
+                // The vanilla handler gets the complete update the server would have sent.
+                var update = net.minecraft.network.packet.s2c.play.LightUpdateS2CPacket.CODEC.decode(input);
+                ClientSessionLog.replay(() -> update.apply(context.player().networkHandler));
+            } catch (RuntimeException failure) {
+                LOGGER.warn("Could not restore a light update for chunk ({}, {}); requesting the chunk", payload.chunkX(), payload.chunkZ(), failure);
+                ClientPlayNetworking.send(new ChunkRequestPayload(payload.chunkX(), payload.chunkZ()));
+            } finally { heap.release(); }
         });
 
         ClientPlayNetworking.registerGlobalReceiver(ChunkCodecPayload.TYPE, (payload, context) -> {
