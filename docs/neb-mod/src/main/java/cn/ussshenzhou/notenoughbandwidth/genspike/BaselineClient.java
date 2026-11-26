@@ -24,13 +24,14 @@ import org.slf4j.LoggerFactory;
 public final class BaselineClient {
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-Baseline");
     public static final int REGION = 8;
-    private static final int KEPT = 12, SPAWN_EXCLUSION = 1;
+    /** Only the nearest KEPT regions are generated and held, so a finished region is never evicted and rebuilt in a loop. */
+    private static final int KEPT = 16, SPAWN_EXCLUSION = 1;
     private static volatile BaselineClient active;
     private static final AtomicInteger generations = new AtomicInteger();
 
     private final long seed;
     private final boolean structures;
-    private final Map<Long, short[][][]> store = new LinkedHashMap<>(16, 0.75f, true);
+    private final Map<Long, short[][][]> store = new LinkedHashMap<>();
     private volatile int playerChunkX, playerChunkZ;
     private volatile boolean stopped;
     private Thread thread;
@@ -116,12 +117,12 @@ public final class BaselineClient {
                     short[][][] region = s.submit(() -> generate(s, next[0], next[1])).join();
                     synchronized (store) {
                         store.put(key(next[0], next[1]), region);
-                        while (store.size() > KEPT) { var it = store.keySet().iterator(); it.next(); it.remove(); }
+                        while (store.size() > KEPT) store.remove(farthest());
                     }
                     regionsDone++; regionNanos += System.nanoTime() - started;
                     LOGGER.info("[NEB-BASE] region {},{} ready in {} ms (avg {} ms, {} regions)", next[0], next[1],
                         (System.nanoTime() - started) / 1_000_000, regionNanos / regionsDone / 1_000_000, regionsDone);
-                    report();
+                    report(key(next[0], next[1]), region);
                 } catch (RuntimeException failure) {
                     failed.add(key(next[0], next[1]));
                     LOGGER.warn("[NEB-BASE] region {},{} failed: {}", next[0], next[1], failure.toString());
@@ -143,17 +144,32 @@ public final class BaselineClient {
         }
     }
 
+    /** The first missing region among the KEPT nearest usable ones around the player, or null. */
     private int[] nextRegion(int spawnRx, int spawnRz, java.util.Set<Long> failed) {
         int prx = regionOf(playerChunkX), prz = regionOf(playerChunkZ);
-        int best = Integer.MAX_VALUE; int[] pick = null;
+        List<int[]> near = new ArrayList<>();
         for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
             int rx = prx + dx, rz = prz + dz;
             if (Math.abs(rx - spawnRx) <= SPAWN_EXCLUSION && Math.abs(rz - spawnRz) <= SPAWN_EXCLUSION) continue;
-            long k = key(rx, rz);
-            if (failed.contains(k)) continue;
-            synchronized (store) { if (store.containsKey(k)) continue; }
-            int distance = dx * dx + dz * dz;
-            if (distance < best) { best = distance; pick = new int[] {rx, rz}; }
+            if (!failed.contains(key(rx, rz))) near.add(new int[] {rx, rz, dx * dx + dz * dz});
+        }
+        near.sort(java.util.Comparator.comparingInt(region -> region[2]));
+        synchronized (store) {
+            for (int[] region : near.subList(0, Math.min(KEPT, near.size()))) {
+                if (!store.containsKey(key(region[0], region[1]))) return region;
+            }
+        }
+        return null;
+    }
+
+    /** The held region farthest from the player; callers hold the store lock. */
+    private long farthest() {
+        int prx = regionOf(playerChunkX), prz = regionOf(playerChunkZ);
+        long pick = 0, best = -1;
+        for (long k : store.keySet()) {
+            long dx = (int) k - prx, dz = (int) (k >> 32) - prz;
+            long distance = dx * dx + dz * dz;
+            if (distance > best) { best = distance; pick = k; }
         }
         return pick;
     }
@@ -182,15 +198,26 @@ public final class BaselineClient {
         return out;
     }
 
-    /** Tells the server which regions are held now. */
-    private void report() {
-        List<Integer> flat = new ArrayList<>();
-        synchronized (store) {
-            for (long k : store.keySet()) { flat.add((int) k); flat.add((int) (k >> 32)); }
+    /** FNV-1a over every block-state id, identical to the server's, so it only codes against equal terrain. */
+    static int fingerprint(short[][] chunk) {
+        int hash = 0x811c9dc5;
+        for (short[] section : chunk) {
+            for (int i = 0; i < 4096; i++) hash = (hash ^ section[section.length == 1 ? 0 : i]) * 0x01000193;
         }
-        int[] regions = flat.stream().mapToInt(Integer::intValue).toArray();
+        return hash;
+    }
+
+    /** Tells the server which regions are held now, with chunk fingerprints for the new one. */
+    private void report(long added, short[][][] region) {
+        int[] hashes = new int[region.length];
+        for (int slot = 0; slot < region.length; slot++) hashes[slot] = fingerprint(region[slot]);
+        List<Long> held;
+        synchronized (store) { held = new ArrayList<>(store.keySet()); }
+        long[] regions = held.stream().mapToLong(Long::longValue).toArray();
         MinecraftClient.getInstance().execute(() -> {
-            if (!stopped && ClientPlayNetworking.canSend(BaselineReadyPayload.TYPE)) ClientPlayNetworking.send(new BaselineReadyPayload(regions));
+            if (!stopped && ClientPlayNetworking.canSend(BaselineReadyPayload.TYPE)) {
+                ClientPlayNetworking.send(new BaselineReadyPayload(regions, added, hashes));
+            }
         });
     }
 
