@@ -150,3 +150,35 @@ needed. The client rebuilds the complete vanilla packet and passes it to the nor
 not hold the base or the check differs, it applies nothing and sends `neb:light_request`; the server
 forgets that chunk's light and sends the chunk again (at most 512 per connection). This replaces the
 light reuse of solecraft.25; with an older client or server, light updates are sent as vanilla.
+
+## Cheaper prediction, joins and uploads (solecraft.28, server plugin 1.14.0)
+
+Both sides must be updated together: the chunk coding and the prediction have new capability names, so a
+mixed pair falls back to ordinary compressed chunks.
+
+- **Reports.** `neb:baseline_ready` now carries a `BaselineReport`: the regions the client wants (most
+  urgent first) and holds, sent when either set changes, and a fingerprint of each held chunk shortly
+  before the server may send it (one chunk beyond the view distance, once per chunk). A neighbouring
+  chunk costs one byte of position, three bytes of head and one byte per mixed section. The server
+  generates only the regions clients ask for, instead of everything within view distance plus 8, and runs
+  the order-independent terrain stage (to carvers) of a region in parallel.
+- **Fingerprint hash.** The 16-bit fold now ends with a mixing step. Without it a section differing by a
+  single block passed the one-byte check about one time in 25 (4 of 99 recorded cases; the cause of every
+  rebuild failure examined); with it, none of those 99 did.
+- **Failures.** A predicted chunk that cannot be rebuilt is requested with `neb:chunk_request` as before,
+  but the server now answers with the compact coding without prediction, and only falls back to the
+  ordinary packet if that fails too.
+- **Chunk frames.** `neb:chunk_v2` is zigzag x and z, 4 bytes of the content hash, the minimum height in
+  sections and the coded body, whose first byte now also flags trusted light, all sections usable and the
+  usual three heightmaps.
+- **Joins and teleports** (server `transport.near-terrain-first`): only send distance 2 at first, widened as
+  the client's reports and the server's regions cover more, restored when complete, when the client already
+  stores the terrain, when progress stops, or after 45 s. `neb:baseline_hello` carries the usual send
+  distance, so the client keeps preparing for that.
+- **Uploads.** Movement packets are written by `MoveCodec` (server `transport.compact-movement`, channel
+  `neb:move_codec_v1`): positions rounded to 1/2^20 block, rotations to 1/64 degree, as differences from
+  steady motion. A client with its cache enabled advertises `neb:implicit_cache_v1`, and then neither
+  side needs `neb:chunk_cache_update`. `transport.uploadBatchMs` defaults to 400 (a stored 200 is
+  migrated).
+- **Memory.** The hidden world stops preparing regions while less than 160 MB of the heap is free, and
+  pauses outside the overworld.

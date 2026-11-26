@@ -18,11 +18,16 @@ public final class EarlyTransportCapability {
     public static final Identifier INLINE_CHANNEL = Identifier.of("neb", "inline_frames_v1");
     /** Decodes light updates sent as differences from the light it holds (solecraft.26). */
     public static final Identifier LIGHT_CHANNEL = Identifier.of("neb", "light_delta_v1");
+    /** Writes movement packets compactly when the server lists this channel too (solecraft.28). */
+    public static final Identifier MOVE_CHANNEL = Identifier.of("neb", "move_codec_v1");
+    /** Stores every coded chunk it receives, so the server may rely on that instead of cache updates (solecraft.28). */
+    public static final Identifier IMPLICIT_CACHE_CHANNEL = Identifier.of("neb", "implicit_cache_v1");
 
     private EarlyTransportCapability() {}
 
     public static RegistrationPayload advertisement() {
-        var channels = new java.util.ArrayList<>(List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL, INLINE_CHANNEL, LIGHT_CHANNEL));
+        var channels = new java.util.ArrayList<>(List.of(CHANNEL, COMPACT_CHANNEL, FIELD_CHANNEL, INLINE_CHANNEL, LIGHT_CHANNEL, MOVE_CHANNEL));
+        if (cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().cache.enabled) channels.add(IMPLICIT_CACHE_CHANNEL);
         // Carries the digest of this client's terrain-codec model, so only an identical server model is used.
         var codec = cn.ussshenzhou.notenoughbandwidth.chunkcodec.ChunkCodecSupport.get();
         if (codec != null && cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().transport.chunkCodec) {

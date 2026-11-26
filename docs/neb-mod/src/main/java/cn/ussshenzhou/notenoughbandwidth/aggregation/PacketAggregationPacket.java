@@ -147,7 +147,7 @@ public class PacketAggregationPacket implements CustomPayload {
     private void encodeSubPacket(RegistryByteBuf raw, AggregatedEncodePacket packet) {
         boolean fields = NebConnectionRegistry.isFieldCodec(connection)
             && protocolInfo.side() == net.minecraft.network.NetworkSide.SERVERBOUND;
-        if (packet.writePreparedFrame(raw, fields)) return;
+        if (packet.writePreparedFrame(raw, fields, fields ? NebConnectionRegistry.moveEncoder(connection) : null)) return;
         var d = new RegistryByteBuf(ByteBufAllocator.DEFAULT.buffer(), raw.getRegistryManager());
         try {
             packet.encode(d, protocolInfo, protocolInfo.side());

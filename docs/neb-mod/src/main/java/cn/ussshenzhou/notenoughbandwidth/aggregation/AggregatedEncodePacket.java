@@ -92,8 +92,12 @@ public class AggregatedEncodePacket {
         return true;
     }
 
-    public boolean writePreparedFrame(PacketByteBuf output, boolean fields) {
+    public boolean writePreparedFrame(PacketByteBuf output, boolean fields) { return writePreparedFrame(output, fields, null); }
+
+    /** As above; with a movement writer, movement packets are written in their compact form. */
+    public boolean writePreparedFrame(PacketByteBuf output, boolean fields, MoveCodec moves) {
         if (preparedFrame == null) return false;
+        if (fields && moves != null && writeMovement(output, moves)) return true;
         if (fields && FieldPacketFrames.clientCandidate(type)) {
             var prepared = new PacketByteBuf(Unpooled.wrappedBuffer(preparedFrame));
             try {
@@ -104,6 +108,33 @@ public class AggregatedEncodePacket {
             } finally { prepared.release(); }
         }
         return writePreparedFrame(output);
+    }
+
+    private boolean writeMovement(PacketByteBuf output, MoveCodec moves) {
+        if (!Identifier.DEFAULT_NAMESPACE.equals(type.getNamespace())) return false;
+        boolean position, rotation;
+        switch (type.getPath()) {
+            case "move_player_pos" -> { position = true; rotation = false; }
+            case "move_player_pos_rot" -> { position = true; rotation = true; }
+            case "move_player_rot" -> { position = false; rotation = true; }
+            case "move_player_status_only" -> { position = false; rotation = false; }
+            default -> { return false; }
+        }
+        var prepared = new PacketByteBuf(Unpooled.wrappedBuffer(preparedFrame));
+        try {
+            CustomPacketPrefixHelper.read(prepared);
+            int size = prepared.readVarInt();
+            if (size != prepared.readableBytes()) throw new IllegalArgumentException("Invalid prepared frame");
+            byte[] body = new byte[size];
+            prepared.readBytes(body);
+            byte[] frame = moves.encode(position, rotation, body);
+            if (frame == null) return false;
+            output.writeVarInt(FieldPacketFrames.NAMESPACE);
+            output.writeVarInt(MoveCodec.FIELD_KIND);
+            output.writeVarInt(frame.length);
+            output.writeBytes(frame);
+            return true;
+        } finally { prepared.release(); }
     }
 
     public void encode(ByteBuf buf, NetworkState<?> protocolInfo, NetworkSide side) {

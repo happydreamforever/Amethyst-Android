@@ -6,22 +6,11 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-/**
- * Client to server: every 8x8-chunk region whose baseline terrain this client holds right now (keys are
- * z in the high and x in the low 32 bits), plus the fingerprints of the 64 chunks of the newly generated one.
- */
-public record BaselineReadyPayload(long[] regions, long added, byte[] hashes) implements CustomPayload {
+/** Client to server: a {@link cn.ussshenzhou.notenoughbandwidth.chunkcodec.BaselineReport} about the terrain generated here. */
+public record BaselineReadyPayload(byte[] report) implements CustomPayload {
     public static final Id<BaselineReadyPayload> TYPE = new Id<>(Identifier.of(ModConstants.NETWORK_NAMESPACE, "baseline_ready"));
     public static final PacketCodec<PacketByteBuf, BaselineReadyPayload> CODEC = PacketCodec.of(BaselineReadyPayload::write, BaselineReadyPayload::read);
-    private void write(PacketByteBuf buf) {
-        buf.writeVarInt(regions.length);
-        for (long region : regions) {
-            buf.writeInt((int) region);
-            buf.writeInt((int) (region >> 32));
-            buf.writeBoolean(region == added);
-            if (region == added) buf.writeBytes(hashes);
-        }
-    }
+    private void write(PacketByteBuf buf) { buf.writeBytes(report); }
     private static BaselineReadyPayload read(PacketByteBuf buf) {
         throw new UnsupportedOperationException("The client only sends this payload");
     }

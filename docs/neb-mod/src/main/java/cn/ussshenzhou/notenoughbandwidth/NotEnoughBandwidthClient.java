@@ -50,7 +50,9 @@ public class NotEnoughBandwidthClient implements ClientModInitializer {
                 byte[] manifest = ChunkCacheManager.takeManifestRefresh();
                 if (manifest != null) ClientPlayNetworking.send(new cn.ussshenzhou.notenoughbandwidth.network.ChunkCacheManifestPayload(manifest));
                 long[] hashes = ChunkCacheManager.takeUpdates();
-                if (hashes.length > 0) ClientPlayNetworking.send(new cn.ussshenzhou.notenoughbandwidth.network.ChunkCacheUpdatePayload(hashes));
+                // A server that lists the implicit-cache channel already assumes what it sent is stored.
+                if (hashes.length > 0 && !ClientPlayNetworking.canSend(cn.ussshenzhou.notenoughbandwidth.network.EarlyTransportCapability.IMPLICIT_CACHE_CHANNEL))
+                    ClientPlayNetworking.send(new cn.ussshenzhou.notenoughbandwidth.network.ChunkCacheUpdatePayload(hashes));
             }
         }::accept);
         ModKey.register();

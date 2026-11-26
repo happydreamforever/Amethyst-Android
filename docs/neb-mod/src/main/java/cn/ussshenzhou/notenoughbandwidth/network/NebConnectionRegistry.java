@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.Map;
 import cn.ussshenzhou.notenoughbandwidth.aggregation.EntitySyncDeltaCodec;
+import cn.ussshenzhou.notenoughbandwidth.aggregation.MoveCodec;
 
 /**
  * Tracks which ClientConnections have a NEB-capable peer on the other end.
@@ -22,6 +23,15 @@ public class NebConnectionRegistry {
     private static final Set<ClientConnection> COMPACT =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final Map<ClientConnection, EntitySyncDeltaCodec> FIELD_DECODERS = new WeakHashMap<>();
+    private static final Map<ClientConnection, MoveCodec> MOVE_ENCODERS = new WeakHashMap<>();
+
+    public static synchronized void selectMoveCodec(ClientConnection connection, boolean enabled) {
+        if (enabled) MOVE_ENCODERS.put(connection, new MoveCodec());
+        else MOVE_ENCODERS.remove(connection);
+    }
+
+    /** The movement writer, or null when the server does not read compact movement. Used only while this connection encodes. */
+    public static synchronized MoveCodec moveEncoder(ClientConnection connection) { return MOVE_ENCODERS.get(connection); }
 
     public static synchronized void selectFieldCodec(ClientConnection connection, boolean enabled) {
         if (enabled) FIELD_DECODERS.computeIfAbsent(connection, ignored -> new EntitySyncDeltaCodec());
@@ -53,6 +63,7 @@ public class NebConnectionRegistry {
         ENABLED.remove(connection);
         COMPACT.remove(connection);
         selectFieldCodec(connection, false);
+        selectMoveCodec(connection, false);
     }
 
     public static boolean isEnabled(ClientConnection connection) {

@@ -14,7 +14,8 @@ public final class ChunkCacheWriter {
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-ChunkCacheWriter");
     private static final AtomicLong QUEUED = new AtomicLong();
     private static final ThreadPoolExecutor CACHE_WRITER = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
-        new ArrayBlockingQueue<>(64), runnable -> { Thread thread = new Thread(runnable, "NEB-ChunkCacheWriter"); thread.setDaemon(true); return thread; });
+        // Room for a whole view distance of chunks arriving at once: the server assumes each one gets stored.
+        new ArrayBlockingQueue<>(1024), runnable -> { Thread thread = new Thread(runnable, "NEB-ChunkCacheWriter"); thread.setDaemon(true); return thread; });
 
     private ChunkCacheWriter() {}
 

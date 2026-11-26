@@ -26,7 +26,7 @@ class NebConfigTest {
         assertFalse(loaded.debug.packetRecording);
         assertTrue(loaded.logging.sessionSummary);
         assertTrue(loaded.cache.enabled);
-        assertEquals(200, loaded.transport.uploadBatchMs());
+        assertEquals(400, loaded.transport.uploadBatchMs());
         assertTrue(json.getAsJsonObject("transport").has("uploadBatchMs"), "new keys are written with their defaults");
         assertTrue(NebConfig.skipType("minecraft:chat"));
         assertFalse(NebConfig.skipType("minecraft:move_player_pos"));
@@ -55,12 +55,22 @@ class NebConfigTest {
         assertEquals(6, NebConfig.load(config).transport.compressionLevel, "second start reads the new file");
     }
 
+    @Test void theOldDefaultUploadWindowFollowsTheNewOneButAChosenValueStays() throws Exception {
+        Path file = config.resolve(NebConfig.FILE_NAME);
+        Files.writeString(file, "{\"configVersion\":2,\"transport\":{\"uploadBatchMs\":200}}");
+        assertEquals(400, NebConfig.load(config).transport.uploadBatchMs());
+        Files.writeString(file, "{\"configVersion\":2,\"transport\":{\"uploadBatchMs\":120}}");
+        assertEquals(120, NebConfig.load(config).transport.uploadBatchMs());
+        Files.writeString(file, "{\"configVersion\":3,\"transport\":{\"uploadBatchMs\":200}}");
+        assertEquals(200, NebConfig.load(config).transport.uploadBatchMs(), "chosen after the new default");
+    }
+
     @Test void unreadableFileIsKeptAndDefaultsAreUsed() throws Exception {
         Files.writeString(config.resolve(NebConfig.FILE_NAME), "{ this is not json");
         NebConfig loaded = NebConfig.load(config);
         assertTrue(loaded.cache.enabled);
         assertTrue(Files.exists(config.resolve(NebConfig.FILE_NAME + ".invalid")));
-        assertTrue(Files.readString(config.resolve(NebConfig.FILE_NAME)).contains("\"configVersion\": 2"));
+        assertTrue(Files.readString(config.resolve(NebConfig.FILE_NAME)).contains("\"configVersion\": 3"));
     }
 
     @Test void missingSectionsGetDefaultsAndOutOfRangeValuesAreClamped() throws Exception {

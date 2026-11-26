@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
 public final class NebConfig {
     public static final String FILE_NAME = "solecraft-network-compression.json";
     public static final String LEGACY_FILE_NAME = "NotEnoughBandwidthConfig.json";
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-Config");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static volatile NebConfig current = new NebConfig();
@@ -66,7 +66,7 @@ public final class NebConfig {
          * Attacks, block use, digging, inventory and chat are always sent immediately. Higher values
          * mean fewer network packets; the server's ping display rises by up to this much.
          */
-        public int uploadBatchMs = 200;
+        public int uploadBatchMs = 400;
         /**
          * Advertise the lossless terrain codec (solecraft.11). The server then sends new chunks in a
          * compact coding that is rebuilt to the exact vanilla packet here; turn off to receive ordinary packets.
@@ -175,6 +175,8 @@ public final class NebConfig {
             loaded = null;
         }
         NebConfig config = loaded == null ? new NebConfig() : loaded;
+        // The upload window's default grew in version 3; a file still holding the old default follows it.
+        if (config.configVersion < 3 && config.transport.uploadBatchMs == 200) config.transport.uploadBatchMs = 400;
         config.configVersion = VERSION;
         current = config;
         file = target;

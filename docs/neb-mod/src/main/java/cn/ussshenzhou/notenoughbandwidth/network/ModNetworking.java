@@ -146,6 +146,9 @@ public class ModNetworking {
                 if (!payload.serverId().isEmpty()) ChunkCacheManager.onClientConnect(payload.serverId());
                 NebConnectionRegistry.selectCompact(connection, payload.version() >= 2);
                 NebConnectionRegistry.selectFieldCodec(connection, payload.version() == 3);
+                // The server lists this channel (before its handshake) when it reads compact movement frames.
+                NebConnectionRegistry.selectMoveCodec(connection, payload.version() == 3
+                    && ClientPlayNetworking.canSend(EarlyTransportCapability.MOVE_CHANNEL));
                 ClientPlayNetworking.send(new PaperHandshakePayload(payload.version(), payload.nonce(), true));
                 ClientSessionLog.handshakeReply(connection);
             } catch (RuntimeException | LinkageError unavailable) {
@@ -179,7 +182,7 @@ public class ModNetworking {
 
         ClientPlayNetworking.registerGlobalReceiver(BaselineHelloPayload.TYPE, (payload, context) -> {
             if (cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().transport.baseline)
-                cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onHello(payload.seed(), payload.structures());
+                cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onHello(payload.seed(), payload.structures(), payload.sendDistance());
         });
 
         ClientPlayNetworking.registerGlobalReceiver(LightDeltaPayload.TYPE, (payload, context) -> {
@@ -202,7 +205,7 @@ public class ModNetworking {
 
         ClientPlayNetworking.registerGlobalReceiver(ChunkCodecPayload.TYPE, (payload, context) -> {
             if (payload.packet() == null) {
-                // Decoding already logged the reason; the server answers with the ordinary packet.
+                // Decoding already logged the reason; the server sends the chunk again, without prediction.
                 ClientSessionLog.chunkCodecFailed();
                 ClientPlayNetworking.send(new ChunkRequestPayload(payload.chunkX(), payload.chunkZ()));
                 return;

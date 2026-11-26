@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
  *
  * @param body the exact vanilla chunk body (everything after X/Z), kept for the terrain cache
  */
-public record ChunkCodecPayload(int chunkX, int chunkZ, long contentHash, byte[] body, ChunkDataS2CPacket packet)
+public record ChunkCodecPayload(int chunkX, int chunkZ, byte[] body, ChunkDataS2CPacket packet)
         implements CustomPayload {
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-ChunkCodec");
     public static final Id<ChunkCodecPayload> TYPE = new Id<>(Identifier.of(ModConstants.NETWORK_NAMESPACE, "chunk_v2"));
@@ -32,10 +32,11 @@ public record ChunkCodecPayload(int chunkX, int chunkZ, long contentHash, byte[]
     }
 
     private static ChunkCodecPayload read(RegistryByteBuf buf) {
-        int x = buf.readInt(), z = buf.readInt();
-        long hash = buf.readLong();
-        int zigzag = buf.readVarInt();
-        int minY = (zigzag >>> 1) ^ -(zigzag & 1);
+        // Zigzag coordinates, the first half of the body's content hash, and the minimum build height in sections.
+        int zigzagX = buf.readVarInt(), zigzagZ = buf.readVarInt();
+        int x = (zigzagX >>> 1) ^ -(zigzagX & 1), z = (zigzagZ >>> 1) ^ -(zigzagZ & 1);
+        int hash = buf.readInt();
+        int minY = buf.readByte() * 16;
         byte[] encoded = new byte[buf.readableBytes()];
         buf.readBytes(encoded);
         try {
@@ -47,18 +48,18 @@ public record ChunkCodecPayload(int chunkX, int chunkZ, long contentHash, byte[]
                 if (baseline == null) throw new IllegalStateException("baseline region not held");
                 body = support.decode(encoded, minY, baseline);
             } else body = support.decode(encoded, minY);
-            if (CacheDigest.hash(body) != hash) throw new IllegalStateException("content hash mismatch");
+            if ((int) (CacheDigest.hash(body) >>> 32) != hash) throw new IllegalStateException("content hash mismatch");
             var heap = Unpooled.buffer(body.length + 8);
             try {
                 var input = new RegistryByteBuf(heap, buf.getRegistryManager());
                 input.writeInt(x); input.writeInt(z); input.writeBytes(body);
                 ChunkDataS2CPacket packet = ChunkDataS2CPacket.CODEC.decode(input);
                 if (input.isReadable()) throw new IllegalStateException("trailing chunk bytes");
-                return new ChunkCodecPayload(x, z, hash, body, packet);
+                return new ChunkCodecPayload(x, z, body, packet);
             } finally { heap.release(); }
         } catch (RuntimeException | LinkageError failure) {
-            LOGGER.warn("Coded chunk ({}, {}) could not be rebuilt; requesting the ordinary packet: {}", x, z, failure.toString());
-            return new ChunkCodecPayload(x, z, hash, null, null);
+            LOGGER.warn("Coded chunk ({}, {}) could not be rebuilt; asking for it again: {}", x, z, failure.toString());
+            return new ChunkCodecPayload(x, z, null, null);
         }
     }
 
