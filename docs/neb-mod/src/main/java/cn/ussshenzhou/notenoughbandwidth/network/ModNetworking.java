@@ -182,7 +182,7 @@ public class ModNetworking {
 
         ClientPlayNetworking.registerGlobalReceiver(BaselineHelloPayload.TYPE, (payload, context) -> {
             if (cn.ussshenzhou.notenoughbandwidth.config.NebConfig.get().transport.baseline)
-                cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onHello(payload.seed(), payload.structures(), payload.sendDistance());
+                cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onHello(payload.seed(), payload.structures(), payload.sendDistance(), payload.random());
         });
 
         ClientPlayNetworking.registerGlobalReceiver(LightDeltaPayload.TYPE, (payload, context) -> {

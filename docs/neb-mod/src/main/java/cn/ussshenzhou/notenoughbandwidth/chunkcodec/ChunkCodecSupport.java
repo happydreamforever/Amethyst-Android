@@ -63,7 +63,7 @@ public final class ChunkCodecSupport {
     public Identifier capability() { return capability; }
 
     /** Bump together with the server's value when generation order or region layout changes. */
-    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-canonical-mixed/v11";
+    static final String BASELINE_GENERATOR = "1.21.11/staged-8x8-canonical-mixed/v13";
 
     /** Must equal the server's baselineCapability(): advertised only by clients that generate the identical baseline. */
     public Identifier baselineCapability() {
@@ -78,20 +78,39 @@ public final class ChunkCodecSupport {
 
     public byte[] decode(byte[] encoded, int minY, byte[] baseline) { return codec.decode(encoded, minY, baseline); }
 
-    /** Fixed part of a chunk fingerprint: two bytes over the light, a 24-bit mask of mixed sections and one byte over the others. */
+    /**
+     * Fixed part of a chunk fingerprint: one byte over the light arrays, one over the block entities and light
+     * masks, a 24-bit mask of mixed sections and one byte over the other sections.
+     */
     public static final int FINGERPRINT_HEAD = 6;
     private static final int FINGERPRINT_SECTIONS = 24, SINGLES = 5;
 
     /**
-     * What both ends compare before relying on a baseline chunk: two bytes over everything after the
-     * sections (mostly light), a mask of the sections holding more than one block state, one byte over all
-     * sections of a single state together (mostly sky, but their biomes can differ too), and one byte over
-     * each mixed section.
+     * What both ends compare before relying on a baseline chunk: one byte over the light arrays that hold more
+     * than one value, one over the block entities and light masks, a mask of the sections holding more than one
+     * block state, one byte over all sections of a single state together (mostly sky, but their biomes can differ
+     * too), and one byte over each mixed section.
      */
     public static byte[] fingerprint(byte[] baseline) {
         ChunkBodyCodec.Parsed parsed = ChunkBodyCodec.parse(baseline);
         byte[] out = new byte[FINGERPRINT_HEAD + FINGERPRINT_SECTIONS];
-        int tail = fold(baseline, parsed.tailStart, parsed.end), mask = 0, length = FINGERPRINT_HEAD, singles = START;
+        LightModel.Tail tail = LightModel.parse(baseline, parsed.tailStart, parsed.end);
+        int light = START, rest = START, mask = 0, length = FINGERPRINT_HEAD, singles = START;
+        if (tail == null) light = rest = hash(START, baseline, parsed.tailStart, parsed.end);
+        else {
+            rest = hash(START, baseline, tail.beStart, tail.masksEnd);
+            int array = 0;
+            for (int kind = 0; kind < LightModel.KINDS; kind++) {
+                long arrays = kind == 0 ? tail.skyMask : tail.blockMask;
+                for (int bit = 0; bit < 64; bit++) {
+                    if ((arrays >>> bit & 1) == 0) continue;
+                    int at = tail.arrayStart[array++];
+                    if (LightModel.uniform(baseline, at)) continue;
+                    light = (light ^ (kind * 64 + bit)) * 0x01000193;
+                    light = hash(light, baseline, at, at + LightModel.ARRAY_BYTES);
+                }
+            }
+        }
         for (int i = 0; i < parsed.sections.size() && i < FINGERPRINT_SECTIONS; i++) {
             var section = parsed.sections.get(i);
             if (section.block.bits == 0) {
@@ -102,8 +121,8 @@ public final class ChunkCodecSupport {
             out[length++] = (byte) fold(baseline, section.start, section.end);
         }
         out[SINGLES] = (byte) mix(singles);
-        out[0] = (byte) (tail >>> 8);
-        out[1] = (byte) tail;
+        out[0] = (byte) mix(light);
+        out[1] = (byte) mix(rest);
         out[2] = (byte) (mask >>> 16);
         out[3] = (byte) (mask >>> 8);
         out[4] = (byte) mask;

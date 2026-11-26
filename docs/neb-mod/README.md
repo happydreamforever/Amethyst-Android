@@ -182,3 +182,25 @@ mixed pair falls back to ordinary compressed chunks.
   migrated).
 - **Memory.** The hidden world stops preparing regions while less than 160 MB of the heap is free, and
   pauses outside the overworld.
+
+## Matching terrain and cheaper walking (solecraft.29, server plugin 1.15.0)
+
+- **Server random precision.** The server build in Paper-Server computes `nextDouble` of both world
+  random generators in float precision: the decompiled sources lost a `(double)` cast
+  (`XoroshiroRandomSource`, `BitRandomSource`), where the official game multiplies in double. Terrain
+  therefore differed in a few blocks of many chunks. The plugin detects this (`RandomPrecision`), says so
+  in `neb:baseline_hello`, and `XoroshiroPrecisionMixin`/`LegacyPrecisionMixin` make the client compute
+  the same while prediction runs. In a controlled run all 340 chunks then matched through every terrain
+  stage (before: about one chunk in five differed).
+- **One generation order.** The client reports the regions in the order it generates them and the server
+  generates in that order; light and blocks along region edges depend on it.
+- **Fingerprints.** Block entities are written in one order with sorted compound keys; one byte covers the
+  light arrays that hold more than one value, another the block entities and light masks, and each is
+  trusted on its own. Arrays of a single value are coded directly (codec format 6/8, new goldens).
+- **Waiting per chunk** (server `transport.near-terrain-first`, `ChunkHold`) replaces shrinking the send
+  distance after joins and teleports: a chunk the client does not store, outside the 3x3 around the
+  player, waits (at most 6 s next to it, 30 s further) until both sides hold its terrain; later packets
+  about it wait with it. If nothing becomes ready for 12 s (25 s at first), all are sent and waiting
+  pauses for a minute.
+- **Far entities** (server `transport.pace-far-entities`, `EntityPacer`): beyond 24 blocks, movement is
+  gathered for 0.4 s and sent as one packet of each kind; any other packet about the entity sends it first.

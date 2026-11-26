@@ -10,6 +10,8 @@
     "PacketDecoderMixin",
     "CustomPacketPayloadMixin",
     "BaselineRegionLightMixin",
+    "XoroshiroPrecisionMixin",
+    "LegacyPrecisionMixin",
     "ChunkMapMixin",
     "PlayerListMixin",
     "ChunkDataSenderMixin",

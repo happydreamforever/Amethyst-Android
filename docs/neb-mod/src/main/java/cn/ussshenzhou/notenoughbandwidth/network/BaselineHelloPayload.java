@@ -8,12 +8,15 @@ import net.minecraft.util.Identifier;
 
 /**
  * Server to client: the world seed the baseline terrain is generated from (sent once the transport is active),
- * and the server's usual send distance in chunks, which it may undercut right after a join or teleport.
+ * the server's usual send distance in chunks, and how it computes random decimals
+ * ({@link cn.ussshenzhou.notenoughbandwidth.genspike.ServerRandom}).
  */
-public record BaselineHelloPayload(long seed, boolean structures, int sendDistance) implements CustomPayload {
+public record BaselineHelloPayload(long seed, boolean structures, int sendDistance, int random) implements CustomPayload {
     public static final Id<BaselineHelloPayload> TYPE = new Id<>(Identifier.of(ModConstants.NETWORK_NAMESPACE, "baseline_hello"));
     public static final PacketCodec<PacketByteBuf, BaselineHelloPayload> CODEC = PacketCodec.of(BaselineHelloPayload::write, BaselineHelloPayload::read);
-    private void write(PacketByteBuf buf) { buf.writeLong(seed); buf.writeBoolean(structures); buf.writeVarInt(sendDistance); }
-    private static BaselineHelloPayload read(PacketByteBuf buf) { return new BaselineHelloPayload(buf.readLong(), buf.readBoolean(), buf.readVarInt()); }
+    private void write(PacketByteBuf buf) { buf.writeLong(seed); buf.writeBoolean(structures); buf.writeVarInt(sendDistance); buf.writeByte(random); }
+    private static BaselineHelloPayload read(PacketByteBuf buf) {
+        return new BaselineHelloPayload(buf.readLong(), buf.readBoolean(), buf.readVarInt(), buf.readByte());
+    }
     @Override public Id<? extends CustomPayload> getId() { return TYPE; }
 }

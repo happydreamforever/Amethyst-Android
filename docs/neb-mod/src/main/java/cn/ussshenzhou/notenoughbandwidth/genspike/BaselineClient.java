@@ -47,10 +47,16 @@ public final class BaselineClient {
     private final Map<Long, byte[][]> store = new LinkedHashMap<>();
     /** The fingerprints of the held regions' chunks; guarded by {@link #store}. */
     private final Map<Long, byte[][]> prints = new java.util.HashMap<>();
+    /**
+     * The held regions and the one being generated, in the order their generation started; guarded by
+     * {@link #store}. The server generates in this order: light and blocks along region edges depend on it.
+     */
+    private final java.util.LinkedHashSet<Long> order = new java.util.LinkedHashSet<>();
     /** Chunks of held regions already reported, and the region lists last sent. Client thread only. */
     private final java.util.Set<Long> reported = new java.util.HashSet<>();
     private java.util.Set<Long> reportedWanted = java.util.Set.of(), reportedHeld = java.util.Set.of();
     private volatile int serverDistance = 8;
+    private int random;
     private volatile int playerChunkX, playerChunkZ, viewDistance = 8;
     /** The player is in another dimension: there is nothing to prepare, and positions mean nothing here. */
     private volatile boolean away;
@@ -68,16 +74,18 @@ public final class BaselineClient {
     public static int regionOf(int chunk) { return Math.floorDiv(chunk, REGION); }
 
     /** Server hello: start generating. A second hello for the same seed only updates the send distance. */
-    public static synchronized void onHello(long seed, boolean structures, int sendDistance) {
+    public static synchronized void onHello(long seed, boolean structures, int sendDistance, int random) {
         BaselineClient current = active;
-        if (current != null && current.seed == seed && !current.stopped) {
+        if (current != null && current.seed == seed && !current.stopped && random == current.random) {
             current.serverDistance = sendDistance;
             // A new connection state on the server (it knows nothing yet): report everything again.
             current.forgetReports();
             return;
         }
         onDisconnect();
+        ServerRandom.use(random); // before the hidden world builds its noise
         BaselineClient created = new BaselineClient(seed, structures);
+        created.random = random;
         created.serverDistance = sendDistance;
         active = created;
         created.thread = new Thread(created::run, "neb-baseline-client-" + generations.incrementAndGet());
@@ -90,6 +98,7 @@ public final class BaselineClient {
         BaselineClient current = active;
         active = null;
         if (current != null) current.stopped = true;
+        ServerRandom.use(0);
     }
 
     /** Called every client tick so the generator follows the player. */
@@ -164,6 +173,10 @@ public final class BaselineClient {
                 }
                 long started = System.nanoTime();
                 BaselineServer s = server;
+                synchronized (store) {
+                    order.remove(key(next[0], next[1]));
+                    order.add(key(next[0], next[1]));
+                }
                 try {
                     byte[][] region = s.submit(() -> generate(s, next[0], next[1])).join();
                     byte[][] fingerprints = new byte[region.length][];
@@ -175,6 +188,7 @@ public final class BaselineClient {
                             long evicted = farthest();
                             store.remove(evicted);
                             prints.remove(evicted);
+                            order.remove(evicted);
                         }
                     }
                     regionsDone++; regionNanos += System.nanoTime() - started;
@@ -182,6 +196,7 @@ public final class BaselineClient {
                         (System.nanoTime() - started) / 1_000_000, regionNanos / regionsDone / 1_000_000, regionsDone);
                 } catch (RuntimeException failure) {
                     failed.add(key(next[0], next[1]));
+                    synchronized (store) { order.remove(key(next[0], next[1])); }
                     LOGGER.warn("[NEB-BASE] region {},{} failed: {}", next[0], next[1], failure.toString());
                 }
             }
@@ -268,18 +283,17 @@ public final class BaselineClient {
     }
 
     /**
-     * Tells the server what changed: the wanted and held regions, and fingerprints of the held chunks that
+     * Tells the server what changed: the regions to generate (in order) and those held, and fingerprints of the held chunks that
      * came within reach, one chunk beyond the view distance, which is as far as the server sends. Client
      * thread, every tick; the packet goes out ahead of the movement that brings those chunks into view.
      */
     private void report() {
         if (!ClientPlayNetworking.canSend(BaselineReadyPayload.TYPE)) return;
-        List<int[]> near = wanted();
-        java.util.Set<Long> wantedNow = new java.util.LinkedHashSet<>(), heldNow;
-        for (int[] region : near) wantedNow.add(key(region[0], region[1]));
+        java.util.Set<Long> wantedNow, heldNow;
         List<BaselineReport.Chunk> fresh = new ArrayList<>();
         synchronized (store) {
             heldNow = new java.util.LinkedHashSet<>(store.keySet());
+            wantedNow = new java.util.LinkedHashSet<>(order);
             // The server forgets a region's fingerprints when it leaves the held list.
             reported.removeIf(chunk -> !heldNow.contains(key(regionOf((int) (long) chunk), regionOf((int) (chunk >> 32)))));
             int reach = viewDistance + 1, px = playerChunkX, pz = playerChunkZ;
@@ -291,6 +305,11 @@ public final class BaselineClient {
                     }
                 }
             }
+        }
+        // Before the hidden world has started: the region it will begin with, so that the server can begin too.
+        if (wantedNow.isEmpty()) {
+            int[] first = wanted().get(0);
+            wantedNow = java.util.Set.of(key(first[0], first[1]));
         }
         boolean lists = !wantedNow.equals(reportedWanted) || !heldNow.equals(reportedHeld);
         if (!lists && fresh.isEmpty()) return;
