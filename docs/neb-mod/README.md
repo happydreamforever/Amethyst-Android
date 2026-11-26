@@ -123,6 +123,21 @@ The phone reports the regions it holds (`neb:baseline_ready`) with, per chunk of
 
 Measured on a desktop client (4 vCPU VM running server and client, view distance 6, 4.3 blocks/s): predicted chunks average 222 B against about 2.1 KB for the rest; walking into new terrain fell from 6.9 KB/s (format 5) to 3.7 KB/s; 1 of 608 predicted chunks failed its check. Not yet measured on a phone, where regions generate far more slowly.
 
+## Matching the server's generator (solecraft.27, server plugin 1.13.0)
+
+Generating the same 12 regions in the same order on a desktop gave identical blocks in 100% of chunks
+between two Paper runs, 99% between two client runs, and 71% between Paper and the client: the two
+generators differ systematically. One cause is that Paper answers light queries made during generation
+with darkness until a chunk is lit; `BaselineRegionLightMixin` makes the hidden world (only that world)
+do the same, which removed 39% of the differing blocks (73% of chunks identical). The rest, mostly trees,
+leaf litter and grass, is not yet explained.
+
+In the same versions, format 6 codes a changed section's cells with a "differs" chance chosen by which
+neighbouring cells already differ (and leaves the baseline value out of the choice), and changed light
+arrays with the cell model of `LightFrame`. On 596 recorded chunks the new models alone coded predicted
+chunks about 12% smaller; in a live run predicted chunks averaged 266 B against 291 B and 302 B in two runs
+of the previous versions. The generator change made no difference that stands out in a single live run.
+
 ## Light differences (solecraft.26, server plugin 1.12.0)
 
 A client advertising `neb:light_delta_v1` keeps the server's last light arrays of each loaded chunk

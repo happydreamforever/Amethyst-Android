@@ -9,6 +9,7 @@
     "PacketEncoderMixin",
     "PacketDecoderMixin",
     "CustomPacketPayloadMixin",
+    "BaselineRegionLightMixin",
     "ChunkMapMixin",
     "PlayerListMixin",
     "ChunkDataSenderMixin",
