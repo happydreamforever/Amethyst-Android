@@ -204,3 +204,23 @@ mixed pair falls back to ordinary compressed chunks.
   pauses for a minute.
 - **Far entities** (server `transport.pace-far-entities`, `EntityPacer`): beyond 24 blocks, movement is
   gathered for 0.4 s and sent as one packet of each kind; any other packet about the entity sends it first.
+
+## Regions from an empty world and batched light (solecraft.30, server plugin 1.16.0)
+
+- **Fresh regions.** Both sides generate every region from an empty world and drop all chunks afterwards
+  without saving them (`BaselineChunkSaveMixin`, `BaselineServer.dropChunks`). Before, a chunk kept
+  features from earlier regions only if it had not been unloaded in between: the server never unloaded
+  (a world without saving does not, so it also grew without limit), the client unloaded within a second,
+  and pauses between regions made about a quarter of the chunks differ in a controlled run. Now both
+  sides produced identical blocks for all 1,536 chunks of that run, with or without pauses. The price is
+  that the ring around a region is generated again each time (client 2.9 -> 4.9 s per region on the test
+  machine), and the prediction is about 6% further from the real world's chunks.
+- **Loot tables** are left out of the canonical block entities: Paper does not send them, vanilla does
+  (decorated pots in trial chambers).
+- **Faster server generation.** Features are requested as soon as the chunks they share with have
+  finished, and all full chunks at once, instead of one after another with a server tick between them.
+- **Light batches** (`neb:light_batch`, capability `neb:light_batch_v1`, server `transport.light-batch-ms`
+  500): updates of all chunks within the window are merged per chunk and coded together, with
+  probabilities carried from batch to batch (`LightFrame.Sender`/`Receiver`). About half the updates of a
+  recorded walk changed nothing the client did not hold; they now cost a few bytes. A batch that cannot
+  be followed is refused, its chunks are requested again and the server starts the probabilities afresh.

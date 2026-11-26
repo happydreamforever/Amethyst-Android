@@ -61,6 +61,7 @@ public final class BaselineClient {
     /** The player is in another dimension: there is nothing to prepare, and positions mean nothing here. */
     private volatile boolean away;
     private long lastMemoryLog;
+    private boolean leftLogged;
     /** Chunks by which preparation is shifted towards where the player is heading. */
     private volatile int aheadX, aheadZ;
     private double lastX = Double.NaN, lastZ, speedX, speedZ;
@@ -260,6 +261,7 @@ public final class BaselineClient {
     }
 
     private byte[][] generate(BaselineServer server, int rx, int rz) {
+        drop(server); // what loading the world left behind
         List<Chunk> chunks = server.generateRegion(rx * REGION, rz * REGION);
         var world = server.getOverworld();
         byte[][] region = new byte[REGION * REGION][];
@@ -267,7 +269,16 @@ public final class BaselineClient {
             WorldChunk chunk = (WorldChunk) chunks.get(slot);
             region[slot] = ChunkCodecSupport.get().codec().canonical(serialize(server, world, chunk));
         }
+        drop(server); // and nothing is held in memory until the next region
         return region;
+    }
+
+    private void drop(BaselineServer server) {
+        int left = server.dropChunks();
+        if (left > 0 && !leftLogged) {
+            leftLogged = true;
+            LOGGER.warn("[NEB-BASE] {} chunks of the hidden world stay loaded; terrain near them may be predicted less well", left);
+        }
     }
 
     /** The body of the chunk packet after its coordinates, as the server would send this chunk. */

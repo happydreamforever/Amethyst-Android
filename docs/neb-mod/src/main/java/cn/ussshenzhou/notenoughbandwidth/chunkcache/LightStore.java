@@ -9,7 +9,7 @@ import java.util.Map;
 import net.minecraft.network.packet.s2c.play.LightData;
 
 /**
- * The light arrays the server last sent for each loaded chunk, kept so that a {@code neb:light_delta} frame
+ * The light arrays the server last sent for each loaded chunk, kept so that a {@code neb:light_batch} frame
  * only has to carry what changed. This is the server's data, not the client's light engine, which may
  * recompute on its own. Used on the client thread only.
  */
@@ -17,10 +17,16 @@ public final class LightStore {
     private static final int ARRAY_BYTES = 2048;
     /** Per chunk position, arrays keyed by {@code kind * 64 + mask bit}. */
     private static final Map<Long, Map<Integer, byte[]>> CHUNKS = new HashMap<>();
+    /** The probabilities carried from batch to batch of this connection. */
+    private static LightFrame.Receiver receiver = new LightFrame.Receiver();
 
     private LightStore() {}
 
-    public static void clear() { CHUNKS.clear(); }
+    public static void clear() {
+        CHUNKS.clear();
+        // The server starts its next batch afresh as well.
+        receiver = new LightFrame.Receiver();
+    }
 
     public static void forget(long chunk) { CHUNKS.remove(chunk); }
 
@@ -48,7 +54,14 @@ public final class LightStore {
         }
     }
 
-    /** What is held for one chunk, in the form a neb:light_delta frame is decoded against. */
+    /**
+     * The updates a neb:light_batch frame stands for, rebuilt from what is held.
+     *
+     * @throws IllegalArgumentException when it cannot be followed, see {@link LightFrame.Receiver#read}
+     */
+    public static List<LightFrame.Entry> read(byte[] frame) { return receiver.read(frame, LightStore::held); }
+
+    /** What is held for one chunk, in the form a batch is decoded against. */
     public static LightFrame.Held held(int x, int z) {
         Map<Integer, byte[]> known = CHUNKS.getOrDefault(position(x, z), Map.of());
         return (kind, bit) -> known.get(kind * 64 + bit);

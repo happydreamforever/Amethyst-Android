@@ -99,6 +99,27 @@ public final class BaselineServer extends MinecraftServer {
         return inner;
     }
 
+    /**
+     * Unloads every chunk without saving it (see {@code BaselineChunkSaveMixin}), so that the next region starts
+     * from an empty world, as it does on the server: what a chunk keeps from an earlier region would depend on
+     * when it was unloaded and reloaded, which the two sides cannot do alike. Server thread. Returns how many
+     * chunks stayed loaded.
+     */
+    public int dropChunks() {
+        net.minecraft.server.world.ServerWorld world = getOverworld();
+        var chunks = world.getChunkManager();
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (chunks.getLoadedChunkCount() > 0 && System.nanoTime() < deadline) {
+            java.util.List<net.minecraft.entity.Entity> entities = new java.util.ArrayList<>();
+            world.iterateEntities().forEach(entities::add);
+            entities.forEach(net.minecraft.entity.Entity::discard);
+            chunks.tick(() -> true, false);
+            // Unloading waits for work on other threads (light); give it time when there is nothing to do here.
+            if (!chunks.executeQueuedTasks()) java.util.concurrent.locks.LockSupport.parkNanos(200_000);
+        }
+        return chunks.getLoadedChunkCount();
+    }
+
     @Override protected boolean setupServer() { this.loadWorld(); return true; }
     @Override public LeveledPermissionPredicate getOpPermissionLevel() { return LeveledPermissionPredicate.ALL; }
     @Override public PermissionPredicate getFunctionPermissions() { return PermissionPredicate.NONE; }
