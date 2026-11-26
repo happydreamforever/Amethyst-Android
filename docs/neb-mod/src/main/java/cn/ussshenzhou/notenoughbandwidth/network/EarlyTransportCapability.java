@@ -16,8 +16,8 @@ public final class EarlyTransportCapability {
     public static final Identifier FIELD_CHANNEL = Identifier.of("neb", "field_codec_v1");
     /** Accepts bundles, cache references and keep-alives inside aggregates (solecraft.10). */
     public static final Identifier INLINE_CHANNEL = Identifier.of("neb", "inline_frames_v1");
-    /** Restores light arrays a neb:light frame leaves out (solecraft.25). */
-    public static final Identifier LIGHT_CHANNEL = Identifier.of("neb", "light_reuse_v1");
+    /** Decodes light updates sent as differences from the light it holds (solecraft.26). */
+    public static final Identifier LIGHT_CHANNEL = Identifier.of("neb", "light_delta_v1");
 
     private EarlyTransportCapability() {}
 

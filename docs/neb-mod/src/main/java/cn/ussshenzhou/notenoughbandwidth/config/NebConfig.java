@@ -44,6 +44,7 @@ public final class NebConfig {
         DictionarySyncPayload.TYPE.id().toString(), IndexSyncPayload.TYPE.id().toString(),
         NebAckPayload.TYPE.id().toString(), ChunkCacheManifestPayload.TYPE.id().toString(),
         ChunkHashPayload.TYPE.id().toString(), ChunkRequestPayload.TYPE.id().toString(),
+        LightRequestPayload.TYPE.id().toString(),
         "minecraft:login", "minecraft:chat_command", "minecraft:chat_command_signed", "minecraft:chat");
 
     @SerializedName("_readme")

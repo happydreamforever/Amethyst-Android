@@ -97,7 +97,7 @@ One file: `plugins/SolecraftNetworkCompression/config.yml`. Restart the server a
 | `transport.field-codec` | `true` | Protocol 3: compact keep-alive/tick frames and entity repeats (needs compact-headers). |
 | `transport.inline-frames` | `true` | Put entity-spawn bundles, terrain cache references and keep-alives inside the batches instead of separate packets. Only used with clients that advertise it (solecraft.10+). |
 | `transport.chunk-codec` | `true` | Send uncached terrain in the lossless block-state coding (about 60% smaller before stream compression). Needs `inline-frames` and a solecraft.11+ client with the same model. |
-| `transport.baseline` | `true` | Predict terrain from the world seed on both ends (solecraft.25+ with plugin 1.11.0). Creates the `neb_baseline` world, sends the seed to the client, and turns itself off when anti-xray is enabled. |
+| `transport.baseline` | `true` | Predict terrain from the world seed on both ends (solecraft.25+ with plugin 1.11.0+). Creates the `neb_baseline` world, sends the seed to the client, and turns itself off when anti-xray is enabled. |
 | `transport.terrain-chunks-per-second` | `0` | Cap on chunks sent to each player per second (Paper's own limit, minimum 1; `0` keeps it). Bounds join, teleport and exploring traffic; terrain appears later. Applies to every player. |
 | `console.enabled` | `true` | Live traffic lines on the console. |
 | `console.interval-seconds` | `10` | One line per player every N seconds; `0` = only connect/disconnect lines. |

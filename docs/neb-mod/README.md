@@ -123,11 +123,15 @@ The phone reports the regions it holds (`neb:baseline_ready`) with, per chunk of
 
 Measured on a desktop client (4 vCPU VM running server and client, view distance 6, 4.3 blocks/s): predicted chunks average 222 B against about 2.1 KB for the rest; walking into new terrain fell from 6.9 KB/s (format 5) to 3.7 KB/s; 1 of 608 predicted chunks failed its check. Not yet measured on a phone, where regions generate far more slowly.
 
-## Light reuse (solecraft.25, server plugin 1.11.0)
+## Light differences (solecraft.26, server plugin 1.12.0)
 
-A client advertising `neb:light_reuse_v1` keeps the server's last light arrays of each loaded chunk
-(`LightStore`, filled by `ClientLightStoreMixin`). In a light update the server writes an array the
-client already holds as length zero (`neb:light`, inside the aggregates); the client restores it and
-passes the complete vanilla packet to the normal handler. In a test run 3.2 MB of unchanged arrays were
-left out in under five minutes; stream compression already removed much of that, so the measured
-traffic fell only modestly.
+A client advertising `neb:light_delta_v1` keeps the server's last light arrays of each loaded chunk
+(`LightStore`, filled by `ClientLightStoreMixin`). The server keeps the same arrays, run-length packed
+(`LightState`), and sends a light update for a known chunk as `neb:light_delta` inside the aggregates:
+zigzag chunk coordinates, two check bytes over the resulting arrays, then a range-coded stream
+(`LightFrame`, identical on both sides) with the four masks and, per array, only the cells that differ
+from the held one. The probabilities start fixed and adapt within one update, so no shared tables are
+needed. The client rebuilds the complete vanilla packet and passes it to the normal handler. If it does
+not hold the base or the check differs, it applies nothing and sends `neb:light_request`; the server
+forgets that chunk's light and sends the chunk again (at most 512 per connection). This replaces the
+light reuse of solecraft.25; with an older client or server, light updates are sent as vanilla.

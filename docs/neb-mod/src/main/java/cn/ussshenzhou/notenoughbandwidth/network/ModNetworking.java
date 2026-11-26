@@ -46,7 +46,8 @@ public class ModNetworking {
         PayloadTypeRegistry.playC2S().register(ChunkRequestPayload.TYPE, ChunkRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ChunkHashPayload.TYPE, ChunkHashPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ChunkCodecPayload.TYPE, ChunkCodecPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(LightReusePayload.TYPE, LightReusePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(LightDeltaPayload.TYPE, LightDeltaPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(LightRequestPayload.TYPE, LightRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BaselineHelloPayload.TYPE, BaselineHelloPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(BaselineReadyPayload.TYPE, BaselineReadyPayload.CODEC);
 
@@ -181,19 +182,21 @@ public class ModNetworking {
                 cn.ussshenzhou.notenoughbandwidth.genspike.BaselineClient.onHello(payload.seed(), payload.structures());
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(LightReusePayload.TYPE, (payload, context) -> {
-            var heap = Unpooled.buffer(payload.data().length + 16);
+        ClientPlayNetworking.registerGlobalReceiver(LightDeltaPayload.TYPE, (payload, context) -> {
+            var heap = Unpooled.buffer(4096);
             try {
+                var rebuilt = cn.ussshenzhou.notenoughbandwidth.chunkcodec.LightFrame.decode(payload.frame(),
+                    cn.ussshenzhou.notenoughbandwidth.chunkcache.LightStore.held(payload.chunkX(), payload.chunkZ()));
                 var input = new net.minecraft.network.PacketByteBuf(heap);
                 input.writeVarInt(payload.chunkX());
                 input.writeVarInt(payload.chunkZ());
-                input.writeBytes(cn.ussshenzhou.notenoughbandwidth.chunkcache.LightStore.restore(payload.chunkX(), payload.chunkZ(), payload.data()));
+                input.writeBytes(cn.ussshenzhou.notenoughbandwidth.chunkcodec.LightFrame.writeVanilla(rebuilt));
                 // The vanilla handler gets the complete update the server would have sent.
                 var update = net.minecraft.network.packet.s2c.play.LightUpdateS2CPacket.CODEC.decode(input);
                 ClientSessionLog.replay(() -> update.apply(context.player().networkHandler));
             } catch (RuntimeException failure) {
-                LOGGER.warn("Could not restore a light update for chunk ({}, {}); requesting the chunk", payload.chunkX(), payload.chunkZ(), failure);
-                ClientPlayNetworking.send(new ChunkRequestPayload(payload.chunkX(), payload.chunkZ()));
+                LOGGER.warn("Could not rebuild a light update for chunk ({}, {}); requesting the chunk: {}", payload.chunkX(), payload.chunkZ(), failure.toString());
+                ClientPlayNetworking.send(new LightRequestPayload(payload.chunkX(), payload.chunkZ()));
             } finally { heap.release(); }
         });
 
