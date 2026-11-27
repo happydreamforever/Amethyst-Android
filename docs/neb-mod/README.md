@@ -243,3 +243,9 @@ mixed pair falls back to ordinary compressed chunks.
   compound are written the same way (generator `v15`, capability `neb:baseline_v2/`).
 - **Block batches** (`neb:block_batch`, capability `neb:block_batch_v1`, server `transport.block-batch-ms`):
   changes of blocks more than 16 blocks from the player, gathered for up to 500 ms (`BlockBatch`).
+
+## Faster chunk unpacking (solecraft.32)
+
+The chunk coder's context tables moved from boxed Java maps to arrays (`LongMap`). The bytes are the same,
+so solecraft.31 and .32 work with the same servers. On the test machine unpacking a chunk went from about
+9 ms to under 4 ms.
